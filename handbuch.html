@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<!-- TERBiBLATT · Handbuch · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TERBiBLATT – Handbuch</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--acc:#186238;--acc2:#89b555;--soft:#eef6e6;--line:#d2e3bf;--fg:#1c2b20;--muted:#5d7a62}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f9ee;color:var(--fg);font:15px/1.55 system-ui,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 60px;background:#fff;min-height:100vh;box-shadow:0 0 12px rgba(24,98,56,.12)}
+header{display:flex;align-items:center;gap:16px;border-bottom:3px solid var(--acc);padding-bottom:14px;margin-bottom:18px}
+header img{width:72px;height:72px}
+h1{margin:0;font-size:28px;color:#1d1f24}h1 b{color:var(--acc)}
+.sub{color:var(--muted);font-size:14px}
+h2{color:var(--acc);font-size:21px;margin:34px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 6px}
+nav.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 18px;margin:14px 0}
+nav.toc ol{margin:6px 0;padding-left:20px;columns:2;column-gap:28px}
+nav.toc a{color:var(--acc);text-decoration:none}nav.toc a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:14px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+td.sym{width:34px;text-align:center;color:var(--acc)}
+kbd{display:inline-block;min-width:1.6em;padding:0 5px;border:1px solid #b9c9b0;border-bottom-width:2px;border-radius:4px;background:#fff;font:12.5px ui-monospace,Consolas,monospace;text-align:center}
+code{background:var(--soft);padding:0 4px;border-radius:3px;font-size:13.5px}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:13px;overflow:auto;white-space:pre-wrap}
+.tip{border-left:4px solid var(--acc2);background:var(--soft);padding:8px 12px;margin:10px 0;border-radius:0 6px 6px 0}
+.warn{border-left:4px solid #CC6677;background:#fbf0f2;padding:8px 12px;margin:10px 0;border-radius:0 6px 6px 0}
+footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+a{color:var(--acc)}
+@media print{body{background:#fff}.wrap{box-shadow:none;max-width:none;padding:0}nav.toc ol{columns:1}h2{break-after:avoid}table,.tip,.warn,pre{break-inside:avoid}}
+@media (max-width:640px){nav.toc ol{columns:1}header img{width:56px;height:56px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="icons/logo.png" alt="TERBi Teaching">
+  <div><h1><b>TERBi</b>BLATT – Handbuch</h1>
+  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.2.0 · freie Bildungsressource (GPL-3.0)</div></div>
+</header>
+
+<nav class="toc"><b>Inhalt</b>
+<ol>
+  <li><a href="#start">Start &amp; Installation</a></li>
+  <li><a href="#oberflaeche">Die Oberfläche</a></li>
+  <li><a href="#einfuegen">Bausteine einfügen</a></li>
+  <li><a href="#bearbeiten">Text bearbeiten &amp; Markup</a></li>
+  <li><a href="#raster">Raster, Breite &amp; Verschieben</a></li>
+  <li><a href="#aufgaben">Aufgaben &amp; Teilaufgaben</a></li>
+  <li><a href="#bausteine">Alle Bausteine</a></li>
+  <li><a href="#umbruch">Seiten &amp; Umbruch</a></li>
+  <li><a href="#loesung">Lösungsblatt &amp; Zufall</a></li>
+  <li><a href="#datei">Speichern, Öffnen &amp; Datei beobachten</a></li>
+  <li><a href="#export">Export: PDF, HTML, DOCX</a></li>
+  <li><a href="#tasten">Alle Tastenkürzel</a></li>
+  <li><a href="#format">Dateiformat .tblatt</a></li>
+  <li><a href="#grenzen">Grenzen &amp; Tipps</a></li>
+  <li><a href="#lizenz">Lizenz</a></li>
+</ol></nav>
+
+<section id="vorwort" class="tip">
+  <h3>Vorwort · Preface</h3>
+  <p><b>Deutsch</b><br>TERBiBLATT ist ein Freizeitprojekt. Es ist abends entstanden, am Wochenende und manchmal auch dann, wenn eigentlich Korrekturen gewartet hätten. Falls du jetzt einen „Spendier mir einen Kaffee“-Knopf suchst: Lass es. Es gibt keinen, und das ist Absicht. Ich brauche kein Geld, und ich will auch keins. Meinen Kaffee koche ich mir selbst, ehrlich gesagt viel zu viel davon.<br>Wenn dir TERBiBLATT das Erstellen von Arbeitsblättern ein bisschen leichter macht, freut mich das. Mehr Lohn brauche ich nicht. Nimm es, nutze es und bau es um (GPL-3.0). Wer trotzdem unbedingt etwas zurückgeben will: Sei einfach ein guter Mensch.<br>— DocTERBi</p>
+  <p lang="en"><b>English</b><br>TERBiBLATT is a spare-time project. It was built in the evenings, at weekends and sometimes when there was marking to be done. If you’re looking for a “buy me a coffee” button: please don’t. There isn’t one, and that’s on purpose. I don’t need money, and I don’t want any. I make my own coffee, frankly far too much of it.<br>If TERBiBLATT makes creating worksheets a little easier, I’m glad. That’s all the reward I need. Take it, use it and change it (GPL-3.0). If you really must give something back: just be a good person.<br>— DocTERBi</p>
+</section>
+
+<h2 id="start">1. Start &amp; Installation</h2>
+<ul>
+  <li><b>Im Browser:</b> <code>index.html</code> öffnen, am besten in Chrome oder Edge. Per Doppelklick funktioniert Bearbeiten und Export. Installation, Offline-Betrieb und das Beobachten von Dateien brauchen eine Adresse mit <code>http://localhost</code> oder <code>https://</code>.</li>
+  <li><b>Am eigenen PC mit Server:</b> im Programmordner <code>python -m http.server 8765</code> starten und <code>http://localhost:8765</code> öffnen.</li>
+  <li><b>Als App (empfohlen):</b> Über das Installieren-Symbol in der Adresszeile (Chrome/Edge) wird TERBiBLATT zur App. Sie startet danach auch ohne Internet und ohne laufenden Server.</li>
+  <li><b>Auf GitHub Pages:</b> Alle Dateien in ein Repository hochladen, dann Settings → Pages → <i>Deploy from a branch</i>, Branch <code>main</code>, Ordner <code>/ (root)</code>. Nach 1–2 Minuten läuft der Editor unter <code>https://BENUTZERNAME.github.io/REPONAME/</code>.</li>
+  <li><b>Dateien per Doppelklick:</b> Bei installierter App erscheint TERBiBLATT bei <code>.tblatt</code>-Dateien unter <i>Rechtsklick → Öffnen mit</i>. Dort „Immer diese App verwenden“ ankreuzen.</li>
+</ul>
+<div class="tip">Der Knopf <b>Beispiel</b> lädt ein Blatt, das jeden Baustein einmal enthält. Rückgängig (<kbd>Strg</kbd>+<kbd>Z</kbd>) holt das vorherige Dokument zurück.</div>
+
+<h2 id="oberflaeche">2. Die Oberfläche</h2>
+<table>
+<tr><th>Bereich</th><th>Inhalt</th></tr>
+<tr><td>Leiste oben</td><td>Neu, Öffnen, Speichern, Rückgängig/Wiederholen, Arbeitsblatt/Lösungsblatt, Ansicht Scrollen/Blättern, Seitenwahl, Zoom, Dateistatus mit Auto-Speichern, Export PDF/HTML/DOCX, Beispiel, Hilfe.</td></tr>
+<tr><td>Palette links</td><td>Suchfeld, „Zuletzt genutzt“ und die Bausteine nach Gruppen. Gruppen klappen per Klick auf und zu. Der Pfeil <b>‹</b> klappt die Palette zu einer schmalen Leiste ein.</td></tr>
+<tr><td>Seiten in der Mitte</td><td>Die fertig gesetzten Seiten, genau so, wie sie gedruckt werden. Hier wird ausgewählt, bearbeitet und verschoben.</td></tr>
+<tr><td>Seitenpanel rechts</td><td>Einstellungen des ausgewählten Bausteins; ohne Auswahl die Dokument-Einstellungen (Format, Farbe, Schrift, Anrede, Schulkopf, Seed). Die Breite lässt sich an der linken Kante ziehen (Doppelklick: schmal/breit) oder oben mit <b>schmal</b>/<b>breit</b> wählen.</td></tr>
+</table>
+
+<h2 id="einfuegen">3. Bausteine einfügen</h2>
+<ul>
+  <li><b>Klick auf eine Kachel</b> fügt den Baustein hinter dem ausgewählten Block ein, ohne Auswahl am Ende.</li>
+  <li><b>Kachel auf die Seite ziehen:</b> Eine blaue Linie zeigt „zwischen zwei Zeilen“, ein blauer Kasten „in freie Spalten dieser Zeile“.</li>
+  <li><b>Suchen:</b> Ins Suchfeld tippen (z. B. „lück“), <kbd>Enter</kbd> fügt den ersten Treffer ein, <kbd>Esc</kbd> leert die Suche.</li>
+  <li><b>In eine Aufgabe:</b> Ist eine Aufgabe (oder ein Block in ihr) ausgewählt, erscheint oben in der Palette die Auswahl „in die Aufgabe“ / „in Teilaufgabe a)“ / „neue Zeile nach der Aufgabe“.</li>
+</ul>
+
+<h2 id="bearbeiten">4. Text bearbeiten &amp; Markup</h2>
+<p><b>Doppelklick</b> auf einen Text (oder <kbd>Enter</kbd> bei ausgewähltem Block, oder ✎ in der Blockleiste) öffnet den Editor direkt auf der Seite. <kbd>Strg</kbd>+<kbd>Enter</kbd> oder ein Klick daneben übernimmt, <kbd>Esc</kbd> verwirft.</p>
+<table>
+<tr><th>Werkzeug</th><th>Wirkung</th><th>Markup im Seitenpanel</th></tr>
+<tr><td><b>F</b> / <i>K</i></td><td>fett / kursiv</td><td><code>**fett**</code>, <code>_kursiv_</code></td></tr>
+<tr><td>[ ]</td><td>markiertes Wort wird zur Lücke (Lösung im Lösungsblatt)</td><td><code>[[Wort]]</code></td></tr>
+<tr><td>°Anm</td><td>Anmerkung hinter dem Wort (Quelle, Info, Übersetzung): Lemma und Erklärung</td><td><code>{{Lemma|Erklärung}}</code></td></tr>
+<tr><td>∑</td><td>Formel in LaTeX-Schreibweise</td><td><code>$\frac{1}{2}x^2$</code></td></tr>
+<tr><td>&lt;/&gt;</td><td>Code im Fließtext</td><td><code>`System.out.println()`</code></td></tr>
+<tr><td>Enter</td><td>neuer Absatz</td><td>Leerzeile</td></tr>
+</table>
+<div class="tip">Im Editor erscheinen Lücken gelb, Anmerkungen blau und Formeln violett. Ein Klick darauf ändert sie; leer lassen entfernt sie.</div>
+<p><b>Anmerkungen in Übersetzungstexten:</b> Wort markieren, °Anm, Lemma (Grundform) und Erklärung eintragen. Unter dem Text entsteht die Anmerkungsliste mit der richtigen Zeilennummer, auch wenn der Text über eine Seitengrenze läuft. Mit „Anmerkungen markieren (°)“ steht zusätzlich ein kleines ° im Text.</p>
+<p><b>Code:</b> Code-Blöcke bearbeitest du im Seitenpanel. <kbd>Enter</kbd> übernimmt die Einrückung der Zeile (nach <code>{</code> oder <code>:</code> eine Stufe mehr), <kbd>Tab</kbd> rückt ein, <kbd>Umschalt</kbd>+<kbd>Tab</kbd> rückt aus. Lücken schreibst du als <code>§Lösung§</code>.</p>
+
+<h2 id="raster">5. Raster, Breite &amp; Verschieben</h2>
+<ul>
+  <li>Jede Seite ist in <b>8 Spalten</b> geteilt. Eine Zeile kann mehrere Blöcke nebeneinander enthalten.</li>
+  <li><b>Breite:</b> die grünen Griffe links und rechts am ausgewählten Block ziehen; sie rasten auf die Spalten ein. Genau geht es im Seitenpanel unter „Lage im Raster“.</li>
+  <li><b>Verschieben:</b> am Griff ⠿ in der Blockleiste ziehen – zwischen zwei Zeilen (neue Zeile) oder in freie Spalten einer Zeile. Alternativ die Pfeile ↑↓←→ oder <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>.</li>
+  <li>„In vorige Zeile“ / „In nächste Zeile“ im Seitenpanel setzt den Block neben andere; „Eigene Zeile“ löst ihn wieder.</li>
+  <li><b>Ausrichtung</b> einer Zeile (oben, mittig, unten) bestimmt, wie verschieden hohe Blöcke nebeneinander stehen.</li>
+</ul>
+
+<h2 id="aufgaben">6. Aufgaben &amp; Teilaufgaben</h2>
+<ul>
+  <li>Aufgaben werden automatisch nummeriert. <b>Punkte</b> an der Aufgabe erscheinen rechts als „___ / n P.“; ohne eigene Punkte zählt die Summe der Teilaufgaben für den Erwartungshorizont.</li>
+  <li><b>Niveau</b> 1–3 zeigt Punkte ●○○ bis ●●●.</li>
+  <li><b>Teilaufgaben</b> legst du im Seitenpanel mit „+ Teilaufgabe“ an: Text, Punkte, Erwartung. Mit „Teilaufgaben mischen“ werden sie per Seed gemischt.</li>
+  <li><b>Erwartung</b> an Aufgabe und Teilaufgabe füllt den Baustein <i>Erwartungshorizont</i>; die Summe der Punkte bildet die Grundlage für Punktefeld und Notenspiegel.</li>
+  <li>Bausteine in einer Aufgabe (Linien, Lösung, Lückentext …) wählst du an und verschiebst sie mit ↑/↓.</li>
+</ul>
+
+<h2 id="bausteine">7. Alle Bausteine</h2>
+<p>„Umbruch“ heißt: Der Baustein darf über eine Seitengrenze laufen, wenn er die volle Breite (8/8) hat.</p>
+<h3>Struktur</h3>
+<table>
+<tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M7 8h10M7 11h6"/><path d="M4 14h16" stroke-width="2"/></svg></td><td><b>Kopf</b><br><code>kopf</code></td><td>Name-/Klasse-/Datumszeile, Fach und Titel des Blatts</td><td>Titel · Fach · Klasse · Datum („heute“, leer = Linie) · Namensfeld · Zeile Name/Klasse/Datum</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 9h8M9 12h6M8 17h8"/></svg></td><td><b>Deckblatt</b><br><code>deckblatt</code></td><td>eigene erste Seite für Klausuren</td><td>Titel · Kurs · Fach · Thema · Datum · Bearbeitungszeit · Hilfsmittel · Lehrkraft</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12M12 6v13"/></svg></td><td><b>Titel</b><br><code>titel</code></td><td>farbiger Zwischentitel</td><td>Text</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h10M5 13h14" /><path d="M5 17h14" stroke-width="2.2"/></svg></td><td><b>Abschnitt</b><br><code>abschnitt</code></td><td>Überschrift mit Linie</td><td>Text</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 11h14M5 15h14M5 19h9"/></svg></td><td><b>Text</b><br><code>text</code></td><td>einfacher Fließtext, bricht über Seiten um</td><td>Text</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="M8 7h8M8 17h8" stroke-opacity=".4"/></svg></td><td><b>Trennlinie</b><br><code>trennlinie</code></td><td>dünne Linie über die Breite</td><td>–</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></td><td><b>Abstand</b><br><code>abstand</code></td><td>senkrechter Leerraum in mm</td><td>Höhe (mm)</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v4M6 3v8M6 21v-4M18 21v-4"/><path d="M3 14h18" stroke-dasharray="2 2"/></svg></td><td><b>Neue Seite</b><br><code>neueseite</code></td><td>erzwingt einen Seitenwechsel</td><td>–</td><td>–</td></tr>
+</table>
+<h3>Aufgaben</h3>
+<table>
+<tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="8" r="3"/><path d="M13 8h7M5 14h15M5 18h11"/></svg></td><td><b>Aufgabe</b><br><code>aufgabe</code></td><td>nummerierte Aufgabe mit Teilaufgaben, Punkten, Niveau</td><td>Titel · Punkte (leer = Summe der Teile) · Niveau · Teilaufgaben mischen · Text · Erwartung (Erwartungshorizont) · Erwartung: Punkte</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg></td><td><b>Lösung</b><br><code>loesung</code></td><td>Musterlösung (nur Lösungsblatt), sonst Linien oder Platz</td><td>Lösungstext · Linien auf dem Arbeitsblatt · sonst Platz (mm)</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 13h16M4 18h16"/></svg></td><td><b>Linien</b><br><code>linien</code></td><td>Schreiblinien für Antworten</td><td>Anzahl · Abstand (mm) · Lösung (nur Lösungsblatt)</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg></td><td><b>Karofeld</b><br><code>karo</code></td><td>Kästchenfeld</td><td>Höhe (mm) · Kästchen (mm) · Lösung (nur Lösungsblatt)</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 18h16"/><path d="M4 10h16M4 14h16" stroke-opacity=".5"/></svg></td><td><b>Schreiblinien</b><br><code>schreiblinien</code></td><td>Lineatur mit Mittelband (Grundschule)</td><td>Anzahl · Bandhöhe (mm) · Lösung (nur Lösungsblatt)</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 10h16M4 13h16M4 16h16M4 19h16" stroke-width="1.1"/></svg></td><td><b>Notenlinien</b><br><code>notenlinien</code></td><td>Notensysteme mit fünf Linien</td><td>Anzahl · Linienabstand (mm) · Lösung (nur Lösungsblatt)</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></td><td><b>Leerfeld</b><br><code>leerfeld</code></td><td>umrandeter Freiraum, z. B. für Zeichnungen</td><td>Höhe (mm) · Lösung (nur Lösungsblatt)</td><td>–</td></tr>
+</table>
+<h3>Kästen und Texte</h3>
+<table>
+<tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16" stroke-width="2.6"/><path d="M9 8h10M9 12h10M9 16h7"/></svg></td><td><b>Hinweis</b><br><code>hinweis</code></td><td>farbiger Hinweiskasten mit Titel</td><td>Titel · Text</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16" stroke-width="2.4"/><path d="M8 13h8M8 16h6"/></svg></td><td><b>Definition</b><br><code>definition</code></td><td>Definitionskasten mit Kopfleiste</td><td>Begriff · Text</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v9l-5 5H5z"/><path d="M14 19v-5h5"/></svg></td><td><b>Klebezettel</b><br><code>klebezettel</code></td><td>gelber, leicht gedrehter Merkzettel</td><td>Text</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></td><td><b>Sprechblase</b><br><code>sprechblase</code></td><td>Sprechblase mit Spitze</td><td>Text</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8H6v5h3v3l-2 2M17 8h-3v5h3v3l-2 2"/></svg></td><td><b>Zitat</b><br><code>zitat</code></td><td>Zitat mit großem Anführungszeichen</td><td>Text · Autor</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.5"/></svg></td><td><b>Informationstext</b><br><code>info</code></td><td>grauer Infotext, optional Zeilennummern und Anmerkungen</td><td>Titel · Text · Spalten · Zeilennummern jede n-te (0 = aus) · Zeilenabstand · Anmerkungsspalten · Anmerkungen markieren (°)</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 13h6M9 16h4"/><path d="M3.5 9v1M3.5 14v1" stroke-width="1.2"/></svg></td><td><b>Quelle (M)</b><br><code>quelle</code></td><td>Material M1, M2 … mit Zeilennummern, Anmerkungen und Nachweis</td><td>Titel · Text · Nachweis · Spalten · Zeilennummern jede n-te (0 = aus) · Zeilenabstand · Anmerkungsspalten · Anmerkungen markieren (°)</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8M8 4v2M5.5 6c.5 3 2.5 5.5 5.5 6.5M11 6c-.5 3-3 6-6 7"/><path d="M13 20l3.5-8 3.5 8M14.2 17h4.6"/></svg></td><td><b>Übersetzungstext</b><br><code>uebersetzung</code></td><td>Übersetzungstext mit Zeilennummern und Vokabelangaben</td><td>Text · Zeilennummern jede n-te · Zeilenabstand · Einzug (mm) · Anmerkungsspalten · Anmerkungen markieren (°)</td><td>ja</td></tr>
+</table>
+<h3>Übungsformen</h3>
+<table>
+<tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15h4M10 15h4" /><path d="M16 15h4" stroke-dasharray="1.5 1.5"/><path d="M5 9h14" stroke-opacity=".5"/></svg></td><td><b>Lückentext</b><br><code>luecken</code></td><td>Lückentext mit gemischter Wortliste</td><td>Text (Lücken mit [[…]]) · Wortliste anzeigen · feste Lückenbreite (z. B. 25mm)</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="5" height="5" rx="1"/><path d="M5.5 7.5l1 1 2-2M12 7.5h8"/><rect x="4" y="14" width="5" height="5" rx="1"/><path d="M12 16.5h8"/></svg></td><td><b>Auswahl (Multiple Choice)</b><br><code>auswahl</code></td><td>Ankreuzaufgabe (Multiple Choice)</td><td>Optionen (+ richtig, - falsch) · Spalten</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l3 3 5-6"/><path d="M15 9l5 5M20 9l-5 5"/></svg></td><td><b>Wahr/Falsch</b><br><code>wahrfalsch</code></td><td>Aussagen als wahr oder falsch ankreuzen</td><td>Aussagen (w: / f:)</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="1.5"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="7" r="1.5"/><circle cx="17" cy="17" r="1.5"/><path d="M8.5 7.5l7 8.5M8.5 16.5l7-8.5"/></svg></td><td><b>Zuordnung</b><br><code>zuordnung</code></td><td>Begriffe per Linie zuordnen (rechte Seite gemischt)</td><td>Paare (links = rechts) · Zeilenabstand (mm)</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h3M5.5 4.5v3M10 6h10M10 12h10M10 18h10"/><path d="M4 11h3l-3 3h3M4 17h3v3H4" stroke-width="1.2"/></svg></td><td><b>Reihenfolge</b><br><code>reihenfolge</code></td><td>Schritte gemischt, Reihenfolge nummerieren</td><td>Schritte in richtiger Reihenfolge</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><rect x="9" y="3" width="6" height="6"/><rect x="9" y="15" width="6" height="6"/></svg></td><td><b>Kreuzworträtsel</b><br><code>kreuzwort</code></td><td>Kreuzworträtsel aus Wörtern und Hinweisen</td><td>Wörter (WORT = Hinweis) · Kästchen (mm)</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="M14 14l5 5"/><path d="M8 10h4" /></svg></td><td><b>Suchsel</b><br><code>suchsel</code></td><td>Buchstabengitter mit versteckten Wörtern</td><td>Wörter (WORT = Hinweis) · Größe · Richtungen · Kästchen (mm)</td><td>–</td></tr>
+</table>
+<h3>Medien und Code</h3>
+<table>
+<tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></td><td><b>Bild</b><br><code>bild</code></td><td>Bild mit Titel und Bildnachweis</td><td>Bilddatei · Größe (Anteil der Blockbreite) · Titel · Urheber · Lizenz · Quelle</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="9" height="7" rx="1"/><path d="M4 15h16M4 19h11"/></svg></td><td><b>Bildnachweise</b><br><code>bildnachweise</code></td><td>Liste aller Bildnachweise</td><td>–</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 10h16M4 14.5h16M10 5v14"/></svg></td><td><b>Tabelle</b><br><code>tabelle</code></td><td>Tabelle mit Kopfzeile und Beschriftung</td><td>Zellen (Zeile pro Zeile, Spalten mit |) · erste Zeile als Kopf · Titel · Beschriftung „Tabelle n“</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></td><td><b>QR-Code</b><br><code>qr</code></td><td>QR-Code mit Link und Erklärung</td><td>Inhalt / Link · Größe (mm) · Text daneben · Standard-Erklärung</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5M13 5l-2 14"/></svg></td><td><b>Programmcode</b><br><code>code</code></td><td>Programmcode mit Hervorhebung, Zeilennummern und §Lücken§</td><td>Code (Lücken mit §…§) · Sprache · Titel · Zeilennummern · erste Zeilennummer · markierte Zeilen (z. B. 3,5-7) · Schrift</td><td>ja</td></tr>
+</table>
+<h3>Mathematik</h3>
+<table>
+<tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5H7l5 7-5 7h10"/></svg></td><td><b>Formel</b><br><code>formel</code></td><td>abgesetzte Formel (LaTeX)</td><td>LaTeX</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M5 17c4 0 5-10 8-10s3 6 6 6"/></svg></td><td><b>Funktionsgraph</b><br><code>graph</code></td><td>Funktionsgraphen im Koordinatensystem</td><td>Funktionen (eine pro Zeile) · x-Bereich (a:b) · y-Bereich (a:b, leer = automatisch) · Graph nur im Lösungsblatt · Größe (Anteil der Blockbreite)</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="10" rx="1"/><path d="M4 12h16M9 7v10M14 7v10"/></svg></td><td><b>Wertetabelle</b><br><code>wertetabelle</code></td><td>Wertetabelle, Werte im Lösungsblatt</td><td>Term · x-Werte (a:b:schritt oder Liste) · Zeilenname (LaTeX)</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h5M8.5 5.5v5M14 8h5M6 16l4 0M14 14.5h5M14 17.5h5"/></svg></td><td><b>Rechenaufgaben</b><br><code>rechnen</code></td><td>zufällige Rechenaufgaben</td><td>Art · Anzahl · Zahlenraum bis · Faktoren bis · Spalten</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h17M17 10l3 3-3 3M6 11v4M10 11v4M14 11v4"/></svg></td><td><b>Zahlenstrahl</b><br><code>zahlenstrahl</code></td><td>Zahlenstrahl mit Teilstrichen</td><td>von · bis · Schritt · jede n-te beschriften · nur Anfang und Ende beschriften</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="M7 11v2M17 11v2M11 7h2M11 17h2" stroke-width="1.2"/></svg></td><td><b>Koordinatensystem</b><br><code>koordinatensystem</code></td><td>leeres Koordinatensystem mit Gitter</td><td>x-Bereich (a:b) · y-Bereich (a:b) · Einheit (mm)</td><td>–</td></tr>
+</table>
+<h3>Bewertung</h3>
+<table>
+<tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M9 9v11M15 9v11"/></svg></td><td><b>Erwartungshorizont</b><br><code>erwartungshorizont</code></td><td>sammelt die Erwartungen aller Aufgaben mit Punkten</td><td>–</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 13h4M13 13h5"/></svg></td><td><b>Punktefeld</b><br><code>punktefeld</code></td><td>Feld für Punkte, Note und Unterschrift</td><td>–</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V13M10 19V9M15 19v-6M20 19V5"/></svg></td><td><b>Notenspiegel</b><br><code>notenspiegel</code></td><td>Notenstufen aus der Gesamtpunktzahl</td><td>Stufe · eigene Prozentgrenzen (Komma-Liste) · oder feste Liste (1=45,2=38,…)</td><td>–</td></tr>
+</table>
+
+
+<h2 id="umbruch">8. Seiten &amp; Umbruch</h2>
+<ul>
+  <li>Die Vorschau setzt echte Seiten (A4 hoch/quer, Folie 4:3/16:9) mit Schulkopf und Fuß „Seite x/y“.</li>
+  <li>Nur Blöcke über die <b>volle Breite</b> brechen um – Texte und Quellen zeilenweise, Tabellen und Erwartungshorizont zeilenweise mit wiederholtem Kopf, Aufgaben zwischen ihren Teilen. Blöcke nebeneinander bleiben zusammen.</li>
+  <li>Überschriften (Titel, Abschnitt) wandern mit dem folgenden Block auf die neue Seite.</li>
+  <li>Ein Block, der auf keine Seite passt, wird rot gestrichelt umrandet.</li>
+  <li><b>Neue Seite</b> erzwingt einen Seitenwechsel; das <b>Deckblatt</b> steht immer auf einer eigenen Seite ohne Kopf und Fuß.</li>
+</ul>
+
+<h2 id="loesung">9. Lösungsblatt &amp; Zufall</h2>
+<ul>
+  <li>Der Umschalter <b>Arbeitsblatt / Lösungsblatt</b> zeigt dasselbe Dokument mit Lösungen: Lücken gefüllt, Kreuze gesetzt, Zuordnungslinien gezogen, Lösungskästen statt Linien. Exporte nehmen immer die gerade gezeigte Fassung.</li>
+  <li>Unter „Sichtbarkeit“ lässt sich jeder Block nur auf dem Arbeits- oder nur auf dem Lösungsblatt zeigen.</li>
+  <li><b>Seed:</b> Alles Zufällige (Mischen, Wortlisten, Zuordnung, Reihenfolge, Suchsel, Rechenaufgaben) hängt vom Dokument-Seed und der Kennung des Blocks ab. Gleicher Seed = gleiches Blatt. 🎲 würfelt neu; ein eigener Block-Seed mischt nur diesen Block neu.</li>
+</ul>
+
+<h2 id="datei">10. Speichern, Öffnen &amp; Datei beobachten</h2>
+<ul>
+  <li>Das Dokument wird laufend im Browser gesichert und ist beim nächsten Start wieder da.</li>
+  <li><b>Speichern</b> (<kbd>Strg</kbd>+<kbd>S</kbd>) schreibt eine <code>.tblatt</code>-Datei, in Chrome/Edge danach immer in dieselbe Datei. <b>…</b> bzw. <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd> = Speichern unter.</li>
+  <li><b>Öffnen</b> (<kbd>Strg</kbd>+<kbd>O</kbd>) liest <code>.tblatt</code> und ältere <code>.tski</code>-Dateien.</li>
+  <li><b>Datei beobachten:</b> Ist eine Datei verbunden (Name oben in der Leiste, grüner Punkt = gespeichert, gelber Punkt = Änderungen offen), prüft der Editor jede Sekunde, ob sie sich auf der Festplatte geändert hat – etwa weil Claude sie überarbeitet hat. Dann lädt er sie neu und setzt die Seiten neu; <kbd>Strg</kbd>+<kbd>Z</kbd> holt die vorherige Fassung zurück.</li>
+  <li><b>Konflikt:</b> Hast du ungespeicherte Änderungen und die Datei ändert sich gleichzeitig, fragt der Editor, welche Fassung gilt.</li>
+  <li><b>Auto-Speichern</b> (Häkchen neben dem Dateinamen) schreibt jede Änderung nach 1,5 s in die Datei. So steht dort immer dein aktueller Stand.</li>
+  <li>Nach einem Neustart bietet die Leiste „↻ <i>Dateiname</i>“ an, um die zuletzt verbundene Datei wieder zu öffnen (der Browser fragt einmal nach der Erlaubnis).</li>
+</ul>
+<div class="tip"><b>Mit Claude zusammenarbeiten:</b> Datei in TERBiBLATT öffnen (Auto-Speichern an), den Ordner der Datei in der Claude-App verbinden und z. B. „Prüfe die Texte in meinem Blatt Weltkrieg.tblatt“ schreiben. Claude ändert die Datei, der Editor zeigt die Änderungen sofort.</div>
+
+<h2 id="export">11. Export: PDF, HTML, DOCX</h2>
+<table>
+<tr><th>Export</th><th>Ergebnis</th></tr>
+<tr><td><b>PDF</b> (<kbd>Strg</kbd>+<kbd>P</kbd>)</td><td>öffnet den Druckdialog mit genau den Seiten der Vorschau. Ziel „Als PDF speichern“ wählen; Ränder „Keine“ bzw. Standard, Skalierung 100 %.</td></tr>
+<tr><td><b>HTML</b></td><td>eine Datei mit allen Seiten und eingebettetem Layout (über GitHub Pages bzw. localhost vollständig; Formelschriften kommen aus dem Netz).</td></tr>
+<tr><td><b>DOCX</b></td><td>bearbeitbare Annäherung für Word: Word bricht selbst um; keine Zeilennummern; Grafiken, Rätselgitter und QR-Code als Bilder; Zuordnungslösungen als „[→ n]“.</td></tr>
+</table>
+
+<h2 id="tasten">12. Alle Tastenkürzel</h2>
+<table>
+<tr><th>Taste</th><th>Wirkung</th></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>S</kbd> / <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd></td><td>Speichern / Speichern unter</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>O</kbd></td><td>Öffnen</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>P</kbd></td><td>PDF / Drucken</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd></td><td>Rückgängig / Wiederholen</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>D</kbd></td><td>Block duplizieren</td></tr>
+<tr><td><kbd>Entf</kbd></td><td>Block löschen</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Block nach oben / unten</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Text des ausgewählten Blocks bearbeiten</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Auswahl aufheben bzw. Editor verwerfen</td></tr>
+<tr><td><kbd>Bild↑</kbd> / <kbd>Bild↓</kbd></td><td>vorige / nächste Seite</td></tr>
+<tr><td><kbd>Strg</kbd>+<kbd>Enter</kbd></td><td>im Text-Editor: übernehmen</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Umschalt</kbd>+<kbd>Tab</kbd></td><td>im Code-Feld: ein- / ausrücken</td></tr>
+</table>
+
+<h2 id="format">13. Dateiformat .tblatt</h2>
+<p>Eine <code>.tblatt</code>-Datei ist JSON. Texte stehen im oben beschriebenen Markup, daher lassen sich Dateien auch von Hand oder von Claude bearbeiten.</p>
+<pre>{ "format": "tblatt", "version": 1,
+  "einstellungen": { "seitenformat": "a4hoch", "anrede": "du", "schrift": "standard", "farbe": "gruen",
+    "seed": 1, "loesung": false, "lochhilfe": false, "schule": "Musterschule", "kurs": "", "schuljahr": "", "kopfrechts": "" },
+  "zeilen": [ { "id": "z1", "ausrichtung": "oben",
+    "bloecke": [ { "id": "b1", "typ": "text", "spalte": 1, "breite": 8, "text": "…" } ] } ],
+  "medien": { "m1": { "name": "bild.png", "typ": "image/png", "daten": "&lt;base64&gt;" } } }</pre>
+<ul>
+  <li><code>seitenformat</code>: a4hoch, a4quer, folie43, folie169 · <code>schrift</code>: standard, serifen, grundschule · <code>anrede</code>: du, sie · <code>farbe</code>: gruen, blau, rot, orange, grau.</li>
+  <li>Jeder Block hat <code>id</code> (eindeutig), <code>typ</code>, <code>spalte</code> (1–8), <code>breite</code> (1–8), optional <code>sichtbar</code> (immer, ab, lsg) und <code>seed</code>. Die weiteren Felder je Typ stehen in der Tabelle in Abschnitt 7.</li>
+  <li>Aufgaben enthalten <code>inhalt</code> (Liste von Blöcken) und <code>teile</code> (Liste aus <code>{punkte, text, erwartung: {text, punkte}, inhalt}</code>).</li>
+  <li>Blöcke einer Zeile dürfen sich nicht überlappen; fehlende Felder ergänzt der Editor beim Öffnen.</li>
+</ul>
+
+<h2 id="grenzen">14. Grenzen &amp; Tipps</h2>
+<ul>
+  <li>Mehrspaltige Quellen und Infotexte bleiben ganz; lange Texte einspaltig setzen.</li>
+  <li>Silbentrennung macht der Browser (Deutsch); Chrome und Edge unter Windows trennen zuverlässig.</li>
+  <li>Beim Wechsel der Adresse (Doppelklick ↔ localhost ↔ GitHub Pages) hat der Browser jeweils eigenen Speicher – Dokumente als Datei mitnehmen.</li>
+  <li>Bilder werden in die Datei eingebettet; viele Fotos machen sie groß. Vorher verkleinern lohnt sich.</li>
+  <li>Kreuzworträtsel: Wörter ohne gemeinsamen Buchstaben werden als Hinweis gemeldet; Suchsel: bei Platzmangel „Größe“ erhöhen.</li>
+</ul>
+
+<h2 id="lizenz">15. Lizenz</h2>
+<p>TERBiBLATT · © 2026 DocTERBi (TERBi Teaching) · freie Bildungsressource unter der GNU General Public License v3.0 (<code>GPL-3.0-only</code>, siehe <code>LICENSE</code>). Mitgelieferte Bibliotheken: KaTeX (MIT), highlight.js (BSD-3-Clause), qrcode-generator (MIT), docx (MIT) – Lizenztexte in <code>THIRD-PARTY-LICENSES.txt</code>.</p>
+
+<footer>TERBiBLATT 0.2.0 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
+</div>
+</body>
+</html>

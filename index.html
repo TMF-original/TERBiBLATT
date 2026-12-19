@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TERBiBLATT</title>
+<meta name="theme-color" content="#186238">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/blatt.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="leiste">
+  <div class="marke"><img src="icons/logo.png" alt=""><span><b>TERBi</b>BLATT</span></div>
+  <div class="gruppe">
+    <button data-aktion="neu" title="Neues Dokument">Neu</button>
+    <button data-aktion="oeffnen" title="Datei öffnen (Strg+O)">Öffnen</button>
+    <button data-aktion="speichern" title="Speichern (Strg+S)">Speichern</button>
+    <button data-aktion="speichernunter" title="Speichern unter …">…</button>
+  </div>
+  <div class="gruppe">
+    <button data-aktion="rueckgaengig" title="Rückgängig (Strg+Z)">↶</button>
+    <button data-aktion="wiederholen" title="Wiederholen (Strg+Y)">↷</button>
+  </div>
+  <div class="gruppe umschalter" id="modus">
+    <button data-modus="ab" class="an">Arbeitsblatt</button>
+    <button data-modus="lsg">Lösungsblatt</button>
+  </div>
+  <div class="gruppe umschalter" id="ansicht">
+    <button data-ansicht="scroll" class="an" title="Alle Seiten untereinander">Scrollen</button>
+    <button data-ansicht="blaettern" title="Eine Seite, blättern">Blättern</button>
+  </div>
+  <div class="gruppe" id="seitennav">
+    <button data-aktion="zurueck" title="Vorige Seite (Bild ↑)">◀</button>
+    <span id="seitenanzeige">1/1</span>
+    <button data-aktion="vor" title="Nächste Seite (Bild ↓)">▶</button>
+  </div>
+  <div class="gruppe">
+    <button data-aktion="kleiner" title="Verkleinern">−</button>
+    <span id="zoomanzeige">100 %</span>
+    <button data-aktion="groesser" title="Vergrößern">+</button>
+  </div>
+  <div class="gruppe" id="dateistatus"></div>
+  <div class="gruppe rechts">
+    <button data-aktion="pdf" title="Drucken bzw. als PDF speichern (Strg+P)">PDF</button>
+    <button data-aktion="html" title="Als HTML-Datei exportieren">HTML</button>
+    <button data-aktion="docx" title="Als Word-Datei exportieren (Annäherung)">DOCX</button>
+    <button data-aktion="beispiel" title="Beispiel mit allen Bausteinen laden">Beispiel</button>
+    <button data-aktion="hilfe" title="Hilfe">?</button>
+  </div>
+</header>
+<main id="arbeitsflaeche">
+  <aside id="palette"></aside>
+  <section id="vorschau"><div id="seiten"></div></section>
+  <div id="panelgriff" title="Breite ziehen – Doppelklick: schmal/breit"></div>
+  <aside id="panel"></aside>
+</main>
+<div id="satzbereich" aria-hidden="true"></div>
+<div id="druck"></div>
+<div id="meldung"></div>
+<input type="file" id="dateiwahl" accept=".tblatt,.tski,.json,application/json" hidden>
+<input type="file" id="bildwahl" accept="image/*" hidden>
+<dialog id="hilfe">
+  <h2><b>TERBi</b>BLATT – Kurzhilfe</h2>
+  <ul>
+    <li><b>Baustein einfügen:</b> Kachel in der Palette anklicken (hinter den ausgewählten Block) oder auf die Seite ziehen. Das Suchfeld filtert, Enter fügt den ersten Treffer ein.</li>
+    <li><b>Auswählen:</b> Block anklicken; rechts erscheinen seine Einstellungen, ohne Auswahl die Dokument-Einstellungen.</li>
+    <li><b>Text bearbeiten:</b> Doppelklick auf den Text. Strg+Enter oder Klick daneben übernimmt, Esc verwirft.</li>
+    <li><b>Breite und Lage:</b> Griffe am ausgewählten Block ziehen (8 Spalten), am Griff ⠿ verschieben.</li>
+    <li><b>Seitenpanel:</b> linke Kante ziehen oder oben „schmal/breit“ wählen.</li>
+    <li><b>Datei:</b> Eine geöffnete oder gespeicherte <code>.tblatt</code>-Datei wird beobachtet. Ändert sie sich auf der Festplatte (z. B. durch Claude), lädt der Editor sie neu. Mit Auto-Speichern steht in der Datei immer der aktuelle Stand.</li>
+    <li><b>Tasten:</b> Strg+S, Strg+O, Strg+P, Strg+Z/Y, Strg+D, Entf, Esc, Bild ↑/↓.</li>
+  </ul>
+  <form method="dialog" class="dialog-knoepfe"><button type="button" data-aktion="handbuch" onclick="window.open('handbuch.html','_blank')">Ausführliches Handbuch öffnen</button><button>Schließen</button></form>
+</dialog>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/highlight.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/symbole.js"></script>
+<script src="js/zufall.js"></script>
+<script src="js/ausdruck.js"></script>
+<script src="js/markup.js"></script>
+<script src="js/modell.js"></script>
+<script src="js/raetsel.js"></script>
+<script src="js/bloecke.js"></script>
+<script src="js/seiten.js"></script>
+<script src="js/beispiel.js"></script>
+<script src="js/export.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>

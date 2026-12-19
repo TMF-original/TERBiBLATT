@@ -1,0 +1,816 @@
+/* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
+/* TERBiBLATT – Bedienung: Auswahl, Seitenpanel, Inline-Editor, Ziehen, Speichern */
+var TS = window.TS || (window.TS = {});
+(function () {
+  var MO = TS.modell, M = TS.markup, T = MO.TYPEN;
+  var SPEICHER = "terbiblatt-dokument", SPEICHER_ALT = "tutorski-editor-dokument";
+  var S = { doc: null, auswahl: null, modus: "ab", ansicht: "scroll", seite: 1, zoom: 1, verlauf: [], zukunft: [], letzterSchluessel: null, letzteZeit: 0, handle: null, palZiel: "zeile" };
+  TS.S = S;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function el(tag, attrs, kinder) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "text") e.textContent = attrs[k]; else if (k === "html") e.innerHTML = attrs[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] != null && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+    });
+    (kinder || []).forEach(function (k) { if (k) e.appendChild(typeof k === "string" ? document.createTextNode(k) : k); });
+    return e;
+  }
+  function meldung(t) { var m = $("#meldung"); m.textContent = t; m.classList.add("zeigen"); clearTimeout(meldung.t); meldung.t = setTimeout(function () { m.classList.remove("zeigen"); }, 2600); }
+  TS.meldung = meldung;
+  // ---------------------------------------------------------------- Aenderungen, Verlauf
+  function aendern(fn, schluessel, ohneSatz) {
+    var jetzt = Date.now();
+    if (!(schluessel && schluessel === S.letzterSchluessel && jetzt - S.letzteZeit < 1500)) {
+      S.verlauf.push(JSON.stringify(S.doc)); if (S.verlauf.length > 150) S.verlauf.shift(); S.zukunft = [];
+    }
+    S.letzterSchluessel = schluessel || null; S.letzteZeit = jetzt;
+    fn();
+    S.geaendert = true; sichern(); dateiStatus(); autoSpeichernSpaeter();
+    if (!ohneSatz) satzSpaeter(schluessel ? 250 : 0);
+  }
+  function rueckgaengig() { if (!S.verlauf.length) return; S.zukunft.push(JSON.stringify(S.doc)); S.doc = JSON.parse(S.verlauf.pop()); S.letzterSchluessel = null; nachLaden(); }
+  function wiederholen() { if (!S.zukunft.length) return; S.verlauf.push(JSON.stringify(S.doc)); S.doc = JSON.parse(S.zukunft.pop()); S.letzterSchluessel = null; nachLaden(); }
+  function nachLaden() { if (S.auswahl && !MO.finde(S.doc, S.auswahl)) S.auswahl = null; sichern(); satz(); panel(); palette(); }
+  function sichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(S.doc)); } catch (e) { meldung("Browser-Speicher voll – bitte als Datei speichern."); } }
+  // ---------------------------------------------------------------- Satz
+  var satzTimer = null;
+  function satzSpaeter(ms) { clearTimeout(satzTimer); satzTimer = setTimeout(satz, ms || 0); }
+  function satz() {
+    clearTimeout(satzTimer);
+    var vor = $("#vorschau"), scroll = vor.scrollTop, bereich = $("#satzbereich"), ziel = $("#seiten");
+    var r = TS.seiten.setzen(S.doc, S.modus === "lsg", bereich);
+    ziel.innerHTML = "";
+    ziel.className = bereich.className + (S.ansicht === "blaettern" ? " blaettern" : "");
+    ziel.setAttribute("style", bereich.getAttribute("style") || "");
+    ziel.style.zoom = S.zoom;
+    while (bereich.firstChild) ziel.appendChild(bereich.firstChild);
+    S.seitenzahl = r.seiten.length;
+    if (S.seite > S.seitenzahl) S.seite = S.seitenzahl;
+    seitenAnzeigen(false);
+    vor.scrollTop = scroll;
+    auswahlZeigen();
+  }
+  // ---------------------------------------------------------------- Seiten, Zoom
+  function seitenAnzeigen(scrollen) {
+    var seiten = $$("#seiten .seite");
+    seiten.forEach(function (s, i) { s.classList.toggle("aktuell", i + 1 === S.seite); });
+    $("#seitenanzeige").textContent = S.seite + "/" + (S.seitenzahl || 1);
+    if (scrollen && S.ansicht === "scroll" && seiten[S.seite - 1]) seiten[S.seite - 1].scrollIntoView({ block: "start" });
+    if (scrollen && S.ansicht === "blaettern") $("#vorschau").scrollTop = 0;
+  }
+  function blaettern(d) { S.seite = Math.max(1, Math.min(S.seitenzahl || 1, S.seite + d)); seitenAnzeigen(true); }
+  function zoom(f) { S.zoom = Math.max(0.4, Math.min(2.5, Math.round(S.zoom * f * 10) / 10)); $("#seiten").style.zoom = S.zoom; $("#zoomanzeige").textContent = Math.round(S.zoom * 100) + " %"; }
+  $("#vorschau").addEventListener("scroll", function () {
+    if (S.ansicht !== "scroll") return;
+    var v = $("#vorschau").getBoundingClientRect(), best = 1;
+    $$("#seiten .seite").forEach(function (s, i) { if (s.getBoundingClientRect().top < v.top + v.height * 0.4) best = i + 1; });
+    if (best !== S.seite) { S.seite = best; $("#seitenanzeige").textContent = S.seite + "/" + (S.seitenzahl || 1); }
+  });
+  // ---------------------------------------------------------------- Auswahl
+  function waehle(id) { schliesseEditor(true); S.auswahl = id; auswahlZeigen(); panel(); palette(); }
+  function istOben(id) { var f = MO.finde(S.doc, id); return f && f.zeile; }
+  function auswahlZeigen() {
+    $$("#seiten .gewaehlt, #seiten .gewaehlt-kind").forEach(function (e) { e.classList.remove("gewaehlt", "gewaehlt-kind"); });
+    $$("#seiten .griff, #seiten .blockleiste").forEach(function (e) { e.remove(); });
+    if (!S.auswahl) return;
+    var f = MO.finde(S.doc, S.auswahl); if (!f) return;
+    var els = $$('#seiten [data-block="' + S.auswahl + '"]');
+    els.forEach(function (e) { e.classList.add(f.zeile ? "gewaehlt" : "gewaehlt-kind"); });
+    var erste = els[0]; if (!erste) return;
+    var leiste = el("div", { class: "blockleiste" });
+    leiste.appendChild(el("span", { class: "typ", text: T[f.block.typ].name }));
+    if (f.zeile) leiste.appendChild(el("button", { class: "zieh", title: "Ziehen zum Verschieben", text: "⠿", onpointerdown: ziehStart }));
+    [["↑", "Nach oben (Alt+↑)", function () { bewegen(-1); }], ["↓", "Nach unten (Alt+↓)", function () { bewegen(1); }]].concat(f.zeile ? [
+      ["←", "Eine Spalte nach links", function () { seitwaerts(-1); }], ["→", "Eine Spalte nach rechts", function () { seitwaerts(1); }]] : []).concat([
+      ["✎", "Text bearbeiten (Doppelklick)", function () { oeffneEditor(S.auswahl); }],
+      ["⧉", "Duplizieren (Strg+D)", duplizieren], ["🗑", "Löschen (Entf)", loeschen]]).forEach(function (k) {
+      leiste.appendChild(el("button", { title: k[1], text: k[0], onclick: function (ev) { ev.stopPropagation(); k[2](); } }));
+    });
+    leiste.addEventListener("dblclick", function (ev) { ev.stopPropagation(); });
+    if (getComputedStyle(erste).position === "static") erste.style.position = "relative";
+    erste.appendChild(leiste);
+    if (f.zeile) {
+      ["l", "r"].forEach(function (s) { var g = el("div", { class: "griff " + s, title: "Breite ändern" }); g.addEventListener("pointerdown", function (ev) { griffStart(ev, s); }); erste.appendChild(g); });
+    }
+  }
+  $("#seiten").addEventListener("click", function (ev) {
+    if (S.nachZug && Date.now() - S.nachZug < 400) return;
+    if (ev.target.closest(".inline-editor, .blockleiste, .griff")) return;
+    var b = ev.target.closest("[data-block]");
+    waehle(b ? b.getAttribute("data-block") : null);
+  });
+  $("#seiten").addEventListener("dblclick", function (ev) {
+    if (ev.target.closest(".inline-editor, .blockleiste")) return;
+    var b = ev.target.closest("[data-block]"); if (!b) return;
+    var feldEl = ev.target.closest("[data-feld]");
+    if (feldEl && !b.contains(feldEl)) feldEl = null;
+    waehle(b.getAttribute("data-block"));
+    oeffneEditor(b.getAttribute("data-block"), feldEl ? feldEl.getAttribute("data-feld") : null, feldEl);
+  });
+  $("#vorschau").addEventListener("click", function (ev) { if (ev.target === $("#vorschau") || ev.target === $("#seiten")) waehle(null); });
+  // ---------------------------------------------------------------- Belegung und Bewegen
+  function belegt(zeile, ohne) {
+    var b = [false, false, false, false, false, false, false, false, false];
+    zeile.bloecke.forEach(function (x) { if (x.id === ohne) return; for (var i = x.spalte; i < x.spalte + x.breite; i++) b[i] = true; });
+    return b;
+  }
+  function sortiere(z) { z.bloecke.sort(function (a, b) { return a.spalte - b.spalte; }); }
+  function bewegen(d) {
+    var f = MO.finde(S.doc, S.auswahl); if (!f) return;
+    aendern(function () {
+      if (!f.zeile) {
+        var j = f.index + d; if (j < 0 || j >= f.liste.length) return;
+        var t = f.liste[j]; f.liste[j] = f.block; f.liste[f.index] = t; return;
+      }
+      var zi = MO.zeileVon(S.doc, f.zeile.id);
+      if (f.zeile.bloecke.length === 1) {
+        var j2 = zi + d; if (j2 < 0 || j2 >= S.doc.zeilen.length) return;
+        var t2 = S.doc.zeilen[j2]; S.doc.zeilen[j2] = f.zeile; S.doc.zeilen[zi] = t2;
+      } else {
+        f.zeile.bloecke.splice(f.index, 1);
+        S.doc.zeilen.splice(d < 0 ? zi : zi + 1, 0, MO.neueZeile([f.block]));
+      }
+    });
+  }
+  function seitwaerts(d) {
+    var f = MO.finde(S.doc, S.auswahl); if (!f || !f.zeile) return;
+    var b = f.block, bel = belegt(f.zeile, b.id), neu = b.spalte + d;
+    if (neu < 1 || neu + b.breite - 1 > 8) return;
+    for (var i = neu; i < neu + b.breite; i++) if (bel[i]) return meldung("Dort ist kein Platz.");
+    aendern(function () { b.spalte = neu; sortiere(f.zeile); });
+  }
+  function duplizieren() {
+    var f = MO.finde(S.doc, S.auswahl); if (!f) return;
+    var k = MO.neueIds(MO.kopie(f.block));
+    aendern(function () {
+      if (f.zeile) { k.spalte = 1; k.breite = f.block.breite; S.doc.zeilen.splice(MO.zeileVon(S.doc, f.zeile.id) + 1, 0, MO.neueZeile([k])); }
+      else f.liste.splice(f.index + 1, 0, k);
+      S.auswahl = k.id;
+    });
+    panel();
+  }
+  function loeschen() {
+    var f = MO.finde(S.doc, S.auswahl); if (!f) return;
+    aendern(function () {
+      f.liste.splice(f.index, 1);
+      if (f.zeile && !f.zeile.bloecke.length) S.doc.zeilen.splice(MO.zeileVon(S.doc, f.zeile.id), 1);
+      S.auswahl = null;
+    });
+    panel(); palette();
+  }
+  // In vorherige / naechste Zeile setzen
+  function inZeile(d) {
+    var f = MO.finde(S.doc, S.auswahl); if (!f || !f.zeile) return;
+    var zi = MO.zeileVon(S.doc, f.zeile.id), ziel = S.doc.zeilen[zi + d]; if (!ziel) return;
+    var bel = belegt(ziel), best = null;
+    for (var s = 1; s <= 8; s++) { if (bel[s]) continue; var l = 0; while (s + l <= 8 && !bel[s + l]) l++; if (!best || l > best.l) best = { s: s, l: l }; }
+    if (!best) return meldung("In dieser Zeile ist keine Spalte frei.");
+    aendern(function () {
+      f.zeile.bloecke.splice(f.index, 1);
+      if (!f.zeile.bloecke.length) S.doc.zeilen.splice(zi, 1);
+      f.block.spalte = best.s; f.block.breite = Math.min(f.block.breite, best.l);
+      ziel.bloecke.push(f.block); sortiere(ziel);
+    });
+  }
+  function eigeneZeile() {
+    var f = MO.finde(S.doc, S.auswahl); if (!f || !f.zeile || f.zeile.bloecke.length < 2) return;
+    aendern(function () { f.zeile.bloecke.splice(f.index, 1); f.block.spalte = 1; f.block.breite = 8; S.doc.zeilen.splice(MO.zeileVon(S.doc, f.zeile.id) + 1, 0, MO.neueZeile([f.block])); });
+  }
+  // ---------------------------------------------------------------- Breitengriffe
+  function raster(zeileEl) {
+    var r = el("div", { class: "spalten-raster" }); for (var i = 0; i < 8; i++) r.appendChild(el("div")); zeileEl.appendChild(r);
+    return $$("div", r).map(function (d) { var rc = d.getBoundingClientRect(); return { l: rc.left, r: rc.right }; });
+  }
+  function griffStart(ev, seite) {
+    ev.preventDefault(); ev.stopPropagation();
+    var f = MO.finde(S.doc, S.auswahl); if (!f || !f.zeile) return;
+    var zelle = ev.target.closest(".ts-zelle"), zeileEl = zelle.closest(".ts-zeile"), spalten = raster(zeileEl), bel = belegt(f.zeile, f.block.id);
+    var a = f.block.spalte, e = f.block.spalte + f.block.breite - 1;
+    function zug(m) {
+      var x = m.clientX, k, d, best = 1, bd = 1e9;
+      for (k = 1; k <= 8; k++) { d = Math.abs((seite === "l" ? spalten[k - 1].l : spalten[k - 1].r) - x); if (d < bd) { bd = d; best = k; } }
+      if (seite === "l") { var na = Math.min(best, f.block.spalte + f.block.breite - 1); while (na < f.block.spalte && bel[na]) na++; for (var i = na; i < f.block.spalte; i++) if (bel[i]) na = i + 1; a = na; }
+      else { var ne = Math.max(best, f.block.spalte); for (var j = f.block.spalte + f.block.breite; j <= ne; j++) if (bel[j]) { ne = j - 1; break; } e = ne; }
+      zelle.style.gridColumn = a + " / span " + (e - a + 1);
+    }
+    function ende() {
+      document.removeEventListener("pointermove", zug); document.removeEventListener("pointerup", ende); S.nachZug = Date.now();
+      var r = $(".spalten-raster", zeileEl); if (r) r.remove();
+      if (a !== f.block.spalte || e - a + 1 !== f.block.breite) aendern(function () { f.block.spalte = a; f.block.breite = e - a + 1; sortiere(f.zeile); });
+      panel();
+    }
+    document.addEventListener("pointermove", zug); document.addEventListener("pointerup", ende);
+  }
+  // ---------------------------------------------------------------- Ziehen (Verschieben)
+  // Ablageziel unter dem Mauszeiger: zwischen Zeilen (vor/nach) oder in freie Spalten einer Zeile
+  function ablageZiel(m, breite, ohneId, marke) {
+    marke.style.display = "none";
+    var unter = document.elementFromPoint(m.clientX, m.clientY), ze = unter && unter.closest("#seiten .ts-zeile");
+    if (!ze) return null;
+    var rc = ze.getBoundingClientRect(), rel = (m.clientY - rc.top) / rc.height;
+    var zeile = S.doc.zeilen[MO.zeileVon(S.doc, ze.getAttribute("data-zeile"))]; if (!zeile) return null;
+    var art = rel < 0.25 ? "vor" : rel > 0.75 ? "nach" : "in";
+    if (art === "in") {
+      var bel = belegt(zeile, ohneId), sp = Math.max(1, Math.min(8, Math.floor((m.clientX - rc.left) / (rc.width / 8)) + 1));
+      if (bel[sp]) art = rel < 0.5 ? "vor" : "nach";
+      else {
+        var s0 = sp; while (s0 > 1 && !bel[s0 - 1] && s0 > sp - breite + 1) s0--;
+        var l = 0; while (s0 + l <= 8 && !bel[s0 + l] && l < breite) l++;
+        var sw = rc.width / 8;
+        marke.className = "ablage-marke";
+        Object.assign(marke.style, { display: "block", left: rc.left + (s0 - 1) * sw + "px", top: rc.top + "px", width: l * sw + "px", height: rc.height + "px" });
+        return { art: "in", zeile: zeile, spalte: s0, breite: l };
+      }
+    }
+    marke.className = "ablage-marke linie";
+    Object.assign(marke.style, { display: "block", left: rc.left + "px", width: rc.width + "px", height: "0", top: (art === "vor" ? rc.top - 2 : rc.bottom + 2) + "px" });
+    return { art: art, zeile: zeile };
+  }
+  // Block an ein Ablageziel setzen (Block ist bereits aus seiner alten Zeile entfernt)
+  function ablegen(block, ziel) {
+    if (ziel.art === "in") { block.spalte = ziel.spalte; block.breite = ziel.breite; ziel.zeile.bloecke.push(block); sortiere(ziel.zeile); return; }
+    var zi = MO.zeileVon(S.doc, ziel.zeile.id); if (zi < 0) zi = S.doc.zeilen.length - 1;
+    S.doc.zeilen.splice(ziel.art === "vor" ? zi : zi + 1, 0, MO.neueZeile([block]));
+  }
+  function ziehStart(ev) {
+    ev.preventDefault(); ev.stopPropagation();
+    var f = MO.finde(S.doc, S.auswahl); if (!f || !f.zeile) return;
+    var marke = el("div", { class: "ablage-marke" }); document.body.appendChild(marke); marke.style.display = "none";
+    var ziel = null;
+    function zug(m) { ziel = ablageZiel(m, f.block.breite, f.block.id, marke); }
+    function ende() {
+      document.removeEventListener("pointermove", zug); document.removeEventListener("pointerup", ende); marke.remove(); S.nachZug = Date.now();
+      if (!ziel) return;
+      if (ziel.art !== "in" && ziel.zeile === f.zeile && f.zeile.bloecke.length === 1) return;
+      aendern(function () {
+        f.zeile.bloecke.splice(f.zeile.bloecke.indexOf(f.block), 1);
+        var leer = !f.zeile.bloecke.length;
+        if (leer && ziel.zeile !== f.zeile) S.doc.zeilen.splice(MO.zeileVon(S.doc, f.zeile.id), 1);
+        ablegen(f.block, ziel);
+      });
+    }
+    document.addEventListener("pointermove", zug); document.addEventListener("pointerup", ende);
+  }
+  // ---------------------------------------------------------------- Inline-Editor
+  var ED = null;
+  function hauptfeld(typ) {
+    if (typ === "code") return null;
+    var fs = T[typ].f || [], f = fs.filter(function (x) { return x.t === "markup"; })[0] || fs.filter(function (x) { return x.t === "text"; })[0];
+    return f ? f.k : null;
+  }
+  function feldTyp(typ, pfad) {
+    if (/^teile\.\d+\.text$/.test(pfad) || pfad === "erwartung.text") return "markup";
+    var f = (T[typ].f || []).filter(function (x) { return x.k === pfad; })[0];
+    return f ? f.t : "markup";
+  }
+  function oeffneEditor(id, feld, anker) {
+    schliesseEditor(true);
+    var f = MO.finde(S.doc, id); if (!f) return;
+    var typ = f.block.typ;
+    feld = feld || hauptfeld(typ);
+    if (!feld) { var p = $("#panel textarea, #panel input[type=text]"); if (p) p.focus(); return meldung("Diesen Baustein bearbeitest du im Seitenpanel rechts."); }
+    var art = feldTyp(typ, feld);
+    if (art !== "markup" && art !== "text") { var q = $('#panel [data-pfad="' + feld + '"]'); if (q) q.focus(); return; }
+    anker = anker || $('#seiten [data-block="' + id + '"]');
+    if (!anker) return;
+    var seite = anker.closest(".seite"), sr = seite.getBoundingClientRect(), ar = anker.getBoundingClientRect(), z = S.zoom;
+    var box = el("div", { class: "inline-editor" });
+    box.style.left = (ar.left - sr.left) / z - 4 + "px"; box.style.top = (ar.top - sr.top) / z - 4 + "px";
+    box.style.width = Math.max(ar.width / z + 8, 180) + "px";
+    var text = el("div", { class: "ie-text", contenteditable: "true", spellcheck: "true", lang: "de" });
+    text.innerHTML = M.zuEditorHtml(MO.holen(f.block, feld) || "");
+    text.style.minHeight = Math.min(ar.height / z, 400) + "px";
+    var wz = el("div", { class: "ie-werkzeuge" });
+    function knopf(t, titel, fn) { var b = el("button", { title: titel, html: t }); b.addEventListener("mousedown", function (e) { e.preventDefault(); fn(); }); wz.appendChild(b); }
+    knopf("<b>F</b>", "Fett (Strg+B)", function () { document.execCommand("bold"); });
+    knopf("<i>K</i>", "Kursiv (Strg+I)", function () { document.execCommand("italic"); });
+    knopf("[ ]", "Lücke aus Markierung", function () { chip("luecke"); });
+    knopf("°Anm", "Anmerkung (Lemma | Erklärung)", function () { chip("anm"); });
+    knopf("∑", "Formel (LaTeX)", function () { chip("mathe"); });
+    knopf("&lt;/&gt;", "Code", function () { var s = window.getSelection(); if (!s.rangeCount || s.isCollapsed) return; var r = s.getRangeAt(0), c = document.createElement("code"); c.appendChild(r.extractContents()); r.insertNode(c); });
+    knopf("✓ Fertig", "Übernehmen (Strg+Enter)", function () { schliesseEditor(true); });
+    knopf("✕", "Verwerfen (Esc)", function () { schliesseEditor(false); });
+    box.appendChild(wz); box.appendChild(text); seite.appendChild(box);
+    ED = { box: box, text: text, id: id, feld: feld, art: art };
+    text.focus();
+    var r0 = document.createRange(); r0.selectNodeContents(text); r0.collapse(false); var s0 = window.getSelection(); s0.removeAllRanges(); s0.addRange(r0);
+    text.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); schliesseEditor(false); }
+      else if (e.key === "Enter" && (e.ctrlKey || e.metaKey || art === "text")) { e.preventDefault(); schliesseEditor(true); }
+      e.stopPropagation();
+    });
+    text.addEventListener("paste", function (e) { e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t); });
+    text.addEventListener("click", function (e) {
+      var c = e.target.closest(".ed-mathe, .ed-luecke, .ed-anm"); if (!c) return;
+      if (c.classList.contains("ed-mathe")) { var t = prompt("Formel (LaTeX):", c.getAttribute("data-tex")); if (t === null) return; if (!t.trim()) return c.remove(); c.setAttribute("data-tex", t); c.innerHTML = M.mathe(t); }
+      if (c.classList.contains("ed-luecke")) { var w = prompt("Lösungswort der Lücke (leer = Lücke entfernen):", c.getAttribute("data-wort")); if (w === null) return; if (!w.trim()) { c.replaceWith(document.createTextNode(c.getAttribute("data-wort"))); return; } c.setAttribute("data-wort", w); c.textContent = w; }
+      if (c.classList.contains("ed-anm")) { var l = prompt("Lemma:", c.getAttribute("data-lemma")); if (l === null) return; var x = prompt("Erklärung (leer = Anmerkung entfernen):", c.getAttribute("data-text")); if (x === null) return; if (!x.trim()) return c.remove(); c.setAttribute("data-lemma", l); c.setAttribute("data-text", x); c.textContent = l || "Anm."; }
+    });
+  }
+  function chip(art) {
+    if (!ED) return;
+    var s = window.getSelection(); if (!s.rangeCount) return;
+    var r = s.getRangeAt(0); if (!ED.text.contains(r.commonAncestorContainer)) { r = document.createRange(); r.selectNodeContents(ED.text); r.collapse(false); }
+    var markiert = r.toString(), c;
+    if (art === "luecke") {
+      var w = markiert || prompt("Lösungswort der Lücke:"); if (!w) return;
+      c = el("span", { class: "ed-luecke", contenteditable: "false", "data-wort": w, text: w }); r.deleteContents();
+    } else if (art === "anm") {
+      var l = prompt("Lemma (Grundform, darf leer sein):", markiert); if (l === null) return;
+      var x = prompt("Erklärung:"); if (!x) return;
+      c = el("span", { class: "ed-anm", contenteditable: "false", "data-lemma": l, "data-text": x, text: l || "Anm." }); r.collapse(false);
+    } else {
+      var t = prompt("Formel (LaTeX), z. B. \\frac{1}{2}x^2:", markiert); if (!t) return;
+      c = el("span", { class: "ed-mathe", contenteditable: "false", "data-tex": t, html: M.mathe(t) }); r.deleteContents();
+    }
+    r.insertNode(c);
+    var nach = document.createTextNode("\u00a0"); c.after(nach);
+    var r2 = document.createRange(); r2.setStartAfter(nach); r2.collapse(true); s.removeAllRanges(); s.addRange(r2);
+  }
+  function schliesseEditor(uebernehmen) {
+    if (!ED) return;
+    var e = ED; ED = null;
+    if (uebernehmen) {
+      var wert = M.ausEditorHtml(e.text);
+      if (e.art === "text") wert = wert.replace(/\s*\n+\s*/g, " ");
+      var f = MO.finde(S.doc, e.id);
+      if (f && wert !== (MO.holen(f.block, e.feld) || "")) aendern(function () { MO.setzen(f.block, e.feld, wert); });
+      panel();
+    }
+    e.box.remove();
+  }
+  document.addEventListener("mousedown", function (ev) { if (ED && !ev.target.closest(".inline-editor")) schliesseEditor(true); }, true);
+  // ---------------------------------------------------------------- Palette
+  var NICHT_IN_AUFGABE = { aufgabe: 1, kopf: 1, deckblatt: 1, neueseite: 1, erwartungshorizont: 1, punktefeld: 1, notenspiegel: 1, bildnachweise: 1 };
+  function aufgabeKontext() {
+    if (!S.auswahl) return null;
+    var f = MO.finde(S.doc, S.auswahl); if (!f) return null;
+    if (f.block.typ === "aufgabe") return { aufgabe: f.block, kind: null };
+    if (f.eltern) return { aufgabe: f.eltern, kind: f };
+    return null;
+  }
+  var SY = TS.symbole;
+  function merk(k, d) { try { var v = JSON.parse(localStorage.getItem("terbiblatt-" + k)); return v == null ? d : v; } catch (e) { return d; } }
+  function merke(k, v) { try { localStorage.setItem("terbiblatt-" + k, JSON.stringify(v)); } catch (e) { } }
+  S.zuletzt = merk("zuletzt", ["aufgabe", "text", "linien", "quelle"]);
+  S.gruppenAuf = merk("gruppen", { 1: true });
+  S.palSuche = "";
+  function kachel(typ) {
+    var k = el("button", { class: "kachel", title: T[typ].name + " – " + (MO.INFO[typ] || ""), "data-typ": typ, html: SY.svg(typ, 20) + "<span>" + M.esc(T[typ].name) + "</span>" });
+    k.addEventListener("pointerdown", function (ev) { kachelZug(ev, typ); });
+    return k;
+  }
+  function palette() {
+    var p = $("#palette"); p.innerHTML = "";
+    if ($("#arbeitsflaeche").classList.contains("palette-zu")) {
+      p.appendChild(el("button", { class: "rail-knopf", title: "Palette ausklappen", html: SY.svg("rechts", 18), onclick: function () { paletteZu(false); } }));
+      MO.GRUPPEN.forEach(function (g, gi) {
+        p.appendChild(el("button", { class: "rail-knopf", title: g, html: SY.svg("g" + gi, 20), onclick: function () { S.gruppenAuf[gi] = true; merke("gruppen", S.gruppenAuf); paletteZu(false); } }));
+      });
+      return;
+    }
+    var kopf = el("div", { class: "pal-kopf" });
+    var such = el("label", { class: "pal-suche", html: SY.svg("suche", 16) });
+    var inp = el("input", { type: "search", placeholder: "Baustein suchen …", value: S.palSuche, "aria-label": "Baustein suchen" });
+    inp.addEventListener("input", function () { S.palSuche = inp.value; paletteListe(); });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { var erste = $("#pal-liste .kachel"); if (erste) { einfuegen(erste.getAttribute("data-typ")); inp.value = S.palSuche = ""; paletteListe(); } }
+      if (e.key === "Escape") { inp.value = S.palSuche = ""; paletteListe(); inp.blur(); }
+      e.stopPropagation();
+    });
+    such.appendChild(inp); kopf.appendChild(such);
+    kopf.appendChild(el("button", { class: "pal-zu", title: "Palette einklappen", html: SY.svg("links", 16), onclick: function () { paletteZu(true); } }));
+    p.appendChild(kopf);
+    var k = aufgabeKontext();
+    if (k) {
+      var sel = el("select", { title: "Wohin wird eingefügt?" });
+      sel.appendChild(el("option", { value: "zeile", text: "neue Zeile nach der Aufgabe" }));
+      sel.appendChild(el("option", { value: "aufgabe", text: "in die Aufgabe" }));
+      (k.aufgabe.teile || []).forEach(function (t, i) { sel.appendChild(el("option", { value: "teil:" + i, text: "in Teilaufgabe " + String.fromCharCode(97 + i) + ")" })); });
+      if (k.kind) S.palZiel = k.kind.teil ? "teil:" + k.aufgabe.teile.indexOf(k.kind.teil) : "aufgabe";
+      else if (!/^(zeile|aufgabe|teil:\d+)$/.test(S.palZiel)) S.palZiel = "aufgabe";
+      sel.value = S.palZiel; if (sel.value !== S.palZiel) { sel.value = "aufgabe"; S.palZiel = "aufgabe"; }
+      sel.addEventListener("change", function () { S.palZiel = sel.value; });
+      p.appendChild(el("div", { class: "pal-ziel" }, [el("span", { text: "Einfügen " }), sel]));
+    } else { S.palZiel = "zeile"; p.appendChild(el("div", { class: "pal-ziel", text: S.auswahl ? "Einfügen hinter dem ausgewählten Block – oder auf die Seite ziehen" : "Einfügen am Ende – oder auf die Seite ziehen" })); }
+    p.appendChild(el("div", { id: "pal-liste" }));
+    paletteListe();
+  }
+  function paletteListe() {
+    var l = $("#pal-liste"); if (!l) return; l.innerHTML = "";
+    var q = S.palSuche.trim().toLowerCase();
+    if (q) {
+      var treffer = Object.keys(T).filter(function (t) { return (T[t].name + " " + (MO.INFO[t] || "") + " " + t).toLowerCase().indexOf(q) >= 0; });
+      var g = el("div", { class: "kacheln" }); treffer.forEach(function (t) { g.appendChild(kachel(t)); }); l.appendChild(g);
+      if (!treffer.length) l.appendChild(el("div", { class: "hinweistext", text: "Kein Baustein gefunden." }));
+      return;
+    }
+    l.appendChild(el("div", { class: "pal-zwischen", text: "Zuletzt genutzt" }));
+    var z = el("div", { class: "kacheln" }); S.zuletzt.filter(function (t) { return T[t]; }).slice(0, 4).forEach(function (t) { z.appendChild(kachel(t)); }); l.appendChild(z);
+    MO.GRUPPEN.forEach(function (g, gi) {
+      var typen = Object.keys(T).filter(function (t) { return T[t].gruppe === gi; }), auf = !!S.gruppenAuf[gi];
+      var h = el("button", { class: "pal-gruppe" + (auf ? " auf" : ""), "aria-expanded": auf ? "true" : "false",
+        html: SY.svg(auf ? "auf" : "zu", 14) + '<span class="gn">' + M.esc(g) + '</span><span class="zahl">' + typen.length + "</span>",
+        onclick: function () { S.gruppenAuf[gi] = !auf; merke("gruppen", S.gruppenAuf); paletteListe(); } });
+      l.appendChild(h);
+      if (auf) { var box = el("div", { class: "kacheln" }); typen.forEach(function (t) { box.appendChild(kachel(t)); }); l.appendChild(box); }
+    });
+  }
+  function paletteZu(zu) { $("#arbeitsflaeche").classList.toggle("palette-zu", zu); merke("palettezu", zu); palette(); }
+  // Kachel anklicken = einfuegen; ziehen = an die Stelle auf der Seite setzen
+  function kachelZug(ev, typ) {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    var x0 = ev.clientX, y0 = ev.clientY, gezogen = false, ziel = null, marke = null, geist = null;
+    var breite = T[typ].standardBreite || 8;
+    function zug(m) {
+      if (!gezogen && Math.abs(m.clientX - x0) + Math.abs(m.clientY - y0) < 6) return;
+      if (!gezogen) {
+        gezogen = true;
+        marke = el("div", { class: "ablage-marke" }); document.body.appendChild(marke);
+        geist = el("div", { class: "zieh-geist", html: SY.svg(typ, 18) + "<span>" + M.esc(T[typ].name) + "</span>" }); document.body.appendChild(geist);
+      }
+      geist.style.left = m.clientX + 12 + "px"; geist.style.top = m.clientY + 10 + "px";
+      ziel = ablageZiel(m, breite, null, marke);
+    }
+    function ende() {
+      document.removeEventListener("pointermove", zug); document.removeEventListener("pointerup", ende);
+      if (marke) marke.remove(); if (geist) geist.remove();
+      if (!gezogen) return einfuegen(typ);
+      S.nachZug = Date.now();
+      if (!ziel) return;
+      var b = MO.neuerBlock(typ);
+      if (ziel.art === "in") ziel.breite = Math.min(ziel.breite, breite);
+      aendern(function () { ablegen(b, ziel); S.auswahl = b.id; });
+      zuletztMerken(typ); panel(); palette();
+    }
+    document.addEventListener("pointermove", zug); document.addEventListener("pointerup", ende);
+  }
+  function zuletztMerken(typ) { S.zuletzt = [typ].concat(S.zuletzt.filter(function (t) { return t !== typ; })).slice(0, 4); merke("zuletzt", S.zuletzt); }
+  function einfuegen(typ) {
+    var k = aufgabeKontext(), b = MO.neuerBlock(typ);
+    zuletztMerken(typ);
+    if (k && S.palZiel !== "zeile") {
+      if (NICHT_IN_AUFGABE[typ]) return meldung(T[typ].name + " kann nicht in einer Aufgabe stehen.");
+      aendern(function () {
+        var liste = S.palZiel === "aufgabe" ? (k.aufgabe.inhalt = k.aufgabe.inhalt || []) : (function () { var t = k.aufgabe.teile[+S.palZiel.split(":")[1]]; return (t.inhalt = t.inhalt || []); })();
+        if (k.kind && k.kind.liste === liste) liste.splice(k.kind.index + 1, 0, b); else liste.push(b);
+        S.auswahl = b.id;
+      });
+    } else {
+      aendern(function () {
+        var zi = S.doc.zeilen.length;
+        if (S.auswahl) {
+          var f = MO.finde(S.doc, S.auswahl), z = f && (f.zeile || (f.eltern && MO.finde(S.doc, f.eltern.id) && MO.finde(S.doc, topId(f.eltern.id)).zeile));
+          if (z) zi = MO.zeileVon(S.doc, z.id) + 1;
+        }
+        S.doc.zeilen.splice(zi, 0, MO.neueZeile([b]));
+        S.auswahl = b.id;
+      });
+    }
+    panel(); palette();
+    setTimeout(function () { var e = $('#seiten [data-block="' + b.id + '"]'); if (e) e.scrollIntoView({ block: "nearest" }); }, 30);
+  }
+  function topId(id) { var f = MO.finde(S.doc, id); while (f && !f.zeile && f.eltern) f = MO.finde(S.doc, f.eltern.id); return f ? f.block.id : id; }
+  // ---------------------------------------------------------------- Seitenpanel
+  function feldEl(objekt, def, schluessel, beiAenderung) {
+    var wert = MO.holen(objekt, def.k), id = "f" + Math.random().toString(36).slice(2, 8);
+    var box = el("div", { class: "feld" + (def.t === "bool" ? " check" : "") });
+    function setze(v) { aendern(function () { MO.setzen(objekt, def.k, v); if (beiAenderung) beiAenderung(); }, schluessel + def.k); }
+    if (def.t === "bool") {
+      var cb = el("input", { type: "checkbox", id: id, "data-pfad": def.k }); cb.checked = !!wert;
+      cb.addEventListener("change", function () { setze(cb.checked); });
+      box.appendChild(el("label", { for: id }, [cb, def.l])); return box;
+    }
+    box.appendChild(el("label", { for: id, text: def.l }));
+    var inp;
+    if (def.t === "wahl") {
+      inp = el("select", { id: id, "data-pfad": def.k });
+      def.w.forEach(function (o) { inp.appendChild(el("option", { value: o[0], text: o[1] })); });
+      inp.value = String(wert); inp.addEventListener("change", function () { setze(/^\d+$/.test(inp.value) && typeof wert === "number" ? +inp.value : inp.value); });
+    } else if (def.t === "markup" || def.t === "code" || def.t === "zeilen") {
+      inp = el("textarea", { id: id, "data-pfad": def.k, class: def.t === "code" ? "code" : "", spellcheck: def.t === "code" ? "false" : "true" });
+      inp.value = def.t === "zeilen" ? MO.ZEILEN[def.z].aus(wert) : (wert || "");
+      inp.addEventListener("input", function () { setze(def.t === "zeilen" ? MO.ZEILEN[def.z].ein(inp.value) : inp.value); });
+      if (def.t === "code") inp.addEventListener("keydown", codeTasten);
+    } else if (def.t === "bild") {
+      var m = S.doc.medien[wert];
+      inp = el("div", { class: "zeile-knoepfe" }, [el("button", { text: m ? "Anderes Bild …" : "Bild wählen …", onclick: function () { bildWaehlen(objekt); } }), m ? el("span", { class: "hinweistext", text: m.name }) : null]);
+    } else {
+      inp = el("input", { type: def.t === "zahl" ? "number" : "text", id: id, "data-pfad": def.k, step: "any" });
+      inp.value = wert == null ? "" : wert;
+      inp.addEventListener("input", function () { setze(def.t === "zahl" ? (inp.value === "" ? "" : +inp.value) : inp.value); });
+    }
+    box.appendChild(inp); return box;
+  }
+  // Code-Feld: Tab rueckt ein, Umschalt+Tab rueckt aus, Enter uebernimmt die Einrueckung der Zeile
+  // (nach { oder : eine Stufe mehr)
+  function codeTasten(e) {
+    var t = e.target, pos = t.selectionStart, anfang = t.value.lastIndexOf("\n", pos - 1) + 1;
+    if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); }
+    else if (e.key === "Tab" && e.shiftKey) {
+      e.preventDefault();
+      var weg = /^ {1,4}|^\t/.exec(t.value.slice(anfang));
+      if (weg) { t.setSelectionRange(anfang, anfang + weg[0].length); document.execCommand("delete"); t.setSelectionRange(Math.max(anfang, pos - weg[0].length), Math.max(anfang, pos - weg[0].length)); }
+    } else if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      var vor = t.value.slice(anfang, pos), einzug = /^[ \t]*/.exec(vor)[0];
+      if (/[{:]\s*$/.test(vor)) einzug += "    ";
+      document.execCommand("insertText", false, "\n" + einzug);
+    }
+  }
+  function bildWaehlen(block) {
+    var w = $("#bildwahl"); w.value = "";
+    w.onchange = function () {
+      var datei = w.files[0]; if (!datei) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        var d = String(fr.result), komma = d.indexOf(","), mid = MO.neueId("m");
+        aendern(function () { S.doc.medien[mid] = { name: datei.name, typ: datei.type || "image/png", daten: d.slice(komma + 1) }; block.medium = mid; aufraeumenMedien(); });
+        panel();
+      };
+      fr.readAsDataURL(datei);
+    };
+    w.click();
+  }
+  function aufraeumenMedien() {
+    var genutzt = {}; MO.jedeListe(S.doc, function (b) { if (b.typ === "bild" && b.medium) genutzt[b.medium] = 1; });
+    Object.keys(S.doc.medien).forEach(function (k) { if (!genutzt[k]) delete S.doc.medien[k]; });
+  }
+  // Breite des Seitenpanels: ziehen (240–600 px) oder schmal/breit
+  var PANEL = { schmal: 280, breit: 440 };
+  S.panelBreite = merk("panelbreite", PANEL.schmal);
+  function panelBreite(w, merken) {
+    S.panelBreite = Math.max(240, Math.min(600, Math.round(w)));
+    $("#arbeitsflaeche").style.setProperty("--panel", S.panelBreite + "px");
+    $$(".panel-breite span").forEach(function (x) { x.classList.toggle("an", x.getAttribute("data-w") === (S.panelBreite >= 360 ? "breit" : "schmal")); });
+    if (merken !== false) merke("panelbreite", S.panelBreite);
+  }
+  function panelKopf(titel) {
+    var seg = el("span", { class: "panel-breite", title: "Breite des Seitenpanels" });
+    ["schmal", "breit"].forEach(function (w) { seg.appendChild(el("span", { text: w, "data-w": w, class: (S.panelBreite >= 360) === (w === "breit") ? "an" : null, onclick: function () { panelBreite(PANEL[w]); } })); });
+    return el("div", { class: "panel-kopf" }, [el("h3", { text: titel }), seg]);
+  }
+  (function () {
+    var g = $("#panelgriff");
+    g.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault(); g.setPointerCapture(ev.pointerId); document.body.classList.add("zieht-panel");
+      var rechts = $("#arbeitsflaeche").getBoundingClientRect().right;
+      function zug(m) { panelBreite(rechts - m.clientX, false); }
+      function ende() { g.removeEventListener("pointermove", zug); g.removeEventListener("pointerup", ende); document.body.classList.remove("zieht-panel"); merke("panelbreite", S.panelBreite); }
+      g.addEventListener("pointermove", zug); g.addEventListener("pointerup", ende);
+    });
+    g.addEventListener("dblclick", function () { panelBreite(S.panelBreite >= 360 ? PANEL.schmal : PANEL.breit); });
+  })();
+  function panel() {
+    var p = $("#panel"); p.innerHTML = "";
+    var f = S.auswahl && MO.finde(S.doc, S.auswahl);
+    if (!f) return panelDokument(p);
+    var b = f.block, def = T[b.typ];
+    p.appendChild(panelKopf(def.name));
+    var kn = el("div", { class: "zeile-knoepfe" });
+    [["↑", "nach oben", function () { bewegen(-1); }], ["↓", "nach unten", function () { bewegen(1); }], ["⧉ Duplizieren", "", duplizieren], ["🗑 Löschen", "", loeschen]].forEach(function (k) {
+      kn.appendChild(el("button", { text: k[0], title: k[1], class: k[0].indexOf("Löschen") >= 0 ? "gefahr" : null, onclick: k[2] }));
+    });
+    p.appendChild(kn);
+    def.f.forEach(function (d) { p.appendChild(feldEl(b, d, b.id)); });
+    if (b.typ === "aufgabe") panelTeile(p, b);
+    if (f.zeile) {
+      p.appendChild(el("h4", { text: "Lage im Raster" }));
+      var lage = el("div", { class: "zeile-knoepfe" });
+      lage.appendChild(feldEl(b, { k: "spalte", l: "Spalte (1–8)", t: "zahl" }, b.id, function () { b.spalte = Math.max(1, Math.min(8, +b.spalte || 1)); b.breite = Math.min(b.breite, 9 - b.spalte); }));
+      lage.appendChild(feldEl(b, { k: "breite", l: "Breite (1–8)", t: "zahl" }, b.id, function () { b.breite = Math.max(1, Math.min(9 - b.spalte, +b.breite || 1)); }));
+      p.appendChild(lage);
+      if (f.zeile.bloecke.length > 1 || S.doc.zeilen.length > 1) {
+        p.appendChild(feldEl(f.zeile, { k: "ausrichtung", l: "Ausrichtung in der Zeile", t: "wahl", w: [["oben", "oben"], ["mitte", "mittig"], ["unten", "unten"]] }, f.zeile.id));
+        var zk = el("div", { class: "zeile-knoepfe" });
+        zk.appendChild(el("button", { text: "In vorige Zeile", title: "Neben die Blöcke der vorigen Zeile setzen", onclick: function () { inZeile(-1); } }));
+        zk.appendChild(el("button", { text: "In nächste Zeile", onclick: function () { inZeile(1); } }));
+        if (f.zeile.bloecke.length > 1) zk.appendChild(el("button", { text: "Eigene Zeile", onclick: eigeneZeile }));
+        p.appendChild(zk);
+      }
+      if (def.umbruch && b.breite < 8) p.appendChild(el("div", { class: "hinweistext", text: "Bricht nur bei voller Breite (8/8) über Seiten um." }));
+    }
+    p.appendChild(el("h4", { text: "Sichtbarkeit und Zufall" }));
+    p.appendChild(feldEl(b, { k: "sichtbar", l: "sichtbar auf", t: "wahl", w: [["immer", "Arbeits- und Lösungsblatt"], ["ab", "nur Arbeitsblatt"], ["lsg", "nur Lösungsblatt"]] }, b.id));
+    if (b.sichtbar === undefined) $("#panel select[data-pfad=sichtbar]").value = "immer";
+    var sz = el("div", { class: "feld" }, [el("label", { text: "eigener Block-Seed (leer = keiner)" })]);
+    var si = el("input", { type: "text", value: b.seed || "" }); si.addEventListener("input", function () { aendern(function () { b.seed = si.value; }, b.id + "seed"); });
+    sz.appendChild(el("div", { class: "seed-zeile" }, [si, el("button", { text: "🎲", title: "neu mischen", onclick: function () { aendern(function () { b.seed = String(Math.floor(Math.random() * 1e6)); }); panel(); } })]));
+    p.appendChild(sz);
+  }
+  function panelTeile(p, b) {
+    p.appendChild(el("h4", { text: "Teilaufgaben" }));
+    (b.teile || []).forEach(function (t, i) {
+      var box = el("div", { class: "teil-box" });
+      box.appendChild(el("h5", {}, [String.fromCharCode(97 + i) + ")", el("span", {}, [
+        el("button", { text: "↑", title: "nach oben", onclick: function () { if (i) aendern(function () { var x = b.teile.splice(i, 1)[0]; b.teile.splice(i - 1, 0, x); }); panel(); } }),
+        el("button", { text: "🗑", class: "gefahr", title: "Teilaufgabe löschen", onclick: function () { if (confirm("Teilaufgabe " + String.fromCharCode(97 + i) + ") löschen?")) { aendern(function () { b.teile.splice(i, 1); }); panel(); palette(); } } })])]));
+      [{ k: "text", l: "Text", t: "markup" }, { k: "punkte", l: "Punkte", t: "text" }, { k: "erwartung.text", l: "Erwartung", t: "markup" }, { k: "erwartung.punkte", l: "Erwartung: Punkte", t: "text" }].forEach(function (d) {
+        box.appendChild(feldEl(t, d, b.id + "t" + i));
+      });
+      var kinder = (t.inhalt || []).map(function (k) { return T[k.typ].name; });
+      box.appendChild(el("div", { class: "hinweistext", text: kinder.length ? "Enthält: " + kinder.join(", ") : "Bausteine fügst du über die Palette ein (Ziel „in Teilaufgabe …“)." }));
+      p.appendChild(box);
+    });
+    p.appendChild(el("button", { text: "+ Teilaufgabe", onclick: function () { aendern(function () { b.teile = b.teile || []; b.teile.push({ punkte: "", text: "Teilaufgabe", erwartung: { text: "", punkte: "" }, inhalt: [] }); }); panel(); palette(); } }));
+  }
+  function panelDokument(p) {
+    var e = S.doc.einstellungen;
+    p.appendChild(panelKopf("Dokument"));
+    p.appendChild(el("div", { class: "hinweistext", text: "Block anklicken, um ihn zu bearbeiten. Doppelklick bearbeitet den Text direkt auf der Seite." }));
+    p.appendChild(el("h4", { text: "Seite" }));
+    [{ k: "seitenformat", l: "Format", t: "wahl", w: [["a4hoch", "A4 hoch"], ["a4quer", "A4 quer"], ["folie43", "Folie 4:3"], ["folie169", "Folie 16:9"]] },
+      { k: "farbe", l: "Schwerpunktfarbe", t: "wahl", w: [["gruen", "grün"], ["blau", "blau"], ["rot", "rot"], ["orange", "orange"], ["grau", "grau"]] },
+      { k: "schrift", l: "Schrift", t: "wahl", w: [["standard", "Standard (serifenlos)"], ["serifen", "mit Serifen"], ["grundschule", "Grundschule (groß)"]] },
+      { k: "anrede", l: "Anrede", t: "wahl", w: [["du", "du"], ["sie", "Sie"]] },
+      { k: "lochhilfe", l: "Lochmarken", t: "bool" }].forEach(function (d) { p.appendChild(feldEl(e, d, "doc")); });
+    p.appendChild(el("h4", { text: "Schulkopf" }));
+    [{ k: "schule", l: "Schule (leer = kein Schulkopf)", t: "text" }, { k: "kurs", l: "Kurs", t: "text" }, { k: "schuljahr", l: "Schuljahr", t: "text" }, { k: "kopfrechts", l: "rechts im Kopf (z. B. Kürzel)", t: "text" }]
+      .forEach(function (d) { p.appendChild(feldEl(e, d, "doc")); });
+    p.appendChild(el("h4", { text: "Zufall" }));
+    var sz = el("div", { class: "feld" }, [el("label", { text: "Seed (gleicher Seed = gleiches Blatt)" })]);
+    var si = el("input", { type: "text", value: e.seed }); si.addEventListener("input", function () { aendern(function () { e.seed = si.value; }, "docseed"); });
+    sz.appendChild(el("div", { class: "seed-zeile" }, [si, el("button", { text: "🎲", title: "Neuer Seed", onclick: function () { aendern(function () { e.seed = Math.floor(Math.random() * 100000); }); panel(); } })]));
+    p.appendChild(sz);
+    p.appendChild(el("h4", { text: "Übersicht" }));
+    var n = 0; MO.jedeListe(S.doc, function () { n++; });
+    p.appendChild(el("div", { class: "hinweistext", text: n + " Bausteine, " + (S.seitenzahl || 1) + " Seite(n), " + TS.ausdruck.zahl(MO.gesamtpunkte(S.doc)) + " Punkte gesamt." }));
+    p.appendChild(el("div", { class: "hinweistext", text: "TERBiBLATT " + TS.VERSION }));
+  }
+  // ---------------------------------------------------------------- Dateien
+  function dateiname(endung) {
+    var t = "";
+    MO.jedeListe(S.doc, function (b) { if (!t && (b.typ === "kopf" || b.typ === "deckblatt")) t = M.klartext(b.titel || ""); });
+    t = (t || "Arbeitsblatt").replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Arbeitsblatt";
+    return t + endung;
+  }
+  TS.dateiname = dateiname;
+  function herunterladen(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  TS.herunterladen = herunterladen;
+  // ---------------------------------------------------------------- Datei: Speichern, Oeffnen, Beobachten
+  // S.handle: geoeffnete Datei (Chrome/Edge), S.dateiZeit: lastModified der zuletzt gelesenen/geschriebenen Fassung,
+  // S.geaendert: Aenderungen seit dem letzten Laden/Speichern, S.auto: Auto-Speichern in die Datei
+  S.auto = merk("autospeichern", true);
+  function inhaltJson() { return JSON.stringify(S.doc, null, 1); }
+  function schreibeHandle(h) {
+    S.schreibt = true;
+    var text = inhaltJson();
+    return h.createWritable().then(function (w) { return w.write(new Blob([text], { type: "application/json" })).then(function () { return w.close(); }); })
+      .then(function () { return h.getFile(); })
+      .then(function (f) { S.dateiZeit = f.lastModified; S.geaendert = false; S.schreibt = false; dateiStatus(); })
+      .catch(function (e) { S.schreibt = false; throw e; });
+  }
+  function handleSetzen(h, zeit) {
+    S.handle = h || null; S.dateiZeit = zeit || 0; S.geaendert = false;
+    if (h) idbSetzen("letzte", h);
+    dateiStatus();
+  }
+  function speichern(unter) {
+    if (window.showSaveFilePicker) {
+      if (S.handle && !unter) return schreibeHandle(S.handle).then(function () { meldung("Gespeichert: " + S.handle.name); }).catch(function (e) { meldung("Speichern fehlgeschlagen: " + e.message); });
+      return window.showSaveFilePicker({ suggestedName: dateiname(".tblatt"), types: [{ description: "TERBiBLATT-Dokument", accept: { "application/json": [".tblatt"] } }] })
+        .then(function (h) { handleSetzen(h); return schreibeHandle(h).then(function () { meldung("Gespeichert: " + h.name + " – die Datei wird jetzt beobachtet."); }); })
+        .catch(function (e) { if (e.name !== "AbortError") meldung("Speichern fehlgeschlagen: " + e.message); });
+    }
+    herunterladen(new Blob([inhaltJson()], { type: "application/json" }), dateiname(".tblatt")); S.geaendert = false; dateiStatus(); meldung("Datei heruntergeladen.");
+  }
+  function pruefeDoc(t) {
+    var d;
+    try { d = JSON.parse(t); } catch (e) { meldung("Die Datei ist kein gültiges TERBiBLATT-Dokument (JSON-Fehler: " + e.message + ")."); return null; }
+    if (!d || (d.format !== "tblatt" && d.format !== "tski")) { meldung("Die Datei ist kein TERBiBLATT-Dokument (.tblatt oder .tski)."); return null; }
+    return d;
+  }
+  function ladeText(t, handle, zeit) {
+    var d = pruefeDoc(t); if (!d) return;
+    aendern(function () { S.doc = MO.normalisieren(d); S.auswahl = null; }, null, true);
+    handleSetzen(handle, zeit); S.seite = 1; nachLaden(); meldung(handle ? "Geöffnet: " + handle.name + " – die Datei wird beobachtet." : "Geöffnet.");
+  }
+  function ladeHandle(h) { return h.getFile().then(function (f) { return f.text().then(function (t) { ladeText(t, h, f.lastModified); }); }); }
+  function oeffnen() {
+    if (window.showOpenFilePicker) {
+      return window.showOpenFilePicker({ types: [{ description: "TERBiBLATT-Dokument", accept: { "application/json": [".tblatt", ".tski", ".json"] } }] })
+        .then(function (hs) { return ladeHandle(hs[0]); })
+        .catch(function (e) { if (e.name !== "AbortError") meldung(e.message); });
+    }
+    var w = $("#dateiwahl"); w.value = "";
+    w.onchange = function () { var f = w.files[0]; if (f) f.text().then(function (t) { ladeText(t, null); }); };
+    w.click();
+  }
+  // Datei beobachten: aendert sie sich auf der Festplatte (z. B. durch Claude), wird neu geladen
+  function beobachten() {
+    if (!S.handle || S.schreibt || S.prueft || document.visibilityState !== "visible") return;
+    S.prueft = true;
+    S.handle.getFile().then(function (f) {
+      if (!S.dateiZeit || f.lastModified <= S.dateiZeit) return;
+      return f.text().then(function (t) {
+        if (t === inhaltJson()) { S.dateiZeit = f.lastModified; return; }
+        if (ED) return; // erst nach dem Inline-Editor
+        var d = pruefeDoc(t); if (!d) { S.dateiZeit = f.lastModified; return; }
+        if (S.geaendert && !confirm("„" + S.handle.name + "“ wurde außerhalb des Editors geändert (z. B. von Claude).\n\nOK = geänderte Datei laden (deine letzten Änderungen hier lassen sich mit Strg+Z zurückholen)\nAbbrechen = deine Fassung behalten (überschreibt beim nächsten Speichern)")) { S.dateiZeit = f.lastModified; return; }
+        var alteAuswahl = S.auswahl;
+        aendern(function () { S.doc = MO.normalisieren(d); }, null, true);
+        S.dateiZeit = f.lastModified; S.geaendert = false;
+        S.auswahl = alteAuswahl && MO.finde(S.doc, alteAuswahl) ? alteAuswahl : null;
+        sichern(); satz(); panel(); palette(); dateiStatus();
+        meldung("Datei wurde außerhalb geändert – neu geladen (Strg+Z = vorherige Fassung).");
+      });
+    }).catch(function (e) {
+      if (e && (e.name === "NotFoundError" || e.name === "NotAllowedError")) { meldung("Die Datei ist nicht mehr erreichbar – Beobachten beendet."); S.handle = null; dateiStatus(); }
+    }).then(function () { S.prueft = false; });
+  }
+  setInterval(beobachten, 1200);
+  var autoTimer = null;
+  function autoSpeichernSpaeter() {
+    clearTimeout(autoTimer);
+    if (!S.auto || !S.handle) return;
+    autoTimer = setTimeout(function () { if (S.geaendert && !ED) schreibeHandle(S.handle).catch(function (e) { meldung("Auto-Speichern fehlgeschlagen: " + e.message); }); else if (S.geaendert) autoSpeichernSpaeter(); }, 1500);
+  }
+  function dateiStatus() {
+    var d = $("#dateistatus"); if (!d) return;
+    d.innerHTML = "";
+    if (S.handle) {
+      d.appendChild(el("span", { class: "datei-name", title: "Diese Datei wird beobachtet: Änderungen auf der Festplatte erscheinen hier automatisch.", html: '<span class="punkt ' + (S.geaendert ? "offen" : "ok") + '"></span>' + M.esc(S.handle.name) }));
+      var cb = el("input", { type: "checkbox", id: "autosp" }); cb.checked = !!S.auto;
+      cb.addEventListener("change", function () { S.auto = cb.checked; merke("autospeichern", S.auto); if (S.auto && S.geaendert) autoSpeichernSpaeter(); });
+      d.appendChild(el("label", { class: "auto", for: "autosp", title: "Jede Änderung nach 1,5 s in die Datei schreiben" }, [cb, "Auto-Speichern"]));
+    } else if (S.letzteDatei) {
+      d.appendChild(el("button", { text: "↻ " + S.letzteDatei.name, title: "Zuletzt geöffnete Datei wieder verbinden und laden", onclick: function () {
+        var h = S.letzteDatei;
+        (h.requestPermission ? h.requestPermission({ mode: "readwrite" }) : Promise.resolve("granted")).then(function (r) {
+          if (r !== "granted") return meldung("Kein Zugriff auf die Datei erlaubt.");
+          if (S.geaendert && !confirm("„" + h.name + "“ laden? Das aktuelle Dokument wird ersetzt (Strg+Z holt es zurück).")) return;
+          return ladeHandle(h);
+        }).catch(function (e) { meldung("Datei nicht erreichbar: " + e.message); S.letzteDatei = null; dateiStatus(); });
+      } }));
+    } else d.appendChild(el("span", { class: "hinweistext", text: "keine Datei verbunden", title: "„Öffnen“ oder „Speichern“ verbindet eine Datei, die dann beobachtet wird" }));
+  }
+  // zuletzt geoeffnete Datei im Browser merken (IndexedDB kann Datei-Handles speichern)
+  function idb() {
+    return new Promise(function (ok, fehler) {
+      if (!window.indexedDB) return fehler(new Error("keine IndexedDB"));
+      var r = indexedDB.open("terbiblatt", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("dateien"); };
+      r.onsuccess = function () { ok(r.result); }; r.onerror = function () { fehler(r.error); };
+    });
+  }
+  function idbSetzen(k, v) { idb().then(function (db) { db.transaction("dateien", "readwrite").objectStore("dateien").put(v, k); }).catch(function () { }); }
+  function idbHolen(k) { return idb().then(function (db) { return new Promise(function (ok) { var r = db.transaction("dateien").objectStore("dateien").get(k); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; }); }).catch(function () { return null; }); }
+  // ---------------------------------------------------------------- Leiste und Tasten
+  var AKTIONEN = {
+    neu: function () { if (!confirm("Neues Dokument anlegen? Das aktuelle wird verworfen (vorher speichern!).")) return; aendern(function () { S.doc = MO.neuesDokument(); S.auswahl = null; }, null, true); handleSetzen(null); nachLaden(); },
+    oeffnen: oeffnen, speichern: function () { speichern(false); }, speichernunter: function () { speichern(true); },
+    rueckgaengig: rueckgaengig, wiederholen: wiederholen,
+    zurueck: function () { blaettern(-1); }, vor: function () { blaettern(1); },
+    kleiner: function () { zoom(1 / 1.15); }, groesser: function () { zoom(1.15); },
+    pdf: function () { schliesseEditor(true); TS.export.pdf(S.doc, S.modus === "lsg"); },
+    html: function () { schliesseEditor(true); TS.export.html(S.doc, S.modus === "lsg"); },
+    docx: function () { schliesseEditor(true); TS.export.docx(S.doc, S.modus === "lsg"); },
+    beispiel: function () { if (!confirm("Beispiel laden? Das aktuelle Dokument wird ersetzt (Rückgängig ist möglich).")) return; aendern(function () { S.doc = TS.beispiel(); S.auswahl = null; }, null, true); handleSetzen(null); nachLaden(); },
+    hilfe: function () { $("#hilfe").showModal(); },
+    handbuch: function () { window.open("handbuch.html", "_blank"); }
+  };
+  $$("#leiste [data-aktion]").forEach(function (b) { b.addEventListener("click", function () { AKTIONEN[b.getAttribute("data-aktion")](); }); });
+  $$("#modus button").forEach(function (b) { b.addEventListener("click", function () { S.modus = b.getAttribute("data-modus"); $$("#modus button").forEach(function (x) { x.classList.toggle("an", x === b); }); satz(); }); });
+  $$("#ansicht button").forEach(function (b) { b.addEventListener("click", function () { S.ansicht = b.getAttribute("data-ansicht"); $$("#ansicht button").forEach(function (x) { x.classList.toggle("an", x === b); }); $("#seiten").classList.toggle("blaettern", S.ansicht === "blaettern"); seitenAnzeigen(true); }); });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target, inFeld = t && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable);
+    var strg = e.ctrlKey || e.metaKey;
+    if (strg && e.key.toLowerCase() === "s") { e.preventDefault(); speichern(e.shiftKey); return; }
+    if (strg && e.key.toLowerCase() === "o") { e.preventDefault(); oeffnen(); return; }
+    if (strg && e.key.toLowerCase() === "p") { e.preventDefault(); AKTIONEN.pdf(); return; }
+    if (inFeld) return;
+    if (strg && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? wiederholen() : rueckgaengig(); }
+    else if (strg && e.key.toLowerCase() === "y") { e.preventDefault(); wiederholen(); }
+    else if (strg && e.key.toLowerCase() === "d" && S.auswahl) { e.preventDefault(); duplizieren(); }
+    else if ((e.key === "Delete" || e.key === "Backspace") && S.auswahl) { e.preventDefault(); loeschen(); }
+    else if (e.altKey && e.key === "ArrowUp" && S.auswahl) { e.preventDefault(); bewegen(-1); }
+    else if (e.altKey && e.key === "ArrowDown" && S.auswahl) { e.preventDefault(); bewegen(1); }
+    else if (e.key === "Escape") waehle(null);
+    else if (e.key === "Enter" && S.auswahl) { e.preventDefault(); oeffneEditor(S.auswahl); }
+    else if (e.key === "PageDown") { e.preventDefault(); blaettern(1); }
+    else if (e.key === "PageUp") { e.preventDefault(); blaettern(-1); }
+  });
+  // ---------------------------------------------------------------- Start
+  function start() {
+    var gespeichert = null;
+    try { gespeichert = JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch (e) { }
+    if (!gespeichert) try { gespeichert = JSON.parse(localStorage.getItem(SPEICHER_ALT) || "null"); } catch (e) { }
+    S.doc = gespeichert && (gespeichert.format === "tblatt" || gespeichert.format === "tski") ? MO.normalisieren(gespeichert) : MO.neuesDokument();
+    if (merk("palettezu", false)) $("#arbeitsflaeche").classList.add("palette-zu");
+    panelBreite(S.panelBreite, false);
+    palette(); panel(); satz(); dateiStatus();
+    idbHolen("letzte").then(function (h) { if (h && !S.handle) { S.letzteDatei = h; dateiStatus(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { satz(); });
+    // .tblatt-/.tski-Dateien direkt mit der installierten App oeffnen (und beobachten)
+    if ("launchQueue" in window) window.launchQueue.setConsumer(function (p) { if (p.files && p.files[0]) ladeHandle(p.files[0]); });
+    if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("sw.js").catch(function () { });
+  }
+  TS.editor = { satz: satz, waehle: waehle, aendern: aendern, oeffneEditor: oeffneEditor, S: S, ladeText: ladeText, ladeHandle: ladeHandle, beobachten: beobachten };
+  start();
+})();

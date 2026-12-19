@@ -1,0 +1,736 @@
+{
+ "format": "tblatt",
+ "version": 1,
+ "einstellungen": {
+  "seitenformat": "a4hoch",
+  "anrede": "du",
+  "schrift": "standard",
+  "farbe": "gruen",
+  "seed": 1,
+  "loesung": false,
+  "lochhilfe": false,
+  "schule": "Musterschule",
+  "kurs": "9 GL",
+  "schuljahr": "2026/27",
+  "kopfrechts": ""
+ },
+ "zeilen": [
+  {
+   "id": "zy3m4s",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "Der Weg in den Ersten Weltkrieg",
+     "fach": "Gesellschaftslehre",
+     "klasse": "9",
+     "datum": "",
+     "name": true,
+     "angaben": true,
+     "id": "x1",
+     "typ": "kopf",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy3odl",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "Ziel",
+     "text": "Du kannst **Ursachen** und **Anlass** des Ersten Weltkriegs unterscheiden.",
+     "id": "x2",
+     "typ": "hinweis",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy3qb8",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "Europa vor 1914",
+     "nachweis": "Autorentext",
+     "text": "Seit dem Ende des 19. Jahrhunderts wetteiferten die europäischen Großmächte um Kolonien, Rohstoffe und Absatzmärkte. Das Deutsche Reich, das erst 1871 gegründet worden war, verlangte nach einem „Platz an der Sonne“{{Platz an der Sonne|Formulierung Bernhard von Bülows im Reichstag 1897}} und baute seine Flotte massiv aus.\n\nGroßbritannien sah darin eine Bedrohung seiner Seeherrschaft. Es kam zu einem Wettrüsten, das die Beziehungen zwischen beiden Ländern dauerhaft belastete. Zugleich entstanden Bündnissysteme: Deutschland, Österreich-Ungarn und Italien schlossen den Dreibund, Frankreich, Russland und Großbritannien fanden sich in der Triple Entente{{Entente|frz. Einvernehmen, Bündnis}} zusammen.\n\nAuf dem Balkan verschärften sich die Spannungen zusätzlich. Das Osmanische Reich verlor immer mehr an Einfluss, und die jungen Nationalstaaten der Region rangen um Gebiete. Serbien verstand sich als Vorkämpfer der Südslawen und stieß damit auf den Widerstand Österreich-Ungarns, das selbst viele slawische Völker beherrschte.\n\nAls am 28. Juni 1914 der österreichische Thronfolger Franz Ferdinand in Sarajevo ermordet wurde, löste dies eine Kette von Ereignissen aus. Österreich-Ungarn stellte Serbien ein Ultimatum, Russland mobilisierte zur Unterstützung Serbiens, und das Deutsche Reich erklärte Russland und Frankreich den Krieg. Mit dem deutschen Einmarsch in das neutrale Belgien trat schließlich auch Großbritannien in den Krieg ein.\n\nViele Menschen in Europa glaubten im Sommer 1914 an einen kurzen Krieg. In den Städten kam es zu Szenen der Begeisterung, die man später als „Augusterlebnis“ bezeichnete. Doch schon nach wenigen Monaten erstarrte die Front im Westen im Stellungskrieg. Millionen Soldaten lagen sich in Schützengräben gegenüber, ohne dass eine Seite entscheidend vorankam.\n\nDer Krieg wurde zum ersten industriell geführten Massenkrieg der Geschichte. Maschinengewehre, Artillerie, Giftgas und später Panzer und Flugzeuge veränderten die Art der Kriegsführung grundlegend. An der Heimatfront mussten Frauen in den Fabriken die Arbeit der eingezogenen Männer übernehmen, und die Versorgung mit Lebensmitteln wurde immer schwieriger.",
+     "spalten": 1,
+     "zeilen": 5,
+     "zeilenabstand": 1,
+     "anmspalten": 2,
+     "markierung": false,
+     "id": "x3",
+     "typ": "quelle",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy3u1t",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "",
+     "punkte": "",
+     "niveau": 1,
+     "mischen": false,
+     "text": "Lies den Text M1 und bearbeite die Aufgaben.",
+     "erwartung": {
+      "text": "",
+      "punkte": ""
+     },
+     "inhalt": [],
+     "teile": [
+      {
+       "punkte": "2",
+       "text": "Nenne zwei Bündnisse vor 1914.",
+       "erwartung": {
+        "text": "Dreibund, Triple Entente",
+        "punkte": "2"
+       },
+       "inhalt": [
+        {
+         "anzahl": 2,
+         "abstand": 9,
+         "loesung": "",
+         "id": "x4",
+         "typ": "linien",
+         "spalte": 1,
+         "breite": 8
+        }
+       ]
+      },
+      {
+       "punkte": "4",
+       "text": "Erkläre, warum das Attentat von Sarajevo zum Krieg führte.",
+       "erwartung": {
+        "text": "Bündnisautomatismus, Ultimaten, Mobilmachung",
+        "punkte": "4"
+       },
+       "inhalt": [
+        {
+         "text": "Durch die Bündnisse wurden aus einem regionalen Konflikt ...",
+         "linien": 4,
+         "platz": "",
+         "id": "x5",
+         "typ": "loesung",
+         "spalte": 1,
+         "breite": 8
+        }
+       ]
+      }
+     ],
+     "id": "x6",
+     "typ": "aufgabe",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy3x94",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "begriff": "Imperialismus",
+     "text": "Bestreben eines Staates, seine Macht über die eigenen Grenzen hinaus auszudehnen.",
+     "id": "x7",
+     "typ": "definition",
+     "spalte": 1,
+     "breite": 5
+    },
+    {
+     "text": "**Merke:** Ursache ≠ Anlass!",
+     "id": "x8",
+     "typ": "klebezettel",
+     "spalte": 6,
+     "breite": 3
+    }
+   ]
+  },
+  {
+   "id": "zy40cj",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "",
+     "punkte": "4",
+     "niveau": 2,
+     "mischen": false,
+     "text": "Ergänze den Lückentext.",
+     "erwartung": {
+      "text": "je Lücke 1 P.",
+      "punkte": "4"
+     },
+     "inhalt": [
+      {
+       "text": "Der Thronfolger [[Franz Ferdinand]] wurde in [[Sarajevo]] ermordet. Österreich-Ungarn stellte [[Serbien]] ein [[Ultimatum]].",
+       "wortliste": true,
+       "lueckenbreite": "",
+       "id": "x9",
+       "typ": "luecken",
+       "spalte": 1,
+       "breite": 8
+      }
+     ],
+     "teile": [],
+     "id": "x10",
+     "typ": "aufgabe",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy456a",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "",
+     "punkte": "3",
+     "niveau": 0,
+     "mischen": false,
+     "text": "Kreuze an.",
+     "erwartung": {
+      "text": "",
+      "punkte": ""
+     },
+     "inhalt": [
+      {
+       "spalten": 2,
+       "optionen": [
+        {
+         "text": "Der Krieg begann 1914.",
+         "richtig": true
+        },
+        {
+         "text": "Italien gehörte zur Entente.",
+         "richtig": false
+        },
+        {
+         "text": "Belgien war neutral.",
+         "richtig": true
+        },
+        {
+         "text": "Der Krieg war kurz.",
+         "richtig": false
+        }
+       ],
+       "id": "x11",
+       "typ": "auswahl",
+       "spalte": 1,
+       "breite": 8
+      }
+     ],
+     "teile": [],
+     "id": "x12",
+     "typ": "aufgabe",
+     "spalte": 1,
+     "breite": 4
+    },
+    {
+     "titel": "",
+     "punkte": "3",
+     "niveau": 0,
+     "mischen": false,
+     "text": "Wahr oder falsch?",
+     "erwartung": {
+      "text": "",
+      "punkte": ""
+     },
+     "inhalt": [
+      {
+       "aussagen": [
+        {
+         "text": "Bülow forderte einen Platz an der Sonne.",
+         "wahr": true
+        },
+        {
+         "text": "Großbritannien gehörte zum Dreibund.",
+         "wahr": false
+        }
+       ],
+       "id": "x13",
+       "typ": "wahrfalsch",
+       "spalte": 1,
+       "breite": 8
+      }
+     ],
+     "teile": [],
+     "id": "x14",
+     "typ": "aufgabe",
+     "spalte": 5,
+     "breite": 4
+    }
+   ]
+  },
+  {
+   "id": "zy487z",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "",
+     "punkte": "3",
+     "niveau": 0,
+     "mischen": false,
+     "text": "Ordne zu.",
+     "erwartung": {
+      "text": "",
+      "punkte": ""
+     },
+     "inhalt": [
+      {
+       "abstand": 9,
+       "paare": [
+        [
+         "Dreibund",
+         "Deutschland, Österreich-Ungarn, Italien"
+        ],
+        [
+         "Entente",
+         "Frankreich, Russland, Großbritannien"
+        ],
+        [
+         "Ultimatum",
+         "letzte Forderung mit Frist"
+        ]
+       ],
+       "id": "x15",
+       "typ": "zuordnung",
+       "spalte": 1,
+       "breite": 8
+      }
+     ],
+     "teile": [],
+     "id": "x16",
+     "typ": "aufgabe",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy4cwy",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "",
+     "punkte": "2",
+     "niveau": 0,
+     "mischen": false,
+     "text": "Bringe in die richtige Reihenfolge.",
+     "erwartung": {
+      "text": "",
+      "punkte": ""
+     },
+     "inhalt": [
+      {
+       "schritte": [
+        "Attentat von Sarajevo",
+        "Ultimatum an Serbien",
+        "Russische Mobilmachung",
+        "Kriegserklärung an Russland"
+       ],
+       "id": "x17",
+       "typ": "reihenfolge",
+       "spalte": 1,
+       "breite": 8
+      }
+     ],
+     "teile": [],
+     "id": "x18",
+     "typ": "aufgabe",
+     "spalte": 1,
+     "breite": 4
+    },
+    {
+     "text": "„Weihnachten sind wir wieder zu Hause!“",
+     "id": "x19",
+     "typ": "sprechblase",
+     "spalte": 5,
+     "breite": 4
+    }
+   ]
+  },
+  {
+   "id": "zy4evz",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "text": "Rätsel",
+     "id": "x20",
+     "typ": "abschnitt",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy4h5m",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "feld": 7,
+     "woerter": [
+      {
+       "wort": "Sarajevo",
+       "hinweis": "Ort des Attentats"
+      },
+      {
+       "wort": "Entente",
+       "hinweis": "Bündnis mit Frankreich"
+      },
+      {
+       "wort": "Flotte",
+       "hinweis": "Kriegsschiffe"
+      },
+      {
+       "wort": "Serbien",
+       "hinweis": "Balkanstaat"
+      },
+      {
+       "wort": "Kolonie",
+       "hinweis": "abhängiges Gebiet"
+      }
+     ],
+     "id": "x21",
+     "typ": "kreuzwort",
+     "spalte": 1,
+     "breite": 5
+    },
+    {
+     "feld": 6.5,
+     "groesse": 10,
+     "richtungen": "normal",
+     "woerter": [
+      {
+       "wort": "Krieg"
+      },
+      {
+       "wort": "Front"
+      },
+      {
+       "wort": "Gas"
+      },
+      {
+       "wort": "Panzer"
+      }
+     ],
+     "id": "x22",
+     "typ": "suchsel",
+     "spalte": 6,
+     "breite": 3
+    }
+   ]
+  },
+  {
+   "id": "zy4jr1",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "text": "Weitere Bausteine",
+     "id": "x23",
+     "typ": "abschnitt",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy4lqi",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "text": "Romani Galliam occupaverunt{{occupare|besetzen}}. Caesar multa bella gessit et magnam gloriam sibi paravit. Postea Romam rediit, ubi senatores{{senator|Senator}} eum timebant.",
+     "zeilen": 1,
+     "zeilenabstand": 1.5,
+     "einzug": 12,
+     "anmspalten": 2,
+     "markierung": false,
+     "id": "x24",
+     "typ": "uebersetzung",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy4nbd",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "sprache": "java",
+     "titel": "Hallo.java",
+     "zeilennummern": true,
+     "start": 1,
+     "markiere": "3",
+     "schrift": "klein",
+     "code": "public class Hallo {\n    public static void main(String[] args) {\n        System.out.println(§\"Hallo\"§);\n    }\n}",
+     "id": "x25",
+     "typ": "code",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy4qn4",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "Bündnisse",
+     "beschriftung": true,
+     "kopfzeile": true,
+     "zellen": [
+      [
+       "Bündnis",
+       "Mitglieder"
+      ],
+      [
+       "Dreibund",
+       "D, Ö-U, I"
+      ],
+      [
+       "Entente",
+       "F, R, GB"
+      ]
+     ],
+     "id": "x26",
+     "typ": "tabelle",
+     "spalte": 1,
+     "breite": 4
+    },
+    {
+     "inhalt": "https://www.dhm.de",
+     "groesse": 20,
+     "text": "",
+     "erklaerung": true,
+     "id": "x27",
+     "typ": "qr",
+     "spalte": 5,
+     "breite": 4
+    }
+   ]
+  },
+  {
+   "id": "zy4t2m",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "latex": "f(x) = \\frac{1}{4}x^2",
+     "id": "x28",
+     "typ": "formel",
+     "spalte": 1,
+     "breite": 4
+    },
+    {
+     "funktion": "x^2/4",
+     "xwerte": "-2:2",
+     "name": "y",
+     "id": "x29",
+     "typ": "wertetabelle",
+     "spalte": 5,
+     "breite": 4
+    }
+   ]
+  },
+  {
+   "id": "zy4w39",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "funktionen": [
+      "x^2/4",
+      "sin(x)"
+     ],
+     "x": "-5:5",
+     "y": "",
+     "leer": false,
+     "groesse": 0.9,
+     "id": "x30",
+     "typ": "graph",
+     "spalte": 1,
+     "breite": 4
+    },
+    {
+     "x": "-4:4",
+     "y": "-3:3",
+     "einheit": 4,
+     "id": "x31",
+     "typ": "koordinatensystem",
+     "spalte": 5,
+     "breite": 4
+    }
+   ]
+  },
+  {
+   "id": "zy4ys0",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "von": 1910,
+     "bis": 1920,
+     "schritt": 1,
+     "beschriftung": 2,
+     "leer": false,
+     "id": "x32",
+     "typ": "zahlenstrahl",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy50q9",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "anzahl": 6,
+     "art": "gemischt",
+     "bis": 100,
+     "faktor": 10,
+     "spalten": 3,
+     "id": "x33",
+     "typ": "rechnen",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy53i7",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "hoehe": 20,
+     "kaestchen": 5,
+     "loesung": "",
+     "id": "x34",
+     "typ": "karo",
+     "spalte": 1,
+     "breite": 4
+    },
+    {
+     "anzahl": 2,
+     "hoehe": 5,
+     "loesung": "",
+     "id": "x35",
+     "typ": "schreiblinien",
+     "spalte": 5,
+     "breite": 4
+    }
+   ]
+  },
+  {
+   "id": "zy563s",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "anzahl": 1,
+     "abstand": 2,
+     "loesung": "",
+     "id": "x36",
+     "typ": "notenlinien",
+     "spalte": 1,
+     "breite": 4
+    },
+    {
+     "hoehe": 15,
+     "loesung": "",
+     "id": "x37",
+     "typ": "leerfeld",
+     "spalte": 5,
+     "breite": 4
+    }
+   ]
+  },
+  {
+   "id": "zy584v",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "text": "In Europa gehen die Lichter aus.",
+     "autor": "Edward Grey, 1914",
+     "id": "x38",
+     "typ": "zitat",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy5a9m",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "titel": "Info",
+     "text": "Ein **Informationstext** ohne Zeilennummern.",
+     "spalten": 1,
+     "zeilen": 0,
+     "zeilenabstand": 1,
+     "anmspalten": 2,
+     "markierung": false,
+     "id": "x39",
+     "typ": "info",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy5cj3",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "text": "Bewertung",
+     "id": "x40",
+     "typ": "abschnitt",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy5e3f",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "id": "x41",
+     "typ": "erwartungshorizont",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy5gza",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "stufe": "sek1",
+     "prozent": "",
+     "liste": "",
+     "id": "x42",
+     "typ": "notenspiegel",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "zy5i9o",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "id": "x43",
+     "typ": "punktefeld",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  }
+ ],
+ "medien": {}
+}

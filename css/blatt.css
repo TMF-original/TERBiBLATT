@@ -1,0 +1,224 @@
+/* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
+/* TERBiBLATT – Satz der Seiten (Preview, HTML- und PDF-Export) */
+.satz { --akzent: #2F855A; --lsg: #C53030; --linie: rgba(0,0,0,.45); --grau: #4A5568; --gelb: #FFF3B0;
+  font-family: "TeX Gyre Heros", Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif; font-size: 11pt; line-height: 1.25; color: #000; }
+.satz.schrift-serifen { font-family: "TeX Gyre Pagella", Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", serif; }
+.satz.schrift-grundschule { font-family: "TeX Gyre Adventor", "Century Gothic", "URW Gothic", Futura, sans-serif; font-size: 14pt; }
+.satz.format-folie43, .satz.format-folie169 { font-size: 16pt; }
+.seite { position: relative; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); margin: 0 auto 10mm; overflow: hidden; }
+.seite-inhalt { position: absolute; overflow: hidden; display: flow-root; hyphens: auto; -webkit-hyphens: auto; text-align: justify; }
+.seite-kopf { position: absolute; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; font-size: .82em; line-height: 1.2; }
+.seite-kopf.mit-schule { border-bottom: .4pt solid rgba(0,0,0,.35); padding-bottom: 1mm; }
+.seite-kopf .km { font-weight: bold; color: var(--lsg); text-align: center; }
+.seite-kopf .kr { text-align: right; }
+.seite-kopf .kr.lsg { font-weight: bold; color: var(--lsg); }
+.seite-fuss { position: absolute; display: flex; justify-content: space-between; font-size: .82em; color: rgba(0,0,0,.6); }
+.lochmarke { position: absolute; left: 6.5mm; width: 5mm; height: 5mm; border: .3pt solid rgba(0,0,0,.4); border-radius: 50%; }
+.lochmarke::before, .lochmarke::after { content: ""; position: absolute; background: rgba(0,0,0,.4); left: 1.5mm; top: 2.35mm; width: 2mm; height: .3pt; }
+.lochmarke::after { transform: rotate(90deg); }
+.lochmarke.oben { top: calc(50% - 42.5mm); } .lochmarke.unten { top: calc(50% + 37.5mm); }
+/* Raster */
+.ts-zeile { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: 4mm; margin: 0 0 .5em; position: relative; }
+.ts-zeile.ausr-oben { align-items: start; } .ts-zeile.ausr-mitte { align-items: center; } .ts-zeile.ausr-unten { align-items: end; }
+.ts-zelle { min-width: 0; position: relative; }
+.ts-zelle > :first-child { margin-top: 0; } .ts-zelle > :last-child { margin-bottom: 0; }
+.ts-zeile.ueberlauf { outline: 1px dashed #C53030; }
+p { margin: 0 0 .5em; } p:last-child { margin-bottom: 0; }
+p.ts-geteilt { text-align-last: justify; margin-bottom: 0; }
+p.ts-forts-absatz { text-indent: 0; }
+.ts-linie { display: inline-block; border-bottom: .6pt solid #000; height: .9em; vertical-align: baseline; }
+.ts-lsgtext { color: var(--lsg); }
+.ts-warnung { color: #C53030; font-size: .82em; font-weight: bold; margin: 1mm 0; text-align: left; }
+.ts-ci { font-family: "Inconsolata", "DejaVu Sans Mono", Consolas, monospace; font-size: .95em; }
+/* Kopf, Titel */
+.ts-kopf-angaben { display: flex; justify-content: space-between; margin-bottom: 3mm; text-align: left; }
+.ts-kopf-fach { font-size: .91em; font-weight: bold; color: var(--akzent); text-transform: uppercase; letter-spacing: .02em; margin-bottom: -.5mm; text-align: left; }
+.ts-kopf-titel { font-size: 1.57em; font-weight: bold; line-height: 1.15; text-align: left; hyphens: manual; }
+.ts-kopf-regel { height: 1.2pt; background: var(--akzent); margin: .8mm 0 1mm; }
+.ts-titel { font-size: 1.31em; font-weight: bold; color: var(--akzent); text-align: left; hyphens: manual; }
+.ts-abschnitt { font-size: 1.09em; font-weight: bold; padding-bottom: .5mm; border-bottom: .6pt solid var(--akzent); margin-top: 2mm; text-align: left; hyphens: manual; }
+.ts-trennlinie { border-top: .4pt solid var(--linie); margin: 1.5mm 0; }
+.ts-neueseite { height: 0; }
+/* Deckblatt */
+.ts-deckblatt { text-align: center; padding-top: 25mm; }
+.ts-deck-schule { font-size: 1.09em; font-weight: bold; margin-bottom: 8mm; }
+.ts-deck-regel { height: 1.5pt; background: var(--akzent); margin: 6mm 0; }
+.ts-deck-titel { font-size: 2.26em; font-weight: bold; line-height: 1.1; }
+.ts-deck-thema { font-size: 1.31em; margin-top: 4mm; }
+.ts-deck-tab { margin: 18mm auto 0; font-size: 1.09em; border-collapse: collapse; text-align: left; }
+.ts-deck-tab th { padding: 0 8mm 1.5mm 0; vertical-align: top; } .ts-deck-tab td { padding-bottom: 1.5mm; max-width: 95mm; }
+.ts-deck-name { margin-top: 22mm; font-size: 1.09em; }
+/* Aufgabe */
+.ts-aufgabe { padding-left: 9mm; position: relative; margin-top: 1.5mm; }
+.ts-aufgabe > * { position: relative; }
+.ts-aufgabe-kopf { display: contents; }
+.ts-badge { position: absolute; left: -9mm; top: -.05em; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--akzent); color: #fff; font-weight: bold;
+  font-size: .91em; display: flex; align-items: center; justify-content: center; text-indent: 0; line-height: 1; }
+.ts-aufgabe-rechts { float: right; margin-left: 4mm; display: inline-flex; align-items: center; gap: 2mm; font-size: .91em; text-indent: 0; }
+.ts-mit-kopf { min-height: 5.6mm; }
+.ts-aufgabe-titel { font-weight: bold; text-align: left; }
+.ts-niveau circle { stroke: var(--akzent); } .ts-niveau .voll { fill: var(--akzent); } .ts-niveau .leer { fill: none; }
+.ts-pkt { white-space: nowrap; }
+.ts-pkt-linie { display: inline-block; width: 7mm; border-bottom: .6pt solid #000; height: .9em; }
+.ts-teil { padding-left: 6mm; position: relative; margin-top: .3em; }
+.ts-teil-label { position: absolute; left: 0; font-weight: bold; }
+.ts-teil-pkt { color: rgba(0,0,0,.6); font-size: .91em; }
+.ts-teil-kind { margin-left: 6mm; }
+.ts-kind { margin: 1.5mm 0; }
+.ts-aufgabe .ts-linie-zeile:first-child, .ts-aufgabe > .ts-linie-zeile { }
+.ts-leer { margin: 0; }
+/* Kaesten */
+.ts-box { padding: 2mm 3mm; border-radius: 1.5mm; margin: 1mm 0; position: relative; }
+.ts-box-titel { font-weight: bold; margin-bottom: .5mm; text-align: left; }
+.ts-forts { border-top-left-radius: 0; border-top-right-radius: 0; }
+.ts-hinweis { background: color-mix(in srgb, var(--akzent) 8%, #fff); border-left: 1.2mm solid var(--akzent); border-radius: 0; padding-left: 5mm; }
+.ts-hinweis .ts-box-titel { color: var(--akzent); }
+.ts-definition { border: .8pt solid var(--akzent); padding-top: 0; }
+.ts-definition .ts-box-titel { background: var(--akzent); color: #fff; margin: 0 -3mm 2mm; padding: 1mm 3mm; border-radius: 1.2mm 1.2mm 0 0; }
+.ts-definition.ts-forts { padding-top: 2mm; }
+.ts-klebezettel { background: var(--gelb); padding: 3mm 3mm 4mm; transform: rotate(-1.5deg); box-shadow: 1mm 1.2mm 2mm rgba(0,0,0,.22); margin: 2mm 1mm; text-align: left; }
+.ts-sprechblase { border: .8pt solid rgba(0,0,0,.7); border-radius: 3mm; padding: 2mm 3mm; position: relative; margin-bottom: 6mm; text-align: left; }
+.ts-sprechblase::after { content: ""; position: absolute; left: 9mm; bottom: -4.6mm; width: 5mm; height: 4.6mm; background: rgba(0,0,0,.7); clip-path: polygon(0 0, 100% 0, 20% 100%); }
+.ts-sprechblase::before { content: ""; position: absolute; left: calc(9mm + .8pt); bottom: calc(-4.6mm + 1.5pt); width: calc(5mm - 2.6pt); height: 4.6mm; background: #fff; clip-path: polygon(0 0, 100% 0, 20% 100%); z-index: 1; }
+.ts-zitat { padding-left: 11mm; font-style: italic; background: #fff; }
+.ts-zitat-erstes::before { content: "\201C"; position: absolute; left: 1mm; top: -1mm; font-size: 40pt; line-height: 1; font-weight: bold; color: var(--akzent); font-style: normal; }
+.ts-zitat-autor { text-align: right; font-style: normal; font-size: .91em; }
+.ts-lsgbox { background: color-mix(in srgb, var(--lsg) 7%, #fff); border-left: 1.2mm solid var(--lsg); border-radius: 0; padding: 2mm 3mm 2mm 5mm; color: color-mix(in srgb, var(--lsg) 60%, #000); margin: 1mm 0; }
+.ts-platz { height: 0; }
+/* Schreibplatz */
+.ts-linie-zeile { border-bottom: .4pt solid var(--linie); box-sizing: border-box; }
+.ts-karo { border: .4pt solid var(--linie); box-sizing: border-box; max-width: 100%;
+  background-image: linear-gradient(to right, rgba(0,0,0,.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.2) 1px, transparent 1px); margin: 1mm 0; }
+.ts-schreiblinie { position: relative; margin: 1.5mm 0; }
+.ts-schreiblinie div { position: absolute; left: 0; right: 0; height: var(--h); }
+.ts-schreiblinie .o { top: 0; border-top: .3pt solid var(--linie); }
+.ts-schreiblinie .m { top: var(--h); background: color-mix(in srgb, var(--akzent) 10%, #fff); border-top: .3pt solid var(--linie); border-bottom: .6pt solid rgba(0,0,0,.6); }
+.ts-schreiblinie .u { top: calc(2 * var(--h)); border-bottom: .3pt solid var(--linie); }
+.ts-notensystem { background-image: linear-gradient(to bottom, rgba(0,0,0,.7) 1px, transparent 1px); border-bottom: 1px solid rgba(0,0,0,.7); box-sizing: content-box; }
+.ts-leerfeld { border: .5pt solid var(--linie); border-radius: 1mm; box-sizing: border-box; margin: 1mm 0; }
+/* Uebungsformen */
+.ts-lueckentext { line-height: 1.9; text-align: left; }
+.ts-luecke { display: inline-block; border-bottom: .6pt solid #000; text-align: center; line-height: 1.1; text-indent: 0; }
+.ts-wortliste { hyphens: manual; background: color-mix(in srgb, var(--akzent) 8%, #fff); border-radius: 1.5mm; padding: 2mm 3mm; text-align: center; margin: 2mm 0 1mm; }
+.ts-trenner { margin: 0 .4em; }
+.ts-check { display: inline-block; width: 3.4mm; height: 3.4mm; border: .6pt solid #000; border-radius: .4mm; vertical-align: -.4mm; position: relative; flex: none; }
+.ts-check svg { position: absolute; inset: .3mm; stroke: var(--lsg); stroke-width: 1.6; }
+.ts-auswahl { column-gap: 6mm; text-align: left; }
+.ts-option { display: flex; gap: 2.5mm; align-items: baseline; break-inside: avoid; margin-bottom: .2em; padding-left: .5mm; }
+.ts-wf { width: 100%; border-collapse: collapse; text-align: left; }
+.ts-wf th { font-size: .91em; font-weight: bold; text-align: center; padding: 0 2mm 1mm; width: 1%; white-space: nowrap; }
+.ts-wf td { border-bottom: .6pt solid #000; padding: 1.4mm 1mm; }
+.ts-wf td:nth-child(n+2) { text-align: center; width: 13mm; }
+.ts-wf td:first-child { width: 100%; }
+.ts-wf tr:first-child th { border-bottom: .6pt solid #000; }
+.ts-zuordnung { position: relative; }
+.ts-zo-zeile { display: grid; grid-template-columns: 42% 1fr 42%; align-items: center; }
+.ts-zo-zeile .l { text-align: right; } .ts-zo-zeile .r { text-align: left; }
+.ts-zo-zeile .pkt { display: flex; justify-content: space-between; padding: 0 1.5mm; }
+.ts-zo-zeile .pkt span { width: 1.6mm; height: 1.6mm; border-radius: 50%; background: #000; }
+.ts-zo-svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.ts-zo-svg line { stroke: var(--lsg); stroke-width: 1.4; }
+.ts-reihenfolge { text-align: left; }
+.ts-rf { display: flex; gap: 3mm; align-items: center; margin-bottom: .4em; }
+.ts-rf-box { width: 5.5mm; height: 5.5mm; border: .6pt solid #000; border-radius: .6mm; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: .91em; color: var(--lsg); flex: none; }
+.ts-kw-gitter { text-align: center; margin: 1mm 0 2mm; }
+.ts-kw-gitter svg { max-width: 100%; height: auto; }
+.ts-kw-svg .zelle { fill: #fff; stroke: #000; stroke-width: .03; }
+.ts-kw-svg .nr { font-size: .27px; font-family: inherit; }
+.ts-kw-svg .lsg { font-size: .55px; font-weight: bold; fill: var(--lsg); text-anchor: middle; font-family: inherit; }
+.ts-kw-hinweise { display: flex; gap: 8mm; text-align: left; }
+.ts-kw-spalte { flex: 1; }
+.ts-kw-hinweis { padding-left: 7mm; text-indent: -7mm; }
+.ts-kw-hinweis .nr { display: inline-block; width: 7mm; text-indent: 0; font-weight: bold; color: var(--akzent); }
+.ts-ss-svg text { font-family: "Inconsolata", "DejaVu Sans Mono", Consolas, monospace; font-weight: bold; font-size: .55px; text-anchor: middle; }
+.ts-ss-svg .treffer { fill: color-mix(in srgb, var(--lsg) 30%, #fff); }
+.ts-ss-svg .rahmen { fill: none; stroke: #000; stroke-width: .03; }
+/* Texte mit Zeilennummern */
+.ts-quelle { background: rgba(0,0,0,.04); border-left: 1.2mm solid rgba(0,0,0,.35); border-radius: 0; padding: 2.2mm 3mm 2.2mm 3mm; }
+.ts-quelle.ts-mit-nr, .ts-info.ts-mit-nr { padding-left: 8mm; }
+.ts-info { background: rgba(0,0,0,.06); }
+.ts-uebersetzung { padding: 0 0 0 12mm; margin: 2mm 0; }
+.ts-zz-text { column-gap: 8mm; }
+.ts-mit-nr .ts-zz-text { column-gap: 11mm; }
+.ts-zz-text p { margin-bottom: .25em; }
+.ts-zn { position: absolute; font-size: .73em; color: rgba(0,0,0,.55); padding-right: 2.2mm; text-indent: 0; }
+.ts-anm-marke { color: var(--akzent); }
+.ts-anm-liste { font-size: .91em; line-height: 1.25; border-top: .4pt solid var(--linie); margin-top: 1mm; padding-top: 1mm; column-gap: 8mm; text-align: left; hyphens: manual; }
+.ts-anm-eintrag { padding-left: 6mm; text-indent: -6mm; break-inside: avoid; }
+.ts-anm-liste.ohne-nr .ts-anm-eintrag { padding-left: 0; text-indent: 0; }
+.ts-anm-z { display: inline-block; width: 6mm; text-indent: 0; color: var(--akzent); font-weight: bold; }
+.ts-nachweis { text-align: right; font-size: .73em; color: rgba(0,0,0,.6); margin-top: 1mm; }
+/* Medien */
+.ts-bild { text-align: center; }
+.ts-bild img { max-width: 100%; display: block; margin: 0 auto; }
+.ts-bild-leer { border: 1px dashed #999; color: #888; padding: 8mm; font-size: .91em; }
+.ts-bild-titel { font-size: .91em; margin-top: 1mm; }
+.ts-bild-angabe { font-size: .73em; color: rgba(0,0,0,.6); }
+.ts-bildnachweise { font-size: .82em; text-align: left; }
+.ts-bn-titel { font-weight: bold; }
+.ts-bn-eintrag { padding-left: 14mm; text-indent: -14mm; } .ts-bn-nr { display: inline-block; width: 14mm; text-indent: 0; }
+.ts-tabelle { text-align: center; margin: 1.5mm 0; }
+.ts-tabelle table { border-collapse: collapse; margin: 0 auto; text-align: left; }
+.ts-tabelle td, .ts-tabelle th { border: .6pt solid #000; padding: 1.2mm 2mm; vertical-align: top; }
+.ts-tabelle th { background: color-mix(in srgb, var(--akzent) 15%, #fff); font-weight: bold; }
+.ts-tab-caption { font-size: .91em; margin-top: 1mm; text-align: center; }
+.ts-qr { display: flex; align-items: center; gap: 4mm; text-align: left; }
+.ts-qr-code svg { width: 100%; height: 100%; display: block; }
+.ts-qr-code { flex: none; }
+.ts-qr-text { font-size: .91em; }
+.ts-code { background: rgba(0,0,0,.04); border-left: 1.2mm solid var(--akzent); border-radius: 0; padding: 1.5mm 3mm; text-align: left; hyphens: manual;
+  font-family: "Inconsolata", "DejaVu Sans Mono", Consolas, monospace; }
+.ts-code.schrift-normal { font-size: 1em; } .ts-code.schrift-klein { font-size: .91em; } .ts-code.schrift-winzig { font-size: .82em; }
+.ts-code-titel { background: var(--akzent); color: #fff; font-weight: bold; margin: -1.5mm -3mm 1.5mm; padding: .7mm 3mm; font-family: "TeX Gyre Heros", Helvetica, Arial, sans-serif; font-size: .91em; }
+.ts-code-zeile { display: flex; white-space: pre-wrap; line-height: 1.3; }
+.ts-code-zeile.markiert { background: var(--gelb); margin: 0 -2mm; padding: 0 2mm; }
+.ts-code-nr { width: 4mm; flex: none; text-align: right; margin-right: 2.5mm; color: #718096; font-size: .7em; line-height: 1.85; }
+.ts-code-txt { flex: 1; overflow-wrap: anywhere; }
+.ts-code .hljs-keyword, .ts-code .hljs-built_in, .ts-code .hljs-type, .ts-code .hljs-literal { font-weight: bold; color: color-mix(in srgb, var(--akzent) 80%, #000); }
+.ts-code .hljs-comment { font-style: italic; color: #718096; }
+.ts-code .hljs-string { color: #B7791F; }
+.ts-code .hljs-number { color: #6B46C1; }
+.ts-code-luecke { display: inline-block; border-bottom: .6pt solid #000; height: 1.05em; vertical-align: -.2em; padding-left: 1ch; box-sizing: border-box; }
+/* Mathematik */
+.ts-formel { text-align: center; margin: 1mm 0; }
+.ts-graph { text-align: center; }
+.ts-graph-svg { display: block; margin: 0 auto; height: auto; overflow: visible; }
+.ts-graph-svg .fein { stroke: rgba(0,0,0,.12); stroke-width: .6; } .ts-graph-svg .grob { stroke: rgba(0,0,0,.3); stroke-width: .8; }
+.ts-graph-svg .achse { stroke: #000; stroke-width: 1.2; } .ts-graph-svg .pfeil { fill: #000; }
+.ts-graph-svg text { font-size: 13px; font-family: inherit; }
+.ts-graph-svg .kurve { fill: none; stroke: var(--akzent); stroke-width: 2.4; } .ts-graph-svg .kurve.lsg { stroke: var(--lsg); }
+.ts-wertetabelle { text-align: center; }
+.ts-wertetabelle table { border-collapse: collapse; margin: 1mm auto; }
+.ts-wertetabelle td, .ts-wertetabelle th { border: .6pt solid #000; min-width: 10mm; height: 7mm; text-align: center; padding: 0 1mm; font-weight: normal; }
+.ts-rechnen-zeile { display: grid; column-gap: 6mm; }
+.ts-rechnung { display: flex; align-items: flex-end; height: 7mm; }
+.ts-rechnung .aufg { width: 24mm; text-align: right; margin-right: .5em; white-space: nowrap; }
+.ts-rechnung .erg { display: inline-block; width: 14mm; border-bottom: .6pt solid #000; text-align: center; }
+.ts-zahlenstrahl svg { width: 100%; display: block; overflow: visible; }
+.ts-zs-svg .achse { stroke: #000; stroke-width: 1.8; } .ts-zs-svg .pfeil { fill: #000; }
+.ts-zs-svg .gross { stroke: #000; stroke-width: 1.8; } .ts-zs-svg .klein { stroke: #000; stroke-width: 1.1; }
+.ts-zs-svg text { font-size: 17px; font-family: inherit; }
+.ts-ks { text-align: center; }
+.ts-ks-svg { overflow: visible; }
+.ts-ks-svg .gitter { stroke: rgba(0,0,0,.25); stroke-width: .02; } .ts-ks-svg .achse { stroke: #000; stroke-width: .05; } .ts-ks-svg .pfeil { fill: #000; }
+.ts-ks-svg text { font-size: .5px; font-family: inherit; }
+/* Bewertung */
+.ts-ewh table { width: 100%; border-collapse: collapse; font-size: .91em; text-align: left; }
+.ts-ewh td, .ts-ewh th { border: .6pt solid #000; padding: 1mm 1.5mm; vertical-align: top; }
+.ts-ewh th { font-weight: bold; }
+.ts-ewh td:nth-child(1), .ts-ewh td:nth-child(3) { text-align: center; white-space: nowrap; width: 12mm; }
+.ts-ewh td:nth-child(4) { width: 16mm; }
+.ts-ewh-summe td { font-weight: bold; } .ts-ewh-summe td:nth-child(2) { text-align: right; }
+.ts-punktefeld { border: .8pt solid rgba(0,0,0,.6); border-radius: 1.5mm; padding: 4mm 3mm 3mm; display: flex; align-items: baseline; text-align: left; }
+.ts-punktefeld .sp { flex: 1; }
+.ts-notenspiegel { text-align: center; font-size: .91em; }
+.ts-notenspiegel table { border-collapse: collapse; margin: 1mm auto; }
+.ts-notenspiegel td, .ts-notenspiegel th { border: .6pt solid #000; padding: 1mm 2mm; text-align: center; }
+.ts-notenspiegel th { text-align: left; }
+.katex { font-size: 1.1em; text-indent: 0; }
+/* Druck */
+@media print {
+  .seite { box-shadow: none !important; margin: 0 !important; break-after: page; page-break-after: always; }
+  .seite:last-child { break-after: auto; page-break-after: auto; }
+}
+.ts-aufgabe .ts-teil-kind { margin-left: 6mm; }

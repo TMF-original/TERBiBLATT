@@ -1,0 +1,18 @@
+# Änderungen
+
+## 0.2.0 – 19.12.2026
+- Neuer Name: **TERBiBLATT** (vorher Arbeitstitel „tutorski-Editor“); Dateiendung `.tblatt`, alte `.tski`-Dateien werden weiter geöffnet; Lizenz GPL-3.0.
+- Palette neu: Suche, „Zuletzt genutzt“, aufklappbare Gruppen, Kacheln mit Symbolen und Kurzbeschreibung, Bausteine per Ziehen auf die Seite setzen, Palette zur schmalen Leiste einklappbar.
+- Seitenpanel in der Breite veränderbar: linke Kante ziehen (240–600 px) oder schmal/breit; Doppelklick auf den Griff wechselt.
+- Datei beobachten: Ändert sich die geöffnete Datei auf der Festplatte, lädt der Editor sie neu (Konfliktabfrage bei offenen Änderungen); Auto-Speichern in dieselbe Datei; zuletzt verbundene Datei nach Neustart wieder verbinden.
+- README mit Vorwort, ausführliches Handbuch (`handbuch.html`), LICENSE und THIRD-PARTY-LICENSES.
+
+## 0.1.1 – 19.12.2026
+- Neue Dokumente haben als Schule „Musterschule“ voreingetragen.
+- Code-Feld: Enter übernimmt die Einrückung der Zeile (nach `{` oder `:` eine Stufe mehr), Umschalt+Tab rückt aus.
+- Doppelklick auf einen Code-Block springt ins Code-Feld im Seitenpanel statt in den Titel.
+
+## 0.1.0 – 19.12.2026
+- Erste Fassung: alle tutorski-Bausteine, 8-Spalten-Raster, Seitenumbruch mit Zeilennummern über Seitengrenzen, Arbeits- und Lösungsblatt, Seed-Zufall.
+- Bearbeiten direkt auf der Seite (Doppelklick), Seitenpanel, Breitengriffe, Verschieben per Ziehen, Rückgängig.
+- Export PDF (Druck), HTML, DOCX (Annäherung); PWA für GitHub Pages.
