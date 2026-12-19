@@ -78,6 +78,12 @@ TS.export = (function () {
     ".ts-kw-gitter{position:relative}",
     ".i-kw{position:absolute;border:none;background:transparent;text-align:center;font:bold 1em inherit;color:#1f3a93;text-transform:uppercase;padding:0;outline:none}",
     ".i-kw:focus{background:rgba(31,58,147,.08)}",
+    ".ts-ss-svg{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}",
+    ".ts-ss-svg text{pointer-events:none}",
+    ".ts-ss-svg .i-mark{stroke:#1f3a93;stroke-opacity:.28;stroke-width:.78;stroke-linecap:round;fill:none}",
+    ".ts-ss-svg .i-mark.i-vorschau{stroke-opacity:.18;pointer-events:none}",
+    ".ts-ss-svg .i-start{fill:#1f3a93;fill-opacity:.22;pointer-events:none}",
+    "@media (hover:hover){.ts-ss-svg .i-mark:not(.i-vorschau):hover{stroke:#b42318;stroke-opacity:.3}}",
     ".i-sperre{display:none}",
     "@media print{body{padding:0;background:#fff}.i-leiste{display:none}body.zeige-lsg .satz{display:none !important}body.zeige-lsg .i-sperre{display:block;font:16pt system-ui,Arial,sans-serif;padding:30mm 20mm;text-align:center}.i-feld:focus,[contenteditable]:focus{background:none}}"
   ].join("\n");
@@ -125,6 +131,67 @@ TS.export = (function () {
       });
     }
     kreuzwort(); window.addEventListener("resize", kreuzwort);
+    // Suchsel: Woerter durch Ziehen (oder Anfang und Ende anklicken) markieren; Klick auf eine Markierung entfernt sie
+    var NS = "http://www.w3.org/2000/svg";
+    $$(".ts-ss-svg").forEach(function (svg) {
+      var n = Math.round(svg.viewBox.baseVal.width - 0.2), erstesText = function () { return svg.querySelector(".rahmen"); };
+      var start = null, vorschau = null, startRect = null, gezogen = false, getroffen = null;
+      function markeAn(z) { // Markierung, die durch diese Zelle laeuft (die zuletzt gesetzte zuerst)
+        var m = Array.prototype.slice.call(svg.querySelectorAll(".i-mark:not(.i-vorschau)")).reverse();
+        for (var i = 0; i < m.length; i++) {
+          var x1 = +m[i].getAttribute("x1") + 0.4, y1 = +m[i].getAttribute("y1") + 0.4, x2 = +m[i].getAttribute("x2") + 0.4, y2 = +m[i].getAttribute("y2") + 0.4;
+          var l = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)), sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1);
+          for (var k = 0; k <= l; k++) if (Math.round(x1 + sx * k) === z.x && Math.round(y1 + sy * k) === z.y) return m[i];
+        }
+        return null;
+      }
+      function zelle(e) {
+        var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+        return { x: Math.min(n, Math.max(1, Math.round(q.x + 0.4))), y: Math.min(n, Math.max(1, Math.round(q.y + 0.4))) };
+      }
+      function einrasten(a, b) {
+        var dx = b.x - a.x, dy = b.y - a.y; if (!dx && !dy) return { x: a.x, y: a.y };
+        var w = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, l = Math.max(Math.abs(dx), Math.abs(dy));
+        var sx = Math.round(Math.cos(w)), sy = Math.round(Math.sin(w));
+        while (l > 0 && (a.x + sx * l < 1 || a.x + sx * l > n || a.y + sy * l < 1 || a.y + sy * l > n)) l--;
+        return { x: a.x + sx * l, y: a.y + sy * l };
+      }
+      function linie(a, b, cls) {
+        var l = document.createElementNS(NS, "line");
+        l.setAttribute("x1", a.x - 0.4); l.setAttribute("y1", a.y - 0.4); l.setAttribute("x2", b.x - 0.4); l.setAttribute("y2", b.y - 0.4);
+        l.setAttribute("class", cls); svg.insertBefore(l, erstesText()); return l;
+      }
+      function aufraeumen() { if (vorschau) vorschau.remove(); if (startRect) startRect.remove(); vorschau = startRect = null; start = null; }
+      svg.addEventListener("pointerdown", function (e) {
+        var z = zelle(e); e.preventDefault();
+        if (start) { // zweiter Klick: Ende setzen
+          var ende = einrasten(start, z);
+          if (ende.x !== start.x || ende.y !== start.y) linie(start, ende, "i-mark");
+          aufraeumen(); return;
+        }
+        start = z; gezogen = false; getroffen = markeAn(z); svg.setPointerCapture(e.pointerId);
+        startRect = document.createElementNS(NS, "rect");
+        startRect.setAttribute("x", z.x - 0.85); startRect.setAttribute("y", z.y - 0.85); startRect.setAttribute("width", 0.9); startRect.setAttribute("height", 0.9); startRect.setAttribute("rx", 0.45);
+        startRect.setAttribute("class", "i-start"); svg.insertBefore(startRect, erstesText());
+      });
+      svg.addEventListener("pointermove", function (e) {
+        if (!start) return;
+        var ende = einrasten(start, zelle(e));
+        if (ende.x === start.x && ende.y === start.y) { if (vorschau) { vorschau.remove(); vorschau = null; } return; }
+        gezogen = true;
+        if (vorschau) vorschau.remove();
+        vorschau = linie(start, ende, "i-mark i-vorschau");
+      });
+      svg.addEventListener("pointerup", function (e) {
+        if (start && !gezogen && getroffen) { getroffen.remove(); getroffen = null; aufraeumen(); return; } // Klick auf eine Markierung entfernt sie
+        if (!start || !gezogen) return; // ohne Ziehen: auf zweiten Klick warten
+        var ende = einrasten(start, zelle(e));
+        if (ende.x !== start.x || ende.y !== start.y) linie(start, ende, "i-mark");
+        aufraeumen();
+      });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") aufraeumen(); });
+    });
     var knopf = document.getElementById("i-lsg");
     knopf.addEventListener("click", function () {
       var an = document.body.classList.toggle("zeige-lsg");
@@ -136,6 +203,7 @@ TS.export = (function () {
       $$(".i-feld, .i-kw").forEach(function (f) { f.value = ""; });
       $$("[contenteditable].i-schreib, .i-schreib[contenteditable]").forEach(function (f) { f.innerHTML = ""; });
       $$(".ts-check.i-an").forEach(function (c) { c.classList.remove("i-an"); });
+      $$(".ts-ss-svg .i-mark, .ts-ss-svg .i-start").forEach(function (m) { m.remove(); });
     });
   }
   function htmlInteraktiv(doc) {

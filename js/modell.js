@@ -1,7 +1,7 @@
 /* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
 /* TERBiBLATT – Datenmodell, Bausteinkatalog, Helfer */
 var TS = window.TS || (window.TS = {});
-TS.VERSION = "0.4.0";
+TS.VERSION = "0.4.1";
 TS.modell = (function () {
   var zaehler = Date.now() % 100000;
   function neueId(p) { zaehler++; return (p || "b") + zaehler.toString(36) + Math.floor(Math.random() * 1296).toString(36); }

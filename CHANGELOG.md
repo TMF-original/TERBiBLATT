@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.1 – 19.12.2026
+- HTML interaktiv: Wörter im Suchsel markieren – vom ersten bis zum letzten Buchstaben ziehen oder Anfang und Ende anklicken; rastet waagerecht, senkrecht oder diagonal ein. Klick auf eine Markierung entfernt sie, Esc bricht ab. Markierungen bleiben beim Einblenden der Lösungen stehen, werden mitgedruckt und von „Alles leeren“ entfernt.
+
 ## 0.4.0 – 19.12.2026
 - Anmerkungen auch in der Schreibweise der LaTeX-Klasse tutorski: `Wort\anm[Lemma]{Erklärung}` und `Wort\anm{Erklärung}` (Quelle, Info, Übersetzung, DOCX).
 - Neuer Baustein „Glückauf“ (Schlägel und Eisen, Text darunter, optionale Zeile darüber, Größe, Ausrichtung).
