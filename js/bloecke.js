@@ -96,7 +96,7 @@ TS.bloecke = (function () {
   R.aufgabe = function (b, ctx) {
     var nr = ctx.nr[b.id] || "?", punkte = MO.aufgabePunkte(b), eigene = String(b.punkte).trim() !== "";
     var einheiten = [];
-    var kopf = el("div", "ts-aufgabe-kopf");
+    var kopf = el("span", "ts-aufgabe-kopf");
     var rechts = niveau(+b.niveau) + (eigene ? pktfeld(ctx, punkte) : "");
     kopf.innerHTML = '<span class="ts-badge">' + nr + "</span>" + (rechts ? '<span class="ts-aufgabe-rechts">' + rechts + "</span>" : "");
     var erste = true;

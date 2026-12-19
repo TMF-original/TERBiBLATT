@@ -20,13 +20,13 @@ TS.export = (function () {
     setTimeout(function () { window.print(); }, 50);
   }
   // ---------------------------------------------------------------- HTML
-  function cssText(href) {
-    return fetch(href).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).catch(function () {
-      for (var i = 0; i < document.styleSheets.length; i++) {
-        var s = document.styleSheets[i];
-        if (s.href && s.href.indexOf(href) >= 0) { try { return Array.prototype.map.call(s.cssRules, function (r) { return r.cssText; }).join("\n"); } catch (e) { } }
-      }
-      return null;
+  // Stile fuer den HTML-Export kommen aus js/stile.js (erst bei Bedarf geladen, funktioniert auch per Doppelklick/file://)
+  function ladeStile() {
+    if (TS.STILE) return Promise.resolve(TS.STILE);
+    return new Promise(function (ok, fehler) {
+      var s = document.createElement("script"); s.src = "js/stile.js";
+      s.onload = function () { ok(TS.STILE); }; s.onerror = function () { fehler(new Error("js/stile.js nicht ladbar")); };
+      document.head.appendChild(s);
     });
   }
   function html(doc, lsg) {
@@ -34,16 +34,14 @@ TS.export = (function () {
     TS.seiten.setzen(doc, lsg, bereich);
     var inhalt = '<div class="' + bereich.className + '" style="' + (bereich.getAttribute("style") || "") + '">' + bereich.innerHTML + "</div>";
     bereich.innerHTML = "";
-    var geo = TS.seiten.geometrie(doc.einstellungen), kv = window.katex ? katex.version : "0.16.22";
-    Promise.all([cssText("css/blatt.css"), cssText("vendor/katex/katex.min.css")]).then(function (css) {
-      var katexCss = css[1] ? css[1].replace(/url\((["']?)fonts\//g, "url($1https://cdn.jsdelivr.net/npm/katex@" + kv + "/dist/fonts/") : "";
-      var kopf = css[0] ? "<style>" + css[0] + "</style>" : '<link rel="stylesheet" href="css/blatt.css">';
-      if (!css[0]) meldung("Hinweis: Stil konnte nicht eingebettet werden (Datei-Modus). Über GitHub Pages klappt es vollständig.");
-      var t = "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + M.esc(TS.dateiname(lsg ? " - Lösung" : "")) + "</title>\n" +
-        (katexCss ? "<style>" + katexCss + "</style>\n" : "") + kopf + "\n<style>body{margin:0;padding:10mm 0;background:#e5e7eb}@page{size:" + geo.w + "mm " + geo.h + "mm;margin:0}@media print{body{padding:0;background:#fff}}</style>\n</head>\n<body>\n" + inhalt + "\n</body>\n</html>\n";
+    var geo = TS.seiten.geometrie(doc.einstellungen);
+    ladeStile().then(function (st) {
+      var t = "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"generator\" content=\"TERBiBLATT " + TS.VERSION + "\">\n<title>" + M.esc(TS.dateiname(lsg ? " - Lösung" : "")) + "</title>\n" +
+        "<style>" + st.katex + "</style>\n<style>" + st.blatt + "</style>\n" +
+        "<style>body{margin:0;padding:10mm 0;background:#e5e7eb}@page{size:" + geo.w + "mm " + geo.h + "mm;margin:0}@media print{body{padding:0;background:#fff}}</style>\n</head>\n<body>\n" + inhalt + "\n</body>\n</html>\n";
       TS.herunterladen(new Blob([t], { type: "text/html" }), TS.dateiname(lsg ? " - Loesung.html" : ".html"));
       meldung("HTML exportiert.");
-    });
+    }).catch(function (e) { meldung("HTML-Export fehlgeschlagen: " + e.message); });
   }
   // ---------------------------------------------------------------- DOCX
   function ladeDocx() {

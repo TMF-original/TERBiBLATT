@@ -45,7 +45,9 @@ var TS = window.TS || (window.TS = {});
     ziel.className = bereich.className + (S.ansicht === "blaettern" ? " blaettern" : "");
     ziel.setAttribute("style", bereich.getAttribute("style") || "");
     ziel.style.zoom = S.zoom;
+    if (S.blauAnsicht) ziel.style.setProperty("--akzent", "#004D9D"); // Easteregg: nur Ansicht
     while (bereich.firstChild) ziel.appendChild(bereich.firstChild);
+    if (TS.eastereggs) TS.eastereggs.nachSatz(S.doc, ziel);
     S.seitenzahl = r.seiten.length;
     if (S.seite > S.seitenzahl) S.seite = S.seitenzahl;
     seitenAnzeigen(false);
@@ -96,6 +98,7 @@ var TS = window.TS || (window.TS = {});
     }
   }
   $("#seiten").addEventListener("click", function (ev) {
+    if (S.blauAnsicht) { S.blauAnsicht = false; satz(); }
     if (S.nachZug && Date.now() - S.nachZug < 400) return;
     if (ev.target.closest(".inline-editor, .blockleiste, .griff")) return;
     var b = ev.target.closest("[data-block]");
@@ -401,6 +404,15 @@ var TS = window.TS || (window.TS = {});
   function paletteListe() {
     var l = $("#pal-liste"); if (!l) return; l.innerHTML = "";
     var q = S.palSuche.trim().toLowerCase();
+    var ei = q && TS.eastereggs && TS.eastereggs.suche(q);
+    if (ei) {
+      if (ei.kachel) {
+        var g0 = el("div", { class: "kacheln" });
+        g0.appendChild(el("button", { class: "kachel ee-kachel", title: ei.kachel + " – " + ei.info, html: '<svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/></svg><span>' + M.esc(ei.kachel) + '</span><small>' + M.esc(ei.info) + "</small>", onclick: function () { meldung(ei.meldung); } }));
+        l.appendChild(g0);
+      } else l.appendChild(el("div", { class: "ee-antwort", text: ei.text }));
+      return;
+    }
     if (q) {
       var treffer = Object.keys(T).filter(function (t) { return (T[t].name + " " + (MO.INFO[t] || "") + " " + t).toLowerCase().indexOf(q) >= 0; });
       var g = el("div", { class: "kacheln" }); treffer.forEach(function (t) { g.appendChild(kachel(t)); }); l.appendChild(g);
@@ -635,6 +647,12 @@ var TS = window.TS || (window.TS = {});
     var si = el("input", { type: "text", value: e.seed }); si.addEventListener("input", function () { aendern(function () { e.seed = si.value; }, "docseed"); });
     sz.appendChild(el("div", { class: "seed-zeile" }, [si, el("button", { text: "🎲", title: "Neuer Seed", onclick: function () { aendern(function () { e.seed = Math.floor(Math.random() * 100000); }); panel(); } })]));
     p.appendChild(sz);
+    p.appendChild(el("h4", { text: "Editor" }));
+    if (TS.eastereggs) {
+      var ecb = el("input", { type: "checkbox", id: "eecb" }); ecb.checked = TS.eastereggs.an();
+      ecb.addEventListener("change", function () { TS.eastereggs.setzeAn(ecb.checked); satz(); });
+      p.appendChild(el("div", { class: "feld check" }, [el("label", { for: "eecb", title: "Kleine Überraschungen in der Oberfläche – nie im Dokument oder Export" }, [ecb, "Eastereggs"])]));
+    }
     p.appendChild(el("h4", { text: "Übersicht" }));
     var n = 0; MO.jedeListe(S.doc, function () { n++; });
     p.appendChild(el("div", { class: "hinweistext", text: n + " Bausteine, " + (S.seitenzahl || 1) + " Seite(n), " + TS.ausdruck.zahl(MO.gesamtpunkte(S.doc)) + " Punkte gesamt." }));
@@ -805,6 +823,7 @@ var TS = window.TS || (window.TS = {});
     if (merk("palettezu", false)) $("#arbeitsflaeche").classList.add("palette-zu");
     panelBreite(S.panelBreite, false);
     palette(); panel(); satz(); dateiStatus();
+    if (TS.eastereggs) TS.eastereggs.start();
     idbHolen("letzte").then(function (h) { if (h && !S.handle) { S.letzteDatei = h; dateiStatus(); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { satz(); });
     // .tblatt-/.tski-Dateien direkt mit der installierten App oeffnen (und beobachten)

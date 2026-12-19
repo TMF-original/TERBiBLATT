@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.0 – 19.12.2026
+- HTML-Export repariert: Layout und KaTeX-Schriften werden immer eingebettet (`js/stile.js`), auch wenn der Editor per Doppelklick läuft; exportierte Dateien sehen überall gleich aus, auch offline.
+- HTML-Struktur des Aufgabenkopfs korrigiert (kein `div` mehr in einem Absatz) – Aufgabennummer verrutscht im Export nicht mehr.
+- Eastereggs (nur Oberfläche, nie in Dokument, Druck oder Export; in den Dokument-Einstellungen abschaltbar).
+
 ## 0.2.0 – 19.12.2026
 - Neuer Name: **TERBiBLATT** (vorher Arbeitstitel „tutorski-Editor“); Dateiendung `.tblatt`, alte `.tski`-Dateien werden weiter geöffnet; Lizenz GPL-3.0.
 - Palette neu: Suche, „Zuletzt genutzt“, aufklappbare Gruppen, Kacheln mit Symbolen und Kurzbeschreibung, Bausteine per Ziehen auf die Seite setzen, Palette zur schmalen Leiste einklappbar.

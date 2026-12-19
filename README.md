@@ -1,4 +1,4 @@
-# TERBiBLATT (Version 0.2.0, Stand 2026-12-19)
+# TERBiBLATT (Version 0.3.0, Stand 2026-12-19)
 
 ### Vorwort · Preface
 
@@ -47,6 +47,8 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 | `js/symbole.js` | Symbole der Palette |
 | `js/editor.js` | Bedienung, Speichern, Datei beobachten |
 | `js/export.js` | PDF, HTML, DOCX |
+| `js/stile.js` | Layout und Formelschriften für den HTML-Export (erzeugt von `werkzeuge/stile-erzeugen.py`) |
+| `js/eastereggs.js` | kleine Überraschungen (abschaltbar, nie im Export) |
 | `js/beispiel.js`, `beispiel.tblatt` | Beispiel mit allen Bausteinen |
 | `vendor/` | KaTeX, highlight.js, qrcode-generator, docx (siehe `THIRD-PARTY-LICENSES.txt`) |
 | `manifest.json`, `sw.js`, `icons/` | PWA: installierbar, offline nutzbar |
@@ -66,4 +68,6 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 - Dateiformat: JSON, beschrieben im Handbuch (Abschnitt „Dateiformat“).
 - Nach jeder Änderung `TS.VERSION` in `js/modell.js`, `VERSION` in `sw.js` und `CHANGELOG.md` hochzählen. Ohne neue `VERSION` liefern installierte Apps die alte Fassung aus.
 - Neue Dateien in die Liste `DATEIEN` in `sw.js` eintragen.
+- Nach jeder Änderung an `css/blatt.css` `python werkzeuge/stile-erzeugen.py` ausführen (erneuert `js/stile.js` für den HTML-Export).
+- Ferientermine für den Countdown stehen in `js/eastereggs.js` (NRW bis Sommer 2030); danach ergänzen.
 - Vor dem Hochladen einer neuen Fassung den alten Stand in `releases/` sichern.

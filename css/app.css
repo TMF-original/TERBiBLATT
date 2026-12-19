@@ -131,3 +131,25 @@ dialog li { margin-bottom: 6px; }
 }
 @media (max-width: 900px) { #arbeitsflaeche { grid-template-columns: 0 1fr 260px; } #palette { display: none; } }
 #seiten .seite-inhalt { overflow: visible; }
+/* Eastereggs (nur Oberflaeche) */
+.marke { cursor: default; user-select: none; }
+.ee-kaffee { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 12px; background: #fff; color: #5b3a1e;
+  border: 1px solid var(--ui-linie); border-radius: 12px; padding: 10px 16px; box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: 14px; transition: opacity .5s; }
+.ee-kaffee .ee-fuellung { fill: #7a4a24; animation: ee-fuellen 2.2s ease-out forwards; }
+.ee-kaffee .ee-dampf { opacity: 0; animation: ee-dampf 1.2s ease-in 2s infinite alternate; }
+@keyframes ee-fuellen { to { transform: translateY(-28px); } }
+@keyframes ee-dampf { from { opacity: 0; transform: translateY(2px); } to { opacity: .7; transform: translateY(-2px); } }
+.ee-bahn { position: absolute; top: 0; left: -240px; z-index: 40; pointer-events: none; animation: ee-schweben 4.2s cubic-bezier(.45,.05,.55,.95) forwards; }
+#leiste { position: relative; overflow: hidden; }
+@keyframes ee-schweben { 0% { left: -240px; transform: rotate(0); } 45% { transform: rotate(-1.5deg); } 55% { transform: rotate(1.5deg); } 100% { left: calc(100% + 20px); transform: rotate(0); } }
+.ee-glueckauf { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 95; background: #fff; border: 2px solid #004D9D; border-radius: 16px;
+  padding: 18px 34px 20px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); transition: opacity .6s; animation: ee-auf .5s ease-out; }
+.ee-ga-titel { font: italic 700 26px/1.2 Georgia, serif; color: #1d1f24; margin-top: 4px; }
+.ee-ga-text { font-size: 15px; color: #004D9D; font-weight: 600; margin-top: 6px; }
+@keyframes ee-auf { from { transform: translate(-50%, -46%) scale(.9); opacity: 0; } }
+.weg { opacity: 0 !important; }
+.ee-countdown { font-size: 12px; color: var(--ui); background: var(--ui-hell); border-radius: 12px; padding: 3px 10px; white-space: nowrap; }
+.ee-antwort { margin: 10px 4px; padding: 10px 12px; border-radius: 8px; background: var(--ui-hell); color: var(--ui); font-size: 13px; font-style: italic; }
+.ee-kachel { cursor: pointer; } .ee-kachel small { color: var(--grau); font-size: 10px; }
+.ee-leer { position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: #b8c2b0; font: italic 15px/1.4 Georgia, serif; pointer-events: none; }
+@media print { .ee-leer, .ee-kaffee, .ee-glueckauf, .ee-bahn { display: none !important; } }

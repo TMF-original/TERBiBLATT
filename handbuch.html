@@ -40,7 +40,7 @@ a{color:var(--acc)}
 <header>
   <img src="icons/logo.png" alt="TERBi Teaching">
   <div><h1><b>TERBi</b>BLATT – Handbuch</h1>
-  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.2.0 · freie Bildungsressource (GPL-3.0)</div></div>
+  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.3.0 · freie Bildungsressource (GPL-3.0)</div></div>
 </header>
 
 <nav class="toc"><b>Inhalt</b>
@@ -217,6 +217,7 @@ a{color:var(--acc)}
 <ul>
   <li>Der Umschalter <b>Arbeitsblatt / Lösungsblatt</b> zeigt dasselbe Dokument mit Lösungen: Lücken gefüllt, Kreuze gesetzt, Zuordnungslinien gezogen, Lösungskästen statt Linien. Exporte nehmen immer die gerade gezeigte Fassung.</li>
   <li>Unter „Sichtbarkeit“ lässt sich jeder Block nur auf dem Arbeits- oder nur auf dem Lösungsblatt zeigen.</li>
+  <li><b>Eastereggs:</b> TERBiBLATT hat ein paar kleine Überraschungen. Sie erscheinen nur in der Oberfläche, nie im Dokument, im Druck oder in einem Export, und lassen sich in den Dokument-Einstellungen unter „Editor“ abschalten.</li>
   <li><b>Seed:</b> Alles Zufällige (Mischen, Wortlisten, Zuordnung, Reihenfolge, Suchsel, Rechenaufgaben) hängt vom Dokument-Seed und der Kennung des Blocks ab. Gleicher Seed = gleiches Blatt. 🎲 würfelt neu; ein eigener Block-Seed mischt nur diesen Block neu.</li>
 </ul>
 
@@ -236,7 +237,7 @@ a{color:var(--acc)}
 <table>
 <tr><th>Export</th><th>Ergebnis</th></tr>
 <tr><td><b>PDF</b> (<kbd>Strg</kbd>+<kbd>P</kbd>)</td><td>öffnet den Druckdialog mit genau den Seiten der Vorschau. Ziel „Als PDF speichern“ wählen; Ränder „Keine“ bzw. Standard, Skalierung 100 %.</td></tr>
-<tr><td><b>HTML</b></td><td>eine Datei mit allen Seiten und eingebettetem Layout (über GitHub Pages bzw. localhost vollständig; Formelschriften kommen aus dem Netz).</td></tr>
+<tr><td><b>HTML</b></td><td>eine einzige Datei mit allen Seiten; Layout und Formelschriften sind eingebettet. Sie sieht überall gleich aus, auch offline und egal, wie der Editor gestartet wurde.</td></tr>
 <tr><td><b>DOCX</b></td><td>bearbeitbare Annäherung für Word: Word bricht selbst um; keine Zeilennummern; Grafiken, Rätselgitter und QR-Code als Bilder; Zuordnungslösungen als „[→ n]“.</td></tr>
 </table>
 
@@ -284,7 +285,7 @@ a{color:var(--acc)}
 <h2 id="lizenz">15. Lizenz</h2>
 <p>TERBiBLATT · © 2026 DocTERBi (TERBi Teaching) · freie Bildungsressource unter der GNU General Public License v3.0 (<code>GPL-3.0-only</code>, siehe <code>LICENSE</code>). Mitgelieferte Bibliotheken: KaTeX (MIT), highlight.js (BSD-3-Clause), qrcode-generator (MIT), docx (MIT) – Lizenztexte in <code>THIRD-PARTY-LICENSES.txt</code>.</p>
 
-<footer>TERBiBLATT 0.2.0 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
+<footer>TERBiBLATT 0.3.0 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
 </div>
 </body>
 </html>
