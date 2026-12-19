@@ -43,6 +43,117 @@ TS.export = (function () {
       meldung("HTML exportiert.");
     }).catch(function (e) { meldung("HTML-Export fehlgeschlagen: " + e.message); });
   }
+  // ---------------------------------------------------------------- HTML interaktiv
+  // Arbeitsblatt mit Eingabefeldern; Loesungen stecken versteckt in der Datei und werden per Knopf eingeblendet.
+  // Drucken (Strg+P) nur ohne eingeblendete Loesungen.
+  var I_CSS = [
+    "body{margin:0;padding:64px 0 10mm;background:#e5e7eb}",
+    ".i-leiste{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid #d6d9de;font:14px system-ui,'Segoe UI',Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)}",
+    ".i-leiste b{color:#186238;margin-right:auto}",
+    ".i-leiste button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid #c9ced6;background:#fff;cursor:pointer}",
+    ".i-leiste button.haupt{background:#186238;color:#fff;border-color:#186238}",
+    ".i-hinweis{display:none;color:#b42318;font-weight:600}",
+    "body.zeige-lsg .i-hinweis{display:inline}",
+    "body.zeige-lsg .ts-ilsg{display:revert !important}",
+    ".seite{height:auto !important;box-sizing:border-box}",
+    ".seite-inhalt{position:relative !important;left:auto !important;top:auto !important;height:auto !important;overflow:visible !important}",
+    ".i-feld{border:none;outline:none;background:transparent;font:inherit;color:#1f3a93;width:100%;text-align:center;padding:0;margin:0}",
+    ".i-feld:focus{background:rgba(31,58,147,.06)}",
+    ".ts-luecke,.ts-code-luecke,.ts-rechnung .erg,.ts-rf-box,td.ts-wt-feld{position:relative}",
+    ".ts-luecke .i-feld,.ts-code-luecke .i-feld{min-width:100%;box-sizing:border-box}",
+    ".ts-code-luecke .i-feld{text-align:left;font-family:inherit}",
+    ".i-lsg{display:none;position:absolute;left:0;right:0;bottom:100%;font-size:.72em;line-height:1.1;color:var(--lsg);text-align:center;white-space:nowrap;font-weight:600;pointer-events:none}",
+    "body.zeige-lsg .i-lsg{display:block}",
+    ".ts-rf-box .i-lsg{bottom:auto;top:50%;left:100%;right:auto;transform:translate(3px,-50%)}",
+    ".ts-code-luecke .i-lsg,td.ts-wt-feld .i-lsg{bottom:auto;top:0;left:auto;right:2px;text-align:right;font-size:.8em}",
+    "[contenteditable].i-schreib{outline:none;color:#1f3a93;font-family:'Segoe Print','Comic Sans MS',inherit;cursor:text}",
+    "[contenteditable].i-schreib:focus{background:rgba(31,58,147,.05)}",
+    ".ts-linie-zeile.i-schreib{display:flex;align-items:flex-end;white-space:nowrap;overflow:hidden;padding:0 1mm .6mm;box-sizing:border-box;text-align:left}",
+    ".ts-schreiblinie .i-schreib{position:absolute;left:1mm;right:1mm;top:calc(var(--h)*.15);height:calc(var(--h)*2);font-size:calc(var(--h)*1.55);line-height:calc(var(--h)*2);white-space:nowrap;overflow:hidden;z-index:2;text-align:left}",
+    ".ts-leerfeld.i-schreib,.ts-karo.i-schreib,.ts-platz.i-schreib{padding:2mm;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;height:auto !important}",
+    ".ts-check{cursor:pointer}",
+    ".ts-check.i-an::after{content:'';position:absolute;inset:.3mm;background:linear-gradient(45deg,transparent 43%,#1f3a93 43%,#1f3a93 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#1f3a93 43%,#1f3a93 57%,transparent 57%)}",
+    "body.zeige-lsg .ts-check[data-lsg='1']{box-shadow:0 0 0 1.5pt var(--lsg)}",
+    "body.zeige-lsg .ts-check[data-lsg='1']::before{content:'\\2717';position:absolute;left:78%;top:-62%;color:var(--lsg);font-weight:bold;font-size:.8em;line-height:1;background:#fff;border-radius:50%;padding:0 .5px}",
+    ".ts-kw-gitter{position:relative}",
+    ".i-kw{position:absolute;border:none;background:transparent;text-align:center;font:bold 1em inherit;color:#1f3a93;text-transform:uppercase;padding:0;outline:none}",
+    ".i-kw:focus{background:rgba(31,58,147,.08)}",
+    ".i-sperre{display:none}",
+    "@media print{body{padding:0;background:#fff}.i-leiste{display:none}body.zeige-lsg .satz{display:none !important}body.zeige-lsg .i-sperre{display:block;font:16pt system-ui,Arial,sans-serif;padding:30mm 20mm;text-align:center}.i-feld:focus,[contenteditable]:focus{background:none}}"
+  ].join("\n");
+  function iSkript() {
+    // laeuft in der exportierten Datei
+    var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    function feld(el, laenge) {
+      var lsg = el.getAttribute("data-lsg"), i = document.createElement("input");
+      i.className = "i-feld"; i.type = "text"; i.autocomplete = "off"; i.spellcheck = false; if (laenge) i.maxLength = laenge;
+      el.innerHTML = ""; el.appendChild(i);
+      if (lsg != null) { var s = document.createElement("span"); s.className = "i-lsg"; s.textContent = lsg; el.appendChild(s); }
+    }
+    $$(".seite").forEach(function (s) {
+      var inh = s.querySelector(".seite-inhalt"), fuss = s.querySelector(".seite-fuss");
+      s.style.minHeight = s.style.height; s.style.paddingTop = inh.style.top; s.style.paddingBottom = (parseFloat(fuss.style.bottom) + 12) + "mm";
+      inh.style.marginLeft = inh.style.left; inh.style.minHeight = inh.style.height;
+    });
+    $$(".ts-luecke[data-lsg], .ts-code-luecke[data-lsg], .ts-rechnung .erg[data-lsg], td.ts-wt-feld").forEach(function (e) { feld(e); });
+    $$(".ts-rf-box[data-lsg]").forEach(function (e) { feld(e, 2); });
+    $$(".ts-check").forEach(function (c) { c.addEventListener("click", function () { c.classList.toggle("i-an"); }); });
+    $$(".ts-linie-zeile").forEach(function (l) { l.contentEditable = "true"; l.classList.add("i-schreib"); });
+    $$(".ts-schreiblinie").forEach(function (l) { var d = document.createElement("div"); d.contentEditable = "true"; d.className = "i-schreib"; l.appendChild(d); });
+    $$(".ts-leerfeld, .ts-karo, .ts-platz").forEach(function (l) { if (!l.style.height && l.classList.contains("ts-platz")) return; l.style.minHeight = l.style.height; l.contentEditable = "true"; l.classList.add("i-schreib"); });
+    // Enter in einer Linie springt zur naechsten
+    document.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (e.key === "Enter" && t.classList && t.classList.contains("i-schreib") && !/leerfeld|karo|platz/.test(t.className)) {
+        e.preventDefault();
+        var alle = $$(".i-schreib, .i-feld").filter(function (x) { return !/leerfeld|karo|platz/.test(x.className); }), i = alle.indexOf(t);
+        if (alle[i + 1]) alle[i + 1].focus();
+      }
+    });
+    // Kreuzwortraetsel: Eingabefelder ueber die Kaestchen legen
+    function kreuzwort() {
+      $$(".ts-kw-gitter").forEach(function (g) {
+        var svg = g.querySelector(".ts-kw-svg"); if (!svg) return;
+        var gr = g.getBoundingClientRect();
+        Array.prototype.forEach.call(svg.querySelectorAll("rect.zelle"), function (r, i) {
+          var f = g.querySelectorAll(".i-kw")[i];
+          if (!f) { f = document.createElement("input"); f.className = "i-kw"; f.maxLength = 1; g.appendChild(f); }
+          var rr = r.getBoundingClientRect();
+          f.style.left = rr.left - gr.left + rr.width * .12 + "px"; f.style.top = rr.top - gr.top + rr.height * .22 + "px";
+          f.style.width = rr.width * .76 + "px"; f.style.height = rr.height * .7 + "px"; f.style.fontSize = rr.height * .5 + "px";
+        });
+      });
+    }
+    kreuzwort(); window.addEventListener("resize", kreuzwort);
+    var knopf = document.getElementById("i-lsg");
+    knopf.addEventListener("click", function () {
+      var an = document.body.classList.toggle("zeige-lsg");
+      knopf.textContent = an ? "Lösungen ausblenden" : "Lösungen einblenden";
+      setTimeout(kreuzwort, 0);
+    });
+    document.getElementById("i-leeren").addEventListener("click", function () {
+      if (!confirm("Alle Eingaben löschen?")) return;
+      $$(".i-feld, .i-kw").forEach(function (f) { f.value = ""; });
+      $$("[contenteditable].i-schreib, .i-schreib[contenteditable]").forEach(function (f) { f.innerHTML = ""; });
+      $$(".ts-check.i-an").forEach(function (c) { c.classList.remove("i-an"); });
+    });
+  }
+  function htmlInteraktiv(doc) {
+    var bereich = document.getElementById("satzbereich");
+    TS.seiten.setzen(doc, false, bereich, { lsgDaten: true });
+    var inhalt = '<div class="' + bereich.className + '" style="' + (bereich.getAttribute("style") || "") + '">' + bereich.innerHTML + "</div>";
+    bereich.innerHTML = "";
+    var geo = TS.seiten.geometrie(doc.einstellungen), titel = M.esc(TS.dateiname(""));
+    ladeStile().then(function (st) {
+      var t = "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"generator\" content=\"TERBiBLATT " + TS.VERSION + "\">\n<title>" + titel + "</title>\n" +
+        "<style>" + st.katex + "</style>\n<style>" + st.blatt + "</style>\n<style>" + I_CSS + "\n@page{size:" + geo.w + "mm " + geo.h + "mm;margin:0}</style>\n</head>\n<body>\n" +
+        '<div class="i-leiste"><b>' + titel + '</b><span class="i-hinweis">Zum Drucken Lösungen ausblenden</span><button id="i-lsg" class="haupt" type="button">Lösungen einblenden</button><button id="i-leeren" type="button">Alles leeren</button></div>\n' +
+        '<div class="i-sperre">Drucken ist nur ohne eingeblendete Lösungen möglich. Bitte zuerst „Lösungen ausblenden“ wählen.</div>\n' +
+        inhalt + "\n<script>(" + iSkript.toString() + ")();<\/script>\n</body>\n</html>\n";
+      TS.herunterladen(new Blob([t], { type: "text/html" }), TS.dateiname(" - interaktiv.html"));
+      meldung("Interaktives HTML exportiert.");
+    }).catch(function (e) { meldung("HTML-Export fehlgeschlagen: " + e.message); });
+  }
   // ---------------------------------------------------------------- DOCX
   function ladeDocx() {
     if (window.docx) return Promise.resolve(window.docx);
@@ -112,7 +223,7 @@ TS.export = (function () {
       // ---------- Markup -> Runs
       function runs(text, stil, rc) {
         stil = stil || {}; rc = rc || {};
-        var out = [], s = String(text == null ? "" : text), re = /\*\*([^*]+)\*\*|(^|[^\w\\])_([^_\n]+)_(?!\w)|\$([^$\n]+)\$|\[\[([^\]]+)\]\]|\{\{([^|}]*)\|([^}]*)\}\}|`([^`]+)`/g, m, pos = 0;
+        var out = [], s = M.anmNorm(text), re = /\*\*([^*]+)\*\*|(^|[^\w\\])_([^_\n]+)_(?!\w)|\$([^$\n]+)\$|\[\[([^\]]+)\]\]|\{\{([^|}]*)\|([^}]*)\}\}|`([^`]+)`/g, m, pos = 0;
         function txt(t, st) { if (!t) return; t.split("\n").forEach(function (z, i) { out.push(new Tr(Object.assign({ text: z, break: i ? 1 : 0, size: hp(st.gr), font: st.mono ? "Consolas" : undefined }, st.run || {}, { bold: st.bold, italics: st.italics, color: st.color, superScript: st.sup }))); }); }
         while ((m = re.exec(s))) {
           var vor = s.slice(pos, m.index) + (m[2] || "");
@@ -160,9 +271,9 @@ TS.export = (function () {
         var maxPx = breite / 25.4 * 96, f = Math.min(1, maxPx / b.w);
         return new D.ImageRun({ type: "png", data: b.data, transformation: { width: Math.round(b.w * f), height: Math.round(b.h * f) } });
       }
-      function svgAbsaetze(b, breite) {
+      function svgAbsaetze(b, breite, al) {
         var out = [];
-        for (var i = 0; i < 4; i++) { var r = bildRun(b.id + ":" + i, breite); if (r) out.push(p([r], { alignment: AL.CENTER, spacing: { after: 80 } })); }
+        for (var i = 0; i < 4; i++) { var r = bildRun(b.id + ":" + i, breite); if (r) out.push(p([r], { alignment: al || AL.CENTER, spacing: { after: 80 } })); }
         return out;
       }
       function kaestchen(an) { return lsg && an ? "☒" : "☐"; }
@@ -326,6 +437,13 @@ TS.export = (function () {
           }
           case "formel": return [p([new D.Math({ children: [new D.MathRun(texText(b.latex || ""))] })], { alignment: AL.CENTER })];
           case "graph": case "zahlenstrahl": case "koordinatensystem": return svgAbsaetze(b, breite);
+          case "glueckauf": {
+            var al = b.ausrichtung === "links" ? AL.LEFT : b.ausrichtung === "rechts" ? AL.RIGHT : AL.CENTER;
+            if (b.oben) k.push(p(runs(b.oben, { bold: true }), { alignment: al }));
+            svgAbsaetze(b, +b.groesse || 22, al).forEach(function (x) { k.push(x); });
+            if (b.text) k.push(p(runs(b.text, { bold: true, italics: true }), { alignment: al }));
+            return k;
+          }
           case "wertetabelle": {
             var xs = A.werteliste(b.xwerte), fn = null; try { fn = A.compile(b.funktion); } catch (er) { }
             return [tabelle([["x"].concat(xs.map(A.zahl)), [texText(b.name || "y")].concat(xs.map(function (x) { if (!lsg || !fn) return ""; var y = fn(x); return isFinite(y) ? A.zahl(y) : "–"; }))], { mitte: true }), p("")];
@@ -401,5 +519,5 @@ TS.export = (function () {
       return D.Packer.toBlob(dokument);
     });
   }
-  return { pdf: pdf, html: html, docx: docx };
+  return { pdf: pdf, html: html, htmlInteraktiv: htmlInteraktiv, docx: docx };
 })();

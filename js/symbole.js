@@ -47,6 +47,7 @@ TS.symbole = (function () {
     erwartungshorizont: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M9 9v11M15 9v11"/>',
     punktefeld: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 13h4M13 13h5"/>',
     notenspiegel: '<path d="M5 19V13M10 19V9M15 19v-6M20 19V5"/>',
+    glueckauf: '<path d="M7 19L17.5 6.5M17 19L6.5 6.5"/><path d="M15.2 4.8l4 3.4M4.8 4.8l3 2.6" stroke-width="3.2"/>',
     // Gruppen
     g0: '<path d="M4 6h16M4 12h10M4 18h16"/>',
     g1: '<circle cx="7" cy="8" r="3"/><path d="M13 8h7M5 14h15M5 18h11"/>',

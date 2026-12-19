@@ -35,6 +35,13 @@ TS.bloecke = (function () {
   }
   // Lösung statt Schreibplatz?
   function mitLsg(b, ctx) { return ctx.lsg && b.loesung && String(b.loesung).trim(); }
+  // Interaktiver HTML-Export (ctx.lsgDaten): Loesungen versteckt mitliefern (Klasse ts-ilsg), Eingabefelder markieren
+  function iLsgBox(text) { var d = el("div", "ts-lsgbox ts-ilsg"); d.innerHTML = M.block(text, { lsg: true }); return d; }
+  function mitILsg(b, ctx, r) {
+    if (!ctx.lsgDaten || !b.loesung || !String(b.loesung).trim()) return r;
+    if (r.einheiten) { r.einheiten.push({ el: iLsgBox(b.loesung) }); return r; }
+    var w = el("div", "ts-iwrap"); w.appendChild(r.ganz); w.appendChild(iLsgBox(b.loesung)); return { ganz: w };
+  }
   var R = {};
   // ---------------------------------------------------------------- Struktur
   R.kopf = function (b, ctx) {
@@ -141,8 +148,10 @@ TS.bloecke = (function () {
   };
   R.loesung = function (b, ctx) {
     if (ctx.lsg) return { huelle: kasten("ts-lsgbox"), einheiten: absatzEinheiten(b.text, { lsg: true }) };
-    if (+b.linien > 0) return R.linien({ anzahl: b.linien, abstand: 9 }, ctx);
+    var ib = ctx.lsgDaten && b.text && String(b.text).trim() ? iLsgBox(b.text) : null;
+    if (+b.linien > 0) { var r = R.linien({ anzahl: b.linien, abstand: 9 }, ctx); if (ib) r.einheiten.push({ el: ib }); return r; }
     var d = el("div", "ts-platz"); if (b.platz) d.style.height = parseFloat(b.platz) + "mm";
+    if (ib) { var w = el("div", "ts-iwrap"); w.appendChild(d); w.appendChild(ib); return { ganz: w }; }
     return { ganz: d };
   };
   // ---------------------------------------------------------------- Schreibplatz
@@ -150,14 +159,14 @@ TS.bloecke = (function () {
     if (mitLsg(b, ctx)) return { ganz: lsgBox(b.loesung, ctx) };
     var e = [];
     for (var i = 0; i < (+b.anzahl || 0); i++) { var l = el("div", "ts-linie-zeile"); l.style.height = (+b.abstand || 9) + "mm"; e.push({ el: l }); }
-    return { huelle: plain("ts-linien"), einheiten: e, flach: true };
+    return mitILsg(b, ctx, { huelle: plain("ts-linien"), einheiten: e, flach: true });
   };
   R.karo = function (b, ctx) {
     if (mitLsg(b, ctx)) return { ganz: lsgBox(b.loesung, ctx) };
     var k = +b.kaestchen || 5, h = Math.max(1, Math.round((+b.hoehe || 40) / k)) * k;
     var d = el("div", "ts-karo"); d.style.height = h + "mm"; d.style.backgroundSize = k + "mm " + k + "mm";
     d.style.width = "round(down, 100%, " + k + "mm)";
-    return { ganz: d };
+    return mitILsg(b, ctx, { ganz: d });
   };
   R.schreiblinien = function (b, ctx) {
     if (mitLsg(b, ctx)) return { ganz: lsgBox(b.loesung, ctx) };
@@ -167,7 +176,7 @@ TS.bloecke = (function () {
       d.innerHTML = '<div class="o"></div><div class="m"></div><div class="u"></div>';
       e.push({ el: d });
     }
-    return { huelle: plain("ts-schreiblinien"), einheiten: e, flach: true };
+    return mitILsg(b, ctx, { huelle: plain("ts-schreiblinien"), einheiten: e, flach: true });
   };
   R.notenlinien = function (b, ctx) {
     if (mitLsg(b, ctx)) return { ganz: lsgBox(b.loesung, ctx) };
@@ -176,15 +185,15 @@ TS.bloecke = (function () {
       var s = el("div", "ts-notensystem"); s.style.height = 4 * a + "mm"; s.style.margin = 2.5 * a + "mm 0";
       s.style.backgroundSize = "100% " + a + "mm"; d.appendChild(s);
     }
-    return { ganz: d };
+    return mitILsg(b, ctx, { ganz: d });
   };
   R.leerfeld = function (b, ctx) {
     if (mitLsg(b, ctx)) return { ganz: lsgBox(b.loesung, ctx) };
-    var d = el("div", "ts-leerfeld"); d.style.height = (+b.hoehe || 30) + "mm"; return { ganz: d };
+    var d = el("div", "ts-leerfeld"); d.style.height = (+b.hoehe || 30) + "mm"; return mitILsg(b, ctx, { ganz: d });
   };
   // ---------------------------------------------------------------- Uebungsformen
   R.luecken = function (b, ctx) {
-    var woerter = [], c = { lsg: ctx.lsg, woerter: woerter, breite: b.lueckenbreite || "" };
+    var woerter = [], c = { lsg: ctx.lsg, lsgDaten: ctx.lsgDaten, woerter: woerter, breite: b.lueckenbreite || "" };
     var e = absatzEinheiten(b.text, c, "ts-lueckentext");
     if (b.wortliste && woerter.length) {
       var w = TS.zufall.fuer(ctx.doc, b, "wortliste").mischen(woerter.slice());
@@ -193,7 +202,7 @@ TS.bloecke = (function () {
     return { huelle: plain("ts-luecken"), einheiten: e, flach: true };
   };
   function kreuzchen(an, ctx, rund) {
-    return '<span class="ts-check' + (rund ? " rund" : "") + '">' + (ctx.lsg && an ? '<svg viewBox="0 0 10 10"><path d="M2 2L8 8M2 8L8 2"/></svg>' : "") + "</span>";
+    return '<span class="ts-check' + (rund ? " rund" : "") + '"' + (ctx.lsgDaten ? ' data-lsg="' + (an ? 1 : 0) + '"' : "") + '>' + (ctx.lsg && an ? '<svg viewBox="0 0 10 10"><path d="M2 2L8 8M2 8L8 2"/></svg>' : "") + "</span>";
   }
   R.auswahl = function (b, ctx) {
     var d = el("div", "ts-auswahl"); d.style.columnCount = Math.max(1, +b.spalten || 1);
@@ -214,10 +223,10 @@ TS.bloecke = (function () {
       z.innerHTML = '<div class="l">' + M.inline(paare[pos][0], ctx) + '</div><div class="pkt"><span data-l="' + pos + '"></span><span data-r="' + pos + '"></span></div><div class="r">' + M.inline(paare[p[pos]][1], ctx) + "</div>";
       d.appendChild(z);
     });
-    if (ctx.lsg) {
+    if (ctx.lsg || ctx.lsgDaten) {
       // Linie von links pos zu rechts j mit p[j] === pos
       d.__nach = function () {
-        var box = d.getBoundingClientRect(), s = svgEl("svg", { class: "ts-zo-svg" });
+        var box = d.getBoundingClientRect(), s = svgEl("svg", { class: "ts-zo-svg" + (ctx.lsg ? "" : " ts-ilsg") });
         s.style.width = box.width + "px"; s.style.height = box.height + "px";
         paare.forEach(function (_, pos) {
           var j = p.indexOf(pos), a = d.querySelector('[data-l="' + pos + '"]'), c = d.querySelector('[data-r="' + j + '"]');
@@ -233,7 +242,7 @@ TS.bloecke = (function () {
   };
   R.reihenfolge = function (b, ctx) {
     var s = b.schritte || [], p = TS.zufall.fuer(ctx.doc, b, "reihenfolge").perm(s.length), d = el("div", "ts-reihenfolge");
-    p.forEach(function (i) { d.appendChild(el("div", "ts-rf", '<span class="ts-rf-box">' + (ctx.lsg ? i + 1 : "") + "</span><span>" + M.inline(s[i], ctx) + "</span>")); });
+    p.forEach(function (i) { d.appendChild(el("div", "ts-rf", '<span class="ts-rf-box"' + (ctx.lsgDaten ? ' data-lsg="' + (i + 1) + '"' : "") + ">" + (ctx.lsg ? i + 1 : "") + "</span><span>" + M.inline(s[i], ctx) + "</span>")); });
     return { ganz: d };
   };
   R.kreuzwort = function (b, ctx) {
@@ -246,6 +255,7 @@ TS.bloecke = (function () {
       s.appendChild(svgEl("rect", { x: x, y: y, width: 1, height: 1, class: "zelle" }));
       if (k.nummer[key]) { var t = svgEl("text", { x: x + 0.06, y: y + 0.27, class: "nr" }); t.textContent = k.nummer[key]; s.appendChild(t); }
       if (ctx.lsg) { var l = svgEl("text", { x: x + 0.5, y: y + 0.72, class: "lsg" }); l.textContent = k.grid[key]; s.appendChild(l); }
+      else if (ctx.lsgDaten) { var l2 = svgEl("text", { x: x + 0.86, y: y + 0.93, class: "lsg ts-ilsg klein" }); l2.textContent = k.grid[key]; s.appendChild(l2); }
     });
     var g = el("div", "ts-kw-gitter"); g.appendChild(s); d.appendChild(g);
     var hin = el("div", "ts-kw-hinweise");
@@ -264,7 +274,7 @@ TS.bloecke = (function () {
     var r = TS.raetsel.suchsel(b.woerter || [], b.groesse, b.richtungen, TS.zufall.fuer(ctx.doc, b, "suchsel")), d = el("div", "ts-suchsel"), f = +b.feld || 6.5;
     var s = svgEl("svg", { viewBox: "0 0 " + (r.n + 0.2) + " " + (r.n + 0.2), width: (r.n + 0.2) * f + "mm", height: (r.n + 0.2) * f + "mm", class: "ts-ss-svg" });
     r.zellen.forEach(function (z) {
-      if (ctx.lsg && z.treffer) s.appendChild(svgEl("rect", { x: z.x - 0.9, y: z.y - 0.9, width: 1, height: 1, class: "treffer" }));
+      if ((ctx.lsg || ctx.lsgDaten) && z.treffer) s.appendChild(svgEl("rect", { x: z.x - 0.9, y: z.y - 0.9, width: 1, height: 1, class: "treffer" + (ctx.lsg ? "" : " ts-ilsg") }));
       var t = svgEl("text", { x: z.x - 0.4, y: z.y - 0.2 }); t.textContent = z.c; s.appendChild(t);
     });
     s.appendChild(svgEl("rect", { x: 0.05, y: 0.05, width: r.n + 0.1, height: r.n + 0.1, rx: 0.15, class: "rahmen" }));
@@ -382,7 +392,7 @@ TS.bloecke = (function () {
       else { try { html = window.hljs && hljs.getLanguage(spr) ? hljs.highlight(roh, { language: spr, ignoreIllegals: true }).value : M.esc(roh); } catch (er) { html = M.esc(roh); } }
       html = html.replace(/\uE000([\uE100-\uE1FF])\uE001/g, function (_, n) {
         var c = luecken[n.charCodeAt(0) - 0xE100], w = Math.max(6, c.length + 2);
-        return '<span class="ts-code-luecke" style="min-width:' + w + 'ch">' + (ctx.lsg ? '<span class="ts-lsgtext">' + M.esc(c) + "</span>" : "") + "</span>";
+        return '<span class="ts-code-luecke" style="min-width:' + w + 'ch"' + (ctx.lsgDaten ? ' data-lsg="' + M.esc(c) + '"' : "") + ">" + (ctx.lsg ? '<span class="ts-lsgtext">' + M.esc(c) + "</span>" : "") + "</span>";
       });
       var nr = start + i;
       var d = el("div", "ts-code-zeile" + (mark[nr] ? " markiert" : ""), (b.zeilennummern !== false ? '<span class="ts-code-nr">' + nr + "</span>" : "") + '<span class="ts-code-txt">' + (html || " ") + "</span>");
@@ -429,11 +439,11 @@ TS.bloecke = (function () {
     for (var x = Math.ceil(xb[0] / tx) * tx; x <= xb[1] + 1e-9; x += tx) if (Math.abs(x) > 1e-9) txt(X(x), Y(y0) + 12, A.zahl(x));
     for (var y = Math.ceil(yb[0] / ty) * ty; y <= yb[1] + 1e-9; y += ty) if (Math.abs(y) > 1e-9) txt(X(x0) - 4, Y(y) + 3.5, A.zahl(y), "end");
     txt(W + 16, Y(y0) + 4, "x", "start"); txt(X(x0) + 6, -6, "y", "start");
-    var zeigen = !b.leer || ctx.lsg;
+    var zeigen = !b.leer || ctx.lsg || ctx.lsgDaten, versteckt = b.leer && !ctx.lsg;
     if (zeigen) kurven.forEach(function (k) {
       var d = "", auf = false;
       k.forEach(function (p) { var ok = isFinite(p[1]) && p[1] > yb[0] - (yb[1] - yb[0]) && p[1] < yb[1] + (yb[1] - yb[0]); if (ok) { d += (auf ? "L" : "M") + X(p[0]).toFixed(2) + " " + Y(p[1]).toFixed(2); auf = true; } else auf = false; });
-      s.appendChild(svgEl("path", { d: d, class: "kurve" + (b.leer ? " lsg" : ""), "clip-path": "url(#k" + b.id + ")" }));
+      s.appendChild(svgEl("path", { d: d, class: "kurve" + (b.leer ? " lsg" : "") + (versteckt ? " ts-ilsg" : ""), "clip-path": "url(#k" + b.id + ")" }));
     });
     var cp = svgEl("clipPath", { id: "k" + b.id }); cp.appendChild(svgEl("rect", { x: 0, y: 0, width: W, height: H })); s.insertBefore(cp, s.firstChild);
     var d = el("div", "ts-graph"); s.style.width = Math.min(1, +b.groesse || 0.75) * 100 + "%"; d.appendChild(s);
@@ -445,8 +455,8 @@ TS.bloecke = (function () {
     try { f = A.compile(b.funktion); } catch (e) { d.appendChild(el("div", "ts-warnung", "Hinweis: Term nicht lesbar: " + M.esc(e.message))); }
     var h = '<table><tr><th>' + M.mathe("x") + "</th>" + xs.map(function (x) { return "<td>" + M.mathe(A.zahl(x).replace("−", "-").replace(",", "{,}")) + "</td>"; }).join("") + "</tr><tr><th>" + M.mathe(b.name || "y") + "</th>";
     h += xs.map(function (x) {
-      if (!ctx.lsg || !f) return "<td></td>";
-      var y; try { y = f(x); } catch (e) { y = NaN; }
+      var y; try { y = f ? f(x) : NaN; } catch (e) { y = NaN; }
+      if (!ctx.lsg || !f) return "<td" + (ctx.lsgDaten && f ? ' class="ts-wt-feld" data-lsg="' + (isFinite(y) ? A.zahl(y) : "–") + '"' : "") + "></td>";
       return '<td class="ts-lsgtext">' + (isFinite(y) ? M.mathe(A.zahl(y).replace("−", "-").replace(",", "{,}")) : "–") + "</td>";
     }).join("") + "</tr></table>";
     d.insertAdjacentHTML("beforeend", h);
@@ -462,7 +472,7 @@ TS.bloecke = (function () {
       else if (art === "geteilt") { c = r.ganz(2, fak); e = r.ganz(2, fak); a = c * e; op = ":"; }
       else { e = r.ganz(2, bis); a = r.ganz(1, e - 1); c = e - a; op = "+"; }
       liste.push('<div class="ts-rechnung"><span class="aufg">' + a + " " + op + " " + c + " =</span>" +
-        '<span class="erg">' + (ctx.lsg ? '<span class="ts-lsgtext">' + e + "</span>" : "") + "</span></div>");
+        '<span class="erg"' + (ctx.lsgDaten ? ' data-lsg="' + e + '"' : "") + ">" + (ctx.lsg ? '<span class="ts-lsgtext">' + e + "</span>" : "") + "</span></div>");
     }
     var sp = Math.max(1, +b.spalten || 2), e2 = [];
     for (i = 0; i < liste.length; i += sp) { var z = el("div", "ts-rechnen-zeile", liste.slice(i, i + sp).join("")); z.style.gridTemplateColumns = "repeat(" + sp + ", 1fr)"; e2.push({ el: z }); }
@@ -515,6 +525,15 @@ TS.bloecke = (function () {
     return { ganz: el("div", "ts-punktefeld", 'Punkte: <span class="ts-linie" style="width:14mm"></span>&thinsp;/&thinsp;' + A.zahl(ctx.gesamt) +
       '<span class="sp"></span>Note: <span class="ts-linie" style="width:22mm"></span><span class="sp"></span>Unterschrift: <span class="ts-linie" style="width:45mm"></span>') };
   };
+  R.glueckauf = function (b) {
+    var d = el("div", "ts-glueckauf ausr-" + (b.ausrichtung || "mitte")), g = +b.groesse || 22;
+    var svg = '<svg class="ts-ga-svg" viewBox="-1.75 -1.85 3.5 3.5" width="' + g + 'mm" height="' + g + 'mm" aria-hidden="true">' +
+      '<g transform="rotate(-40)"><path d="M0 1.5V-1.15" stroke="#734d26" stroke-width=".19" stroke-linecap="round"/><rect x="-.42" y="-1.55" width=".84" height=".5" fill="#333"/></g>' +
+      '<g transform="rotate(40)"><path d="M0 1.5V-1.15" stroke="#734d26" stroke-width=".19" stroke-linecap="round"/><path d="M-.28 -1.05H.3L.95 -1.3L.3 -1.55H-.28z" fill="#333"/></g></svg>';
+    d.innerHTML = (b.oben ? '<div class="ts-ga-oben">' + M.inline(b.oben, {}) + "</div>" : "") + '<div class="ts-ga-bild">' + svg + "</div>" +
+      (b.text ? '<div class="ts-ga-text">' + M.inline(b.text, {}) + "</div>" : "");
+    return { ganz: d };
+  };
   var SEK1 = [["1", 87], ["2", 73], ["3", 59], ["4", 45], ["5", 18], ["6", 0]];
   var SEK2 = [["15", 95], ["14", 90], ["13", 85], ["12", 80], ["11", 75], ["10", 70], ["9", 65], ["8", 60], ["7", 55], ["6", 50], ["5", 45], ["4", 39], ["3", 33], ["2", 27], ["1", 20], ["0", 0]];
   R.notenspiegel = function (b, ctx) {
@@ -532,7 +551,7 @@ TS.bloecke = (function () {
     return { ganz: el("div", "ts-notenspiegel", h) };
   };
   // ---------------------------------------------------------------- Allgemein
-  function sichtbar(b, ctx) { return !b.sichtbar || b.sichtbar === "immer" || (b.sichtbar === "ab" && !ctx.lsg) || (b.sichtbar === "lsg" && ctx.lsg); }
+  function sichtbar(b, ctx) { return !b.sichtbar || b.sichtbar === "immer" || (b.sichtbar === "ab" && !ctx.lsg) || (b.sichtbar === "lsg" && (ctx.lsg || ctx.lsgDaten)); }
   function render(b, ctx) {
     var f = R[b.typ];
     if (!f) return { ganz: el("div", "ts-warnung", "Unbekannter Baustein: " + M.esc(b.typ)) };

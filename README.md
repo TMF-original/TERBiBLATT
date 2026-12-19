@@ -1,4 +1,4 @@
-# TERBiBLATT (Version 0.3.0, Stand 2026-12-19)
+# TERBiBLATT (Version 0.4.0, Stand 2026-12-19)
 
 ### Vorwort · Preface
 
@@ -21,12 +21,12 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 
 ## Was TERBiBLATT kann
 
-- **44 Bausteine:** Kopf, Deckblatt, Aufgaben mit Teilaufgaben, Punkten und Niveau, Quellen und Übersetzungstexte mit Zeilennummern und Anmerkungen, Lückentext, Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Code mit Lücken, Graph, Wertetabelle, Rechenaufgaben, Erwartungshorizont, Notenspiegel und mehr.
+- **45 Bausteine:** Kopf, Deckblatt, Aufgaben mit Teilaufgaben, Punkten und Niveau, Quellen und Übersetzungstexte mit Zeilennummern und Anmerkungen, Lückentext, Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Code mit Lücken, Graph, Wertetabelle, Rechenaufgaben, Erwartungshorizont, Notenspiegel und mehr.
 - **Seite im 8-Spalten-Raster.** Blöcke lassen sich in der Breite ziehen und nebeneinanderstellen.
 - **Echte Seitenvorschau.** Lange Texte, Quellen, Tabellen und Code brechen über Seiten um, die Zeilennummern zählen weiter.
 - **Arbeitsblatt und Lösungsblatt** aus demselben Dokument.
 - **Zufall mit Seed.** Gleicher Seed ergibt das gleiche Blatt (Mischen, Rätsel, Rechenaufgaben).
-- **Export:** PDF über den Druckdialog, HTML, DOCX (bearbeitbare Annäherung).
+- **Export:** PDF über den Druckdialog, HTML, HTML interaktiv (zum Ausfüllen mit einblendbaren Lösungen), DOCX (bearbeitbare Annäherung).
 - **Datei beobachten.** Ändert sich die geöffnete `.tblatt`-Datei auf der Festplatte (etwa weil Claude sie überarbeitet), lädt der Editor sie neu. Mit Auto-Speichern steht in der Datei immer der aktuelle Stand.
 
 ## Dateien

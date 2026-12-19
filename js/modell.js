@@ -1,7 +1,7 @@
 /* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
 /* TERBiBLATT – Datenmodell, Bausteinkatalog, Helfer */
 var TS = window.TS || (window.TS = {});
-TS.VERSION = "0.3.0";
+TS.VERSION = "0.4.0";
 TS.modell = (function () {
   var zaehler = Date.now() % 100000;
   function neueId(p) { zaehler++; return (p || "b") + zaehler.toString(36) + Math.floor(Math.random() * 1296).toString(36); }
@@ -99,6 +99,9 @@ TS.modell = (function () {
       f: [{ k: "x", l: "x-Bereich (a:b)", t: "text" }, { k: "y", l: "y-Bereich (a:b)", t: "text" }, { k: "einheit", l: "Einheit (mm)", t: "zahl" }] },
     erwartungshorizont: { name: "Erwartungshorizont", gruppe: 6, umbruch: true, d: {}, f: [] },
     punktefeld: { name: "Punktefeld", gruppe: 6, umbruch: false, d: {}, f: [] },
+    glueckauf: { name: "Glückauf", gruppe: 6, umbruch: false, d: { oben: "", text: "Glück auf!", groesse: 22, ausrichtung: "mitte" },
+      f: [{ k: "oben", l: "Zeile darüber (z. B. Viel Erfolg!)", t: "text" }, { k: "text", l: "Text darunter", t: "text" }, { k: "groesse", l: "Größe des Symbols (mm)", t: "zahl" },
+        { k: "ausrichtung", l: "Ausrichtung", t: "wahl", w: [["links", "links"], ["mitte", "mittig"], ["rechts", "rechts"]] }] },
     notenspiegel: { name: "Notenspiegel", gruppe: 6, umbruch: false, d: { stufe: "sek1", prozent: "", liste: "" },
       f: [{ k: "stufe", l: "Stufe", t: "wahl", w: [["sek1", "Sek I (Noten 1–6)"], ["sek2", "Sek II (Punkte 15–0)"]] },
         { k: "prozent", l: "eigene Prozentgrenzen (Komma-Liste)", t: "text" }, { k: "liste", l: "oder feste Liste (1=45,2=38,…)", t: "text" }] }
@@ -120,7 +123,8 @@ TS.modell = (function () {
     code: "Programmcode mit Hervorhebung, Zeilennummern und §Lücken§", formel: "abgesetzte Formel (LaTeX)", graph: "Funktionsgraphen im Koordinatensystem",
     wertetabelle: "Wertetabelle, Werte im Lösungsblatt", rechnen: "zufällige Rechenaufgaben", zahlenstrahl: "Zahlenstrahl mit Teilstrichen",
     koordinatensystem: "leeres Koordinatensystem mit Gitter", erwartungshorizont: "sammelt die Erwartungen aller Aufgaben mit Punkten",
-    punktefeld: "Feld für Punkte, Note und Unterschrift", notenspiegel: "Notenstufen aus der Gesamtpunktzahl"
+    punktefeld: "Feld für Punkte, Note und Unterschrift", notenspiegel: "Notenstufen aus der Gesamtpunktzahl",
+    glueckauf: "Schlägel und Eisen mit „Glück auf!“, z. B. am Ende einer Klausur"
   };
   // Listenfelder: Modell <-> Textzeilen im Seitenpanel
   var ZEILEN = {

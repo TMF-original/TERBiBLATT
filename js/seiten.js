@@ -17,8 +17,8 @@ TS.seiten = (function () {
     return f;
   }
   // ---------------------------------------------------------------- Vorlauf: Nummern, Nachweise, Erwartungen
-  function vorlauf(doc, lsg) {
-    var ctx = { doc: doc, lsg: lsg, nr: {}, quellenr: {}, tabnr: {}, bildnr: {}, nachweise: [], erwartungen: [], gesamt: MO.gesamtpunkte(doc), fuss: "" };
+  function vorlauf(doc, lsg, opt) {
+    var ctx = { doc: doc, lsg: lsg, lsgDaten: !!(opt && opt.lsgDaten), nr: {}, quellenr: {}, tabnr: {}, bildnr: {}, nachweise: [], erwartungen: [], gesamt: MO.gesamtpunkte(doc), fuss: "" };
     var a = 0, q = 0, t = 0, bi = 0;
     MO.jedeListe(doc, function (b, liste, i, zeile, eltern) {
       if (!B.sichtbar(b, ctx)) return;
@@ -129,8 +129,8 @@ TS.seiten = (function () {
     return restTeil(orig, k);
   }
   // ---------------------------------------------------------------- Satz
-  function setzen(doc, lsg, ziel) {
-    var ctx = vorlauf(doc, lsg), geo = geometrie(doc.einstellungen), seiten = [];
+  function setzen(doc, lsg, ziel, opt) {
+    var ctx = vorlauf(doc, lsg, opt), geo = geometrie(doc.einstellungen), seiten = [];
     var e = doc.einstellungen;
     ziel.innerHTML = "";
     ziel.className = "satz farbe-" + (e.farbe || "blau") + " schrift-" + (e.schrift || "standard") + " format-" + e.seitenformat + (lsg ? " lsg" : "");
@@ -154,7 +154,9 @@ TS.seiten = (function () {
     }
     function zelle(b) {
       var c = el("div", "ts-zelle"); c.style.gridColumn = b.spalte + " / span " + b.breite;
-      c.setAttribute("data-block", b.id); c.setAttribute("data-typ", b.typ); return c;
+      c.setAttribute("data-block", b.id); c.setAttribute("data-typ", b.typ);
+      if (ctx.lsgDaten && !lsg && b.sichtbar === "lsg") c.classList.add("ts-ilsg");
+      return c;
     }
     doc.zeilen.forEach(function (z) {
       var bl = z.bloecke.filter(function (b) { return B.sichtbar(b, ctx); });

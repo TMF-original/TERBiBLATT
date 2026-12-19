@@ -40,7 +40,7 @@ a{color:var(--acc)}
 <header>
   <img src="icons/logo.png" alt="TERBi Teaching">
   <div><h1><b>TERBi</b>BLATT – Handbuch</h1>
-  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.3.0 · freie Bildungsressource (GPL-3.0)</div></div>
+  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.4.0 · freie Bildungsressource (GPL-3.0)</div></div>
 </header>
 
 <nav class="toc"><b>Inhalt</b>
@@ -101,13 +101,13 @@ a{color:var(--acc)}
 <tr><th>Werkzeug</th><th>Wirkung</th><th>Markup im Seitenpanel</th></tr>
 <tr><td><b>F</b> / <i>K</i></td><td>fett / kursiv</td><td><code>**fett**</code>, <code>_kursiv_</code></td></tr>
 <tr><td>[ ]</td><td>markiertes Wort wird zur Lücke (Lösung im Lösungsblatt)</td><td><code>[[Wort]]</code></td></tr>
-<tr><td>°Anm</td><td>Anmerkung hinter dem Wort (Quelle, Info, Übersetzung): Lemma und Erklärung</td><td><code>{{Lemma|Erklärung}}</code></td></tr>
+<tr><td>°Anm</td><td>Anmerkung hinter dem Wort (Quelle, Info, Übersetzung): Lemma und Erklärung</td><td><code>{{Lemma|Erklärung}}</code> oder wie in tutorski <code>\anm[Lemma]{Erklärung}</code> bzw. <code>\anm{Erklärung}</code></td></tr>
 <tr><td>∑</td><td>Formel in LaTeX-Schreibweise</td><td><code>$\frac{1}{2}x^2$</code></td></tr>
 <tr><td>&lt;/&gt;</td><td>Code im Fließtext</td><td><code>`System.out.println()`</code></td></tr>
 <tr><td>Enter</td><td>neuer Absatz</td><td>Leerzeile</td></tr>
 </table>
 <div class="tip">Im Editor erscheinen Lücken gelb, Anmerkungen blau und Formeln violett. Ein Klick darauf ändert sie; leer lassen entfernt sie.</div>
-<p><b>Anmerkungen in Übersetzungstexten:</b> Wort markieren, °Anm, Lemma (Grundform) und Erklärung eintragen. Unter dem Text entsteht die Anmerkungsliste mit der richtigen Zeilennummer, auch wenn der Text über eine Seitengrenze läuft. Mit „Anmerkungen markieren (°)“ steht zusätzlich ein kleines ° im Text.</p>
+<p><b>Anmerkungen in Übersetzungstexten:</b> Im Seitenpanel funktioniert auch die Schreibweise der LaTeX-Klasse tutorski: <code>occupaverunt\anm[occupare]{besetzen}</code> – so lassen sich Texte aus .tex-Dateien direkt übernehmen. (Wird der Text danach im Editor auf der Seite bearbeitet, speichert TERBiBLATT die Anmerkung als <code>{{…|…}}</code>.) Oder: Wort markieren, °Anm, Lemma (Grundform) und Erklärung eintragen. Unter dem Text entsteht die Anmerkungsliste mit der richtigen Zeilennummer, auch wenn der Text über eine Seitengrenze läuft. Mit „Anmerkungen markieren (°)“ steht zusätzlich ein kleines ° im Text.</p>
 <p><b>Code:</b> Code-Blöcke bearbeitest du im Seitenpanel. <kbd>Enter</kbd> übernimmt die Einrückung der Zeile (nach <code>{</code> oder <code>:</code> eine Stufe mehr), <kbd>Tab</kbd> rückt ein, <kbd>Umschalt</kbd>+<kbd>Tab</kbd> rückt aus. Lücken schreibst du als <code>§Lösung§</code>.</p>
 
 <h2 id="raster">5. Raster, Breite &amp; Verschieben</h2>
@@ -200,6 +200,7 @@ a{color:var(--acc)}
 <tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M9 9v11M15 9v11"/></svg></td><td><b>Erwartungshorizont</b><br><code>erwartungshorizont</code></td><td>sammelt die Erwartungen aller Aufgaben mit Punkten</td><td>–</td><td>ja</td></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 13h4M13 13h5"/></svg></td><td><b>Punktefeld</b><br><code>punktefeld</code></td><td>Feld für Punkte, Note und Unterschrift</td><td>–</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19L17.5 6.5M17 19L6.5 6.5"/><path d="M15.2 4.8l4 3.4M4.8 4.8l3 2.6" stroke-width="3.2"/></svg></td><td><b>Glückauf</b><br><code>glueckauf</code></td><td>Schlägel und Eisen mit „Glück auf!“, z. B. am Ende einer Klausur</td><td>Zeile darüber (z. B. Viel Erfolg!) · Text darunter · Größe des Symbols (mm) · Ausrichtung</td><td>–</td></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V13M10 19V9M15 19v-6M20 19V5"/></svg></td><td><b>Notenspiegel</b><br><code>notenspiegel</code></td><td>Notenstufen aus der Gesamtpunktzahl</td><td>Stufe · eigene Prozentgrenzen (Komma-Liste) · oder feste Liste (1=45,2=38,…)</td><td>–</td></tr>
 </table>
 
@@ -238,6 +239,7 @@ a{color:var(--acc)}
 <tr><th>Export</th><th>Ergebnis</th></tr>
 <tr><td><b>PDF</b> (<kbd>Strg</kbd>+<kbd>P</kbd>)</td><td>öffnet den Druckdialog mit genau den Seiten der Vorschau. Ziel „Als PDF speichern“ wählen; Ränder „Keine“ bzw. Standard, Skalierung 100 %.</td></tr>
 <tr><td><b>HTML</b></td><td>eine einzige Datei mit allen Seiten; Layout und Formelschriften sind eingebettet. Sie sieht überall gleich aus, auch offline und egal, wie der Editor gestartet wurde.</td></tr>
+<tr><td><b>HTML interaktiv</b></td><td>eine Datei zum Ausfüllen am Gerät: Kästchen anklicken, in Lücken, auf Linien, in Leerfelder, Tabellen, Rechen- und Reihenfolgefelder und ins Kreuzworträtsel schreiben. „Lösungen einblenden“ zeigt die Lösungen in Rot an Ort und Stelle, die Eingaben bleiben stehen; es wird nichts bewertet. „Alles leeren“ setzt das Blatt zurück. Drucken (<kbd>Strg</kbd>+<kbd>P</kbd>) gibt das Blatt mit den Eingaben aus – aber nur bei ausgeblendeten Lösungen; sonst druckt nur ein Hinweis. Tipp: Im Druckdialog „Als PDF speichern“ wählen, dann können die SuS ihr ausgefülltes Blatt abgeben.</td></tr>
 <tr><td><b>DOCX</b></td><td>bearbeitbare Annäherung für Word: Word bricht selbst um; keine Zeilennummern; Grafiken, Rätselgitter und QR-Code als Bilder; Zuordnungslösungen als „[→ n]“.</td></tr>
 </table>
 
@@ -285,7 +287,7 @@ a{color:var(--acc)}
 <h2 id="lizenz">15. Lizenz</h2>
 <p>TERBiBLATT · © 2026 DocTERBi (TERBi Teaching) · freie Bildungsressource unter der GNU General Public License v3.0 (<code>GPL-3.0-only</code>, siehe <code>LICENSE</code>). Mitgelieferte Bibliotheken: KaTeX (MIT), highlight.js (BSD-3-Clause), qrcode-generator (MIT), docx (MIT) – Lizenztexte in <code>THIRD-PARTY-LICENSES.txt</code>.</p>
 
-<footer>TERBiBLATT 0.3.0 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
+<footer>TERBiBLATT 0.4.0 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
 </div>
 </body>
 </html>

@@ -18,11 +18,13 @@ TS.markup = (function () {
     return "max(16mm, calc(" + (len * 0.78).toFixed(2) + "em + 6mm))";
   }
   // ctx: { lsg, anm: [] (Sammler) | null, woerter: [] | null, breite }
+  // tutorski-Schreibweise: Wort\anm[Lemma]{Erklaerung} bzw. Wort\anm{Erklaerung} -> {{Lemma|Erklaerung}}
+  function anmNorm(t) { return String(t == null ? "" : t).replace(/\\anm(?:\[([^\]]*)\])?\{([^{}]*)\}/g, function (_, l, e) { return "{{" + (l || "") + "|" + e + "}}"; }); }
   function inline(text, ctx) {
     ctx = ctx || {};
     var halter = [];
     function halt(html) { halter.push(html); return "\u0001" + (halter.length - 1) + "\u0002"; }
-    var s = String(text == null ? "" : text);
+    var s = anmNorm(text);
     s = s.replace(/`([^`]+)`/g, function (_, c) { return halt('<code class="ts-ci">' + esc(c) + "</code>"); });
     s = s.replace(/\$([^$\n]+)\$/g, function (_, t) { return halt('<span class="ts-mathe">' + mathe(t) + "</span>"); });
     s = s.replace(/\{\{([^|}]*)\|([^}]*)\}\}/g, function (_, l, e) {
@@ -33,7 +35,7 @@ TS.markup = (function () {
     s = s.replace(/\[\[([^\]]+)\]\]/g, function (_, w) {
       if (ctx.woerter) ctx.woerter.push(w);
       var inhalt = ctx.lsg ? '<span class="ts-lsgtext">' + inline(w, { lsg: true }) + "</span>" : "&nbsp;";
-      return halt('<span class="ts-luecke" style="min-width:' + lueckenBreite(w, ctx.breite) + '">' + inhalt + "</span>");
+      return halt('<span class="ts-luecke" style="min-width:' + lueckenBreite(w, ctx.breite) + '"' + (ctx.lsgDaten ? ' data-lsg="' + esc(klartext(w)) + '"' : "") + ">" + inhalt + "</span>");
     });
     s = esc(s);
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -54,7 +56,7 @@ TS.markup = (function () {
   }
   // ---------- Editor: Markup <-> bearbeitbares HTML
   function zuEditorHtml(text) {
-    return absaetze(text).map(function (a) {
+    return absaetze(anmNorm(text)).map(function (a) {
       var halter = [];
       function halt(h) { halter.push(h); return "\u0001" + (halter.length - 1) + "\u0002"; }
       var s = a.trim();
@@ -102,7 +104,7 @@ TS.markup = (function () {
   }
   // Markup ohne Auszeichnung (fuer DOCX)
   function klartext(text) {
-    return String(text || "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\$([^$]+)\$/g, "$1");
+    return anmNorm(text || "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\$([^$]+)\$/g, "$1");
   }
-  return { esc: esc, mathe: mathe, inline: inline, block: block, absaetze: absaetze, zuEditorHtml: zuEditorHtml, ausEditorHtml: ausEditorHtml, klartext: klartext, lueckenBreite: lueckenBreite };
+  return { anmNorm: anmNorm, esc: esc, mathe: mathe, inline: inline, block: block, absaetze: absaetze, zuEditorHtml: zuEditorHtml, ausEditorHtml: ausEditorHtml, klartext: klartext, lueckenBreite: lueckenBreite };
 })();

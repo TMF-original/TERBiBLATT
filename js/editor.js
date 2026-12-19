@@ -788,6 +788,7 @@ var TS = window.TS || (window.TS = {});
     kleiner: function () { zoom(1 / 1.15); }, groesser: function () { zoom(1.15); },
     pdf: function () { schliesseEditor(true); TS.export.pdf(S.doc, S.modus === "lsg"); },
     html: function () { schliesseEditor(true); TS.export.html(S.doc, S.modus === "lsg"); },
+    htmli: function () { schliesseEditor(true); TS.export.htmlInteraktiv(S.doc); },
     docx: function () { schliesseEditor(true); TS.export.docx(S.doc, S.modus === "lsg"); },
     beispiel: function () { if (!confirm("Beispiel laden? Das aktuelle Dokument wird ersetzt (Rückgängig ist möglich).")) return; aendern(function () { S.doc = TS.beispiel(); S.auswahl = null; }, null, true); handleSetzen(null); nachLaden(); },
     hilfe: function () { $("#hilfe").showModal(); },

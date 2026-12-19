@@ -16,7 +16,7 @@
  },
  "zeilen": [
   {
-   "id": "zy3m4s",
+   "id": "z1slrli",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -34,12 +34,12 @@
    ]
   },
   {
-   "id": "zy3odl",
+   "id": "z1sltv7",
    "ausrichtung": "oben",
    "bloecke": [
     {
      "titel": "Ziel",
-     "text": "Du kannst **Ursachen** und **Anlass** des Ersten Weltkriegs unterscheiden.",
+     "text": "Du kannst **Ursachen** und **Anlass** des Ersten Weltkriegs unterscheiden. Neu getippt.",
      "id": "x2",
      "typ": "hinweis",
      "spalte": 1,
@@ -48,7 +48,20 @@
    ]
   },
   {
-   "id": "zy3qb8",
+   "id": "z1snrkd",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "text": "Text",
+     "id": "b1snqdy",
+     "typ": "text",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "z1slvga",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -68,7 +81,7 @@
    ]
   },
   {
-   "id": "zy3u1t",
+   "id": "z1slzeb",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -130,7 +143,7 @@
    ]
   },
   {
-   "id": "zy3x94",
+   "id": "z1sm2tl",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -151,7 +164,7 @@
    ]
   },
   {
-   "id": "zy40cj",
+   "id": "z1sm5zz",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -184,7 +197,7 @@
    ]
   },
   {
-   "id": "zy456a",
+   "id": "z1smagf",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -267,7 +280,7 @@
    ]
   },
   {
-   "id": "zy487z",
+   "id": "z1smd9y",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -312,7 +325,7 @@
    ]
   },
   {
-   "id": "zy4cwy",
+   "id": "z1smhn3",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -355,7 +368,7 @@
    ]
   },
   {
-   "id": "zy4evz",
+   "id": "z1smjxz",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -368,7 +381,7 @@
    ]
   },
   {
-   "id": "zy4h5m",
+   "id": "z1smmh3",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -426,7 +439,7 @@
    ]
   },
   {
-   "id": "zy4jr1",
+   "id": "z1smo9h",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -439,11 +452,11 @@
    ]
   },
   {
-   "id": "zy4lqi",
+   "id": "z1smqid",
    "ausrichtung": "oben",
    "bloecke": [
     {
-     "text": "Romani Galliam occupaverunt{{occupare|besetzen}}. Caesar multa bella gessit et magnam gloriam sibi paravit. Postea Romam rediit, ubi senatores{{senator|Senator}} eum timebant.",
+     "text": "Romani Galliam occupaverunt\\anm[occupare]{besetzen}. Caesar multa bella gessit et magnam gloriam sibi paravit. Postea Romam rediit, ubi senatores{{senator|Senator}} eum timebant.",
      "zeilen": 1,
      "zeilenabstand": 1.5,
      "einzug": 12,
@@ -457,7 +470,7 @@
    ]
   },
   {
-   "id": "zy4nbd",
+   "id": "z1sms1l",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -476,7 +489,7 @@
    ]
   },
   {
-   "id": "zy4qn4",
+   "id": "z1smv1m",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -515,7 +528,7 @@
    ]
   },
   {
-   "id": "zy4t2m",
+   "id": "z1smyvc",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -537,7 +550,7 @@
    ]
   },
   {
-   "id": "zy4w39",
+   "id": "z1sn1dx",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -566,7 +579,7 @@
    ]
   },
   {
-   "id": "zy4ys0",
+   "id": "z1sn3zx",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -583,7 +596,7 @@
    ]
   },
   {
-   "id": "zy50q9",
+   "id": "z1sn563",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -600,7 +613,7 @@
    ]
   },
   {
-   "id": "zy53i7",
+   "id": "z1sn8h",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -624,7 +637,7 @@
    ]
   },
   {
-   "id": "zy563s",
+   "id": "z1snbf7",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -647,7 +660,7 @@
    ]
   },
   {
-   "id": "zy584v",
+   "id": "z1sndsv",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -661,7 +674,7 @@
    ]
   },
   {
-   "id": "zy5a9m",
+   "id": "z1snft8",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -680,7 +693,7 @@
    ]
   },
   {
-   "id": "zy5cj3",
+   "id": "z1snh2u",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -693,7 +706,7 @@
    ]
   },
   {
-   "id": "zy5e3f",
+   "id": "z1snjpc",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -705,7 +718,7 @@
    ]
   },
   {
-   "id": "zy5gza",
+   "id": "z1snlf4",
    "ausrichtung": "oben",
    "bloecke": [
     {
@@ -720,12 +733,28 @@
    ]
   },
   {
-   "id": "zy5i9o",
+   "id": "z1snn2g",
    "ausrichtung": "oben",
    "bloecke": [
     {
      "id": "x43",
      "typ": "punktefeld",
+     "spalte": 1,
+     "breite": 8
+    }
+   ]
+  },
+  {
+   "id": "z1snpp8",
+   "ausrichtung": "oben",
+   "bloecke": [
+    {
+     "oben": "Viel Erfolg!",
+     "text": "Glück auf!",
+     "groesse": 22,
+     "ausrichtung": "mitte",
+     "id": "x44",
+     "typ": "glueckauf",
      "spalte": 1,
      "breite": 8
     }

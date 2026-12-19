@@ -38,7 +38,7 @@ TS.beispiel = function () {
     z(b("kreuzwort", { woerter: [{ wort: "Sarajevo", hinweis: "Ort des Attentats" }, { wort: "Entente", hinweis: "Bündnis mit Frankreich" }, { wort: "Flotte", hinweis: "Kriegsschiffe" }, { wort: "Serbien", hinweis: "Balkanstaat" }, { wort: "Kolonie", hinweis: "abhängiges Gebiet" }] }, 1, 5),
       b("suchsel", { groesse: 10, woerter: [{ wort: "Krieg" }, { wort: "Front" }, { wort: "Gas" }, { wort: "Panzer" }] }, 6, 3)),
     z(b("abschnitt", { text: "Weitere Bausteine" })),
-    z(b("uebersetzung", { text: "Romani Galliam occupaverunt{{occupare|besetzen}}. Caesar multa bella gessit et magnam gloriam sibi paravit. Postea Romam rediit, ubi senatores{{senator|Senator}} eum timebant.", zeilen: 1 })),
+    z(b("uebersetzung", { text: "Romani Galliam occupaverunt\\anm[occupare]{besetzen}. Caesar multa bella gessit et magnam gloriam sibi paravit. Postea Romam rediit, ubi senatores{{senator|Senator}} eum timebant.", zeilen: 1 })),
     z(b("code", { titel: "Hallo.java", markiere: "3" })),
     z(b("tabelle", { titel: "Bündnisse", zellen: [["Bündnis", "Mitglieder"], ["Dreibund", "D, Ö-U, I"], ["Entente", "F, R, GB"]] }, 1, 4),
       b("qr", { inhalt: "https://www.dhm.de", erklaerung: true, groesse: 20 }, 5, 4)),
@@ -53,7 +53,8 @@ TS.beispiel = function () {
     z(b("abschnitt", { text: "Bewertung" })),
     z(b("erwartungshorizont")),
     z(b("notenspiegel")),
-    z(b("punktefeld"))
+    z(b("punktefeld")),
+    z(b("glueckauf", { oben: "Viel Erfolg!" }))
   ];
   return doc;
 };

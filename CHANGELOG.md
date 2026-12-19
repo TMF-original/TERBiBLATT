@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.4.0 – 19.12.2026
+- Anmerkungen auch in der Schreibweise der LaTeX-Klasse tutorski: `Wort\anm[Lemma]{Erklärung}` und `Wort\anm{Erklärung}` (Quelle, Info, Übersetzung, DOCX).
+- Neuer Baustein „Glückauf“ (Schlägel und Eisen, Text darunter, optionale Zeile darüber, Größe, Ausrichtung).
+- Neuer Export „HTML interaktiv“: ausfüllen am Gerät (Kästchen, Lücken, Linien, Leerfelder, Tabellen, Rechnen, Reihenfolge, Kreuzworträtsel), Lösungen ein-/ausblenden ohne Bewertung, „Alles leeren“; Drucken nur bei ausgeblendeten Lösungen.
+- Druck: Farben und Hintergründe (Nummernkreise, Kästen, Markierungen) werden immer mitgedruckt.
+
 ## 0.3.0 – 19.12.2026
 - HTML-Export repariert: Layout und KaTeX-Schriften werden immer eingebettet (`js/stile.js`), auch wenn der Editor per Doppelklick läuft; exportierte Dateien sehen überall gleich aus, auch offline.
 - HTML-Struktur des Aufgabenkopfs korrigiert (kein `div` mehr in einem Absatz) – Aufgabennummer verrutscht im Export nicht mehr.
