@@ -332,18 +332,36 @@ TS.bloecke = (function () {
     });
     return [{ el: d }];
   }
+  // Dramensatz: jede Zeile eine eigene Einheit (Vers mit Sprecherspalte oder Regieanweisung)
+  function dramaEinheiten(b, c) {
+    var w = (+b.sprecherbreite >= 0 && b.sprecherbreite !== "" ? +b.sprecherbreite : 23) + "mm";
+    return M.drama(b.text).map(function (z) {
+      var d;
+      if (z.art === "regie") { d = el("div", "ts-dr-zeile ts-dr-regie", '<span class="ts-dr-text">' + M.inline(z.text, c) + "</span>"); d.style.paddingLeft = w; }
+      else {
+        d = el("div", "ts-dr-zeile ts-dr-vers" + (z.anti ? " ts-dr-anti" : ""));
+        var s = el("span", "ts-dr-sprecher", M.inline(z.sprecher, {})); s.style.width = w;
+        d.appendChild(s); d.appendChild(el("span", "ts-dr-text", M.inline(z.text, c) || "&nbsp;"));
+      }
+      return { el: d };
+    });
+  }
   function zeilentext(b, ctx, cls, zeilen, titel, nachweis, einzugMm) {
     var anm = [], c = { lsg: ctx.lsg, anm: anm, markierung: b.markierung };
     var sp = Math.max(1, +b.spalten || 1);
-    var abs = absatzEinheiten(b.text, c, "ts-zz");
+    var dr = !!b.drama;
+    if (dr) sp = 1;
+    var abs = dr ? dramaEinheiten(b, c) : absatzEinheiten(b.text, c, "ts-zz");
     var za = parseFloat(String(b.zeilenabstand || 1).replace(",", ".")) || 1;
     var mod = +zeilen || 0;
     function huelle(erstes) {
-      var a = el("div", "ts-box " + cls + (erstes ? "" : " ts-forts") + (mod > 0 ? " ts-mit-nr" : ""));
-      if (einzugMm != null) a.style.paddingLeft = einzugMm + "mm";
+      var a = el("div", "ts-box " + cls + (erstes ? "" : " ts-forts") + (mod > 0 ? " ts-mit-nr" : "") + (dr ? " ts-drama" : ""));
+      if (einzugMm != null && !dr) a.style.paddingLeft = einzugMm + "mm";
       if (erstes && titel) a.appendChild(el("div", "ts-box-titel", titel));
       var innen = el("div", "ts-zz-text");
       innen.setAttribute("data-zblock", b.id); innen.setAttribute("data-zmod", mod);
+      innen.setAttribute("data-zstart", Math.round(+b.start || 1));
+      if (dr) innen.setAttribute("data-zdrama", "1");
       innen.style.lineHeight = (1.25 * za).toFixed(3);
       if (sp > 1) { innen.style.columnCount = sp; innen.classList.add("ts-spalten"); }
       a.appendChild(innen);

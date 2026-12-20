@@ -1,4 +1,4 @@
-# TERBiBLATT (Version 0.5.0, Stand 2026-12-20)
+# TERBiBLATT (Version 0.6.0, Stand 2026-12-20)
 
 ### Vorwort · Preface
 
@@ -21,7 +21,7 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 
 ## Was TERBiBLATT kann
 
-- **46 Bausteine:** Kopf, Deckblatt, Aufgaben mit Teilaufgaben, Punkten und Niveau, Quellen und Übersetzungstexte mit Zeilennummern und Anmerkungen, Lückentext, Kurzantworten (z. B. Formen bestimmen), Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Code mit Lücken, Graph, Wertetabelle, Rechenaufgaben, Erwartungshorizont, Notenspiegel und mehr.
+- **46 Bausteine:** Kopf, Deckblatt, Aufgaben mit Teilaufgaben, Punkten und Niveau, Quellen und Übersetzungstexte mit Zeilennummern und Anmerkungen (auch Dramentext mit Sprechern und Originalverszählung), Lückentext, Kurzantworten (z. B. Formen bestimmen), Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Code mit Lücken, Graph, Wertetabelle, Rechenaufgaben, Erwartungshorizont, Notenspiegel und mehr.
 - **Seite im 8-Spalten-Raster.** Blöcke lassen sich in der Breite ziehen und nebeneinanderstellen.
 - **Echte Seitenvorschau.** Lange Texte, Quellen, Tabellen und Code brechen über Seiten um, die Zeilennummern zählen weiter.
 - **Arbeitsblatt und Lösungsblatt** aus demselben Dokument.
@@ -96,9 +96,10 @@ aufgabe: titel "", punkte "" (oder Zahl als Text), niveau 0–3, mischen false, 
 loesung: text, linien 0, platz "" (mm)
 linien: anzahl 4, abstand 9, loesung "" | karo: hoehe 40, kaestchen 5, loesung | schreiblinien: anzahl 3, hoehe 5, loesung | notenlinien: anzahl 2, abstand 2, loesung | leerfeld: hoehe 30, loesung
 hinweis: titel, text | definition: begriff, text | klebezettel: text | sprechblase: text | zitat: text, autor
-info: titel, text, spalten 1, zeilen 0, zeilenabstand 1, anmspalten 2, markierung false
-quelle: titel, nachweis, text, spalten 1, zeilen 5 (Zeilenzählung alle n Zeilen, 0 = aus), zeilenabstand 1, anmspalten 2, markierung false
-uebersetzung: text, zeilen 5, zeilenabstand 1.5, einzug 12, anmspalten 2, markierung false
+info: titel, text, spalten 1, zeilen 0, zeilenabstand 1, anmspalten 2, markierung false, start 1 (erste Zeilennummer), drama false (Dramensatz), sprecherbreite 23 (mm)
+quelle: titel, nachweis, text, spalten 1, zeilen 5 (Zeilenzählung alle n Zeilen, 0 = aus), zeilenabstand 1, anmspalten 2, markierung false, start 1 (erste Zeilennummer), drama false (Dramensatz), sprecherbreite 23 (mm)
+  → Dramensatz (drama true, ab TERBiBLATT 0.6.0): eine Textzeile = ein Vers. "Name | Vers" (Sprecher in eigener Spalte), "| Vers" (ohne Sprecher), "> Regieanweisung" (kursiv, nicht gezählt), "| + Halbvers" (zweite Hälfte einer Antilabe, beginnt unter dem Ende des vorigen Verses, nicht gezählt). Verszahl rechts; mit start die Originalverszählung (z. B. start 1532, zeilen 5 → 1535, 1540 …).
+uebersetzung: text, zeilen 5, zeilenabstand 1.5, einzug 12, anmspalten 2, markierung false, start 1 (erste Zeilennummer), drama false (Dramensatz), sprecherbreite 23 (mm)
 luecken: text mit [[…]], wortliste true, lueckenbreite ""
 kurzantwort: eintraege [["sunt","3. P., Pl."], …] (Vorgabe, Lösung), spalten 2, reihenfolge "spalten" | "zeilen", nummerierung "a" | "1" | "keine", mischen false, vorgabebreite "" (mm), abstand 9
 auswahl: spalten 1, optionen [{text, richtig}]

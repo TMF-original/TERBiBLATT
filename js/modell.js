@@ -1,7 +1,7 @@
 /* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
 /* TERBiBLATT – Datenmodell, Bausteinkatalog, Helfer */
 var TS = window.TS || (window.TS = {});
-TS.VERSION = "0.5.0";
+TS.VERSION = "0.6.0";
 TS.modell = (function () {
   var zaehler = Date.now() % 100000;
   function neueId(p) { zaehler++; return (p || "b") + zaehler.toString(36) + Math.floor(Math.random() * 1296).toString(36); }
@@ -44,15 +44,18 @@ TS.modell = (function () {
     klebezettel: { name: "Klebezettel", gruppe: 2, umbruch: false, standardBreite: 4, d: { text: "Notiz" }, f: [MARKUP] },
     sprechblase: { name: "Sprechblase", gruppe: 2, umbruch: false, standardBreite: 5, d: { text: "Sprechblase" }, f: [MARKUP] },
     zitat: { name: "Zitat", gruppe: 2, umbruch: true, d: { text: "Zitat", autor: "" }, f: [MARKUP, { k: "autor", l: "Autor", t: "text" }] },
-    info: { name: "Informationstext", gruppe: 2, umbruch: true, d: { titel: "", text: "Informationstext", spalten: 1, zeilen: 0, zeilenabstand: 1, anmspalten: 2, markierung: false },
+    info: { name: "Informationstext", gruppe: 2, umbruch: true, d: { titel: "", text: "Informationstext", spalten: 1, zeilen: 0, zeilenabstand: 1, anmspalten: 2, markierung: false, start: 1, drama: false, sprecherbreite: 23 },
       f: [{ k: "titel", l: "Titel", t: "text" }, MARKUP, { k: "spalten", l: "Spalten", t: "zahl" }, { k: "zeilen", l: "Zeilennummern jede n-te (0 = aus)", t: "zahl" },
+        { k: "start", l: "erste Zeilennummer", t: "zahl" }, { k: "drama", l: "Dramensatz (Sprecher | Vers, > Regie, + Antilabe)", t: "bool" }, { k: "sprecherbreite", l: "Sprecherspalte (mm, Dramensatz)", t: "zahl" },
         { k: "zeilenabstand", l: "Zeilenabstand", t: "zahl" }, { k: "anmspalten", l: "Anmerkungsspalten", t: "zahl" }, { k: "markierung", l: "Anmerkungen markieren (°)", t: "bool" }] },
-    quelle: { name: "Quelle (M)", gruppe: 2, umbruch: true, d: { titel: "", nachweis: "", text: "Quellentext", spalten: 1, zeilen: 5, zeilenabstand: 1, anmspalten: 2, markierung: false },
+    quelle: { name: "Quelle (M)", gruppe: 2, umbruch: true, d: { titel: "", nachweis: "", text: "Quellentext", spalten: 1, zeilen: 5, zeilenabstand: 1, anmspalten: 2, markierung: false, start: 1, drama: false, sprecherbreite: 23 },
       f: [{ k: "titel", l: "Titel", t: "text" }, MARKUP, { k: "nachweis", l: "Nachweis", t: "text" }, { k: "spalten", l: "Spalten", t: "zahl" },
-        { k: "zeilen", l: "Zeilennummern jede n-te (0 = aus)", t: "zahl" }, { k: "zeilenabstand", l: "Zeilenabstand", t: "zahl" },
+        { k: "zeilen", l: "Zeilennummern jede n-te (0 = aus)", t: "zahl" },
+        { k: "start", l: "erste Zeilennummer", t: "zahl" }, { k: "drama", l: "Dramensatz (Sprecher | Vers, > Regie, + Antilabe)", t: "bool" }, { k: "sprecherbreite", l: "Sprecherspalte (mm, Dramensatz)", t: "zahl" }, { k: "zeilenabstand", l: "Zeilenabstand", t: "zahl" },
         { k: "anmspalten", l: "Anmerkungsspalten", t: "zahl" }, { k: "markierung", l: "Anmerkungen markieren (°)", t: "bool" }] },
-    uebersetzung: { name: "Übersetzungstext", gruppe: 2, umbruch: true, d: { text: "Textus Latinus", zeilen: 5, zeilenabstand: 1.5, einzug: 12, anmspalten: 2, markierung: false },
-      f: [MARKUP, { k: "zeilen", l: "Zeilennummern jede n-te", t: "zahl" }, { k: "zeilenabstand", l: "Zeilenabstand", t: "zahl" }, { k: "einzug", l: "Einzug (mm)", t: "zahl" },
+    uebersetzung: { name: "Übersetzungstext", gruppe: 2, umbruch: true, d: { text: "Textus Latinus", zeilen: 5, zeilenabstand: 1.5, einzug: 12, anmspalten: 2, markierung: false, start: 1, drama: false, sprecherbreite: 23 },
+      f: [MARKUP, { k: "zeilen", l: "Zeilennummern jede n-te", t: "zahl" }, { k: "start", l: "erste Zeilennummer", t: "zahl" }, { k: "drama", l: "Dramensatz (Sprecher | Vers, > Regie, + Antilabe)", t: "bool" }, { k: "sprecherbreite", l: "Sprecherspalte (mm, Dramensatz)", t: "zahl" },
+        { k: "zeilenabstand", l: "Zeilenabstand", t: "zahl" }, { k: "einzug", l: "Einzug (mm)", t: "zahl" },
         { k: "anmspalten", l: "Anmerkungsspalten", t: "zahl" }, { k: "markierung", l: "Anmerkungen markieren (°)", t: "bool" }] },
     luecken: { name: "Lückentext", gruppe: 3, umbruch: true, d: { text: "Ein [[Lückentext]] mit [[Lücken]].", wortliste: true, lueckenbreite: "" },
       f: [{ k: "text", l: "Text (Lücken mit [[…]])", t: "markup" }, { k: "wortliste", l: "Wortliste anzeigen", t: "bool" }, { k: "lueckenbreite", l: "feste Lückenbreite (z. B. 25mm)", t: "text" }] },
@@ -120,7 +123,7 @@ TS.modell = (function () {
     schreiblinien: "Lineatur mit Mittelband (Grundschule)", notenlinien: "Notensysteme mit fünf Linien", leerfeld: "umrandeter Freiraum, z. B. für Zeichnungen",
     hinweis: "farbiger Hinweiskasten mit Titel", definition: "Definitionskasten mit Kopfleiste", klebezettel: "gelber, leicht gedrehter Merkzettel",
     sprechblase: "Sprechblase mit Spitze", zitat: "Zitat mit großem Anführungszeichen", info: "grauer Infotext, optional Zeilennummern und Anmerkungen",
-    quelle: "Material M1, M2 … mit Zeilennummern, Anmerkungen und Nachweis", uebersetzung: "Übersetzungstext mit Zeilennummern und Vokabelangaben",
+    quelle: "Material M1, M2 … mit Zeilennummern, Anmerkungen und Nachweis; auch Dramentext mit Sprechern und Verszählung", uebersetzung: "Übersetzungstext mit Zeilennummern und Vokabelangaben",
     luecken: "Lückentext mit gemischter Wortliste", kurzantwort: "Vorgaben mit Antwortlinie, z. B. Formen bestimmen (Vorgabe | Lösung)", auswahl: "Ankreuzaufgabe (Multiple Choice)", wahrfalsch: "Aussagen als wahr oder falsch ankreuzen",
     zuordnung: "Begriffe per Linie zuordnen (rechte Seite gemischt)", reihenfolge: "Schritte gemischt, Reihenfolge nummerieren",
     kreuzwort: "Kreuzworträtsel aus Wörtern und Hinweisen", suchsel: "Buchstabengitter mit versteckten Wörtern", bild: "Bild mit Titel und Bildnachweis",

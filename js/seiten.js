@@ -250,6 +250,38 @@ TS.seiten = (function () {
     nachLayout(ziel);
     return { seiten: seiten, ctx: ctx };
   }
+  // Dramensatz: jeder Vers zaehlt einmal (auch wenn er umbricht); Regie und Antilaben-Fortsetzung zaehlen nicht.
+  // Verszahl rechtsbuendig am rechten Rand; Antilaben-Fortsetzung beginnt unter dem Ende des vorigen Verses.
+  function dramaZaehlen(texte, nr, mod, anmZeile) {
+    var vorher = null;
+    texte.forEach(function (t) {
+      var box = t.parentNode, br = box.getBoundingClientRect();
+      Array.prototype.forEach.call(t.querySelectorAll(".ts-dr-zeile"), function (z) {
+        var txt = z.querySelector(".ts-dr-text");
+        if (z.classList.contains("ts-dr-anti") && vorher && txt) {
+          var r = document.createRange(); r.selectNodeContents(vorher);
+          var rs = r.getClientRects(), ende = null;
+          for (var i = rs.length - 1; i >= 0; i--) if (rs[i].width > 0.5) { ende = rs[i].right; break; }
+          txt.style.paddingLeft = "0px";
+          var links = txt.getBoundingClientRect().left;
+          if (ende != null && ende > links) txt.style.paddingLeft = (ende - links + 4) + "px";
+        }
+        var zaehlt = z.classList.contains("ts-dr-vers") && !z.classList.contains("ts-dr-anti");
+        if (zaehlt) {
+          nr++;
+          if (mod > 0 && nr % mod === 0) {
+            var zr = z.getBoundingClientRect(), lh = parseFloat(getComputedStyle(z).lineHeight) || (zr.bottom - zr.top);
+            var s = el("span", "ts-zn ts-zn-rechts", String(nr));
+            s.style.top = (zr.top - br.top) + "px"; s.style.height = lh + "px"; s.style.lineHeight = lh + "px";
+            box.appendChild(s);
+          }
+        }
+        if (z.classList.contains("ts-dr-vers") && txt) vorher = txt;
+        Array.prototype.forEach.call(z.querySelectorAll(".ts-anm"), function (a) { anmZeile[a.getAttribute("data-anm")] = nr; });
+      });
+    });
+    return nr;
+  }
   // ---------------------------------------------------------------- nach dem Satz: Zeilennummern, Anmerkungszeilen, Linien
   function nachLayout(ziel) {
     var gruppen = {};
@@ -257,8 +289,9 @@ TS.seiten = (function () {
       var id = t.getAttribute("data-zblock"); (gruppen[id] = gruppen[id] || []).push(t);
     });
     Object.keys(gruppen).forEach(function (id) {
-      var nr = 0, mod = +gruppen[id][0].getAttribute("data-zmod") || 0, anmZeile = {};
-      gruppen[id].forEach(function (t) {
+      var nr = (+gruppen[id][0].getAttribute("data-zstart") || 1) - 1, mod = +gruppen[id][0].getAttribute("data-zmod") || 0, anmZeile = {};
+      if (gruppen[id][0].getAttribute("data-zdrama")) nr = dramaZaehlen(gruppen[id], nr, mod, anmZeile);
+      else gruppen[id].forEach(function (t) {
         var box = t.parentNode, tr = t.getBoundingClientRect(), br = box.getBoundingClientRect();
         var cs = getComputedStyle(t), spalten = Math.max(1, parseInt(cs.columnCount) || 1), gap = parseFloat(cs.columnGap) || 0;
         var sw = (tr.width - gap * (spalten - 1)) / spalten;

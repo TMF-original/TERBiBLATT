@@ -148,6 +148,14 @@ p.ts-forts-absatz { text-indent: 0; }
 .ts-mit-nr .ts-zz-text { column-gap: 11mm; }
 .ts-zz-text p { margin-bottom: .25em; }
 .ts-zn { position: absolute; font-size: .73em; color: rgba(0,0,0,.55); padding-right: 2.2mm; text-indent: 0; }
+/* Dramensatz (ab 0.6.0): Sprecherspalte, Regie, Antilabe, Verszahl rechts */
+.ts-box.ts-drama.ts-mit-nr { padding-left: 3mm; padding-right: 10mm; }
+.ts-uebersetzung.ts-drama { padding-left: 0; }
+.ts-dr-zeile { display: flex; align-items: baseline; text-indent: 0; }
+.ts-dr-sprecher { flex: none; font-variant: small-caps; letter-spacing: .02em; }
+.ts-dr-text { flex: 1; min-width: 0; }
+.ts-dr-regie { display: block; font-style: italic; margin: .15em 0; }
+.ts-zn.ts-zn-rechts { right: 2.5mm; padding-right: 0; font-size: .66em; }
 .ts-anm-marke { color: var(--akzent); }
 .ts-anm-liste { font-size: .91em; line-height: 1.25; border-top: .4pt solid var(--linie); margin-top: 1mm; padding-top: 1mm; column-gap: 8mm; text-align: left; hyphens: manual; }
 .ts-anm-eintrag { padding-left: 6mm; text-indent: -6mm; break-inside: avoid; }

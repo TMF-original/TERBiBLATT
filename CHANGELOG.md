@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.6.0 – 20.12.2026
+- Quelle, Informationstext und Übersetzungstext: neues Feld „erste Zeilennummer“ (`start`) – Zeilenzählung beginnt bei einer beliebigen Zahl, z. B. Originalverszählung eines Auszugs.
+- Neuer Dramensatz (`drama`, `sprecherbreite`): eine Textzeile = ein Vers; `Name | Vers` setzt den Sprecher in Kapitälchen in eine eigene Spalte, `| Vers` setzt die Replik fort, `> Text` ist eine Regieanweisung (kursiv, nicht gezählt), `| + Halbvers` die zweite Hälfte einer Antilabe (beginnt unter dem Ende des vorigen Verses, nicht gezählt). Jeder Vers zählt genau einmal, Verszahl rechtsbündig – wie das Makro `\V` der tutorski-Klausuren.
+- DOCX: Dramensatz als Annäherung mit Tabulatoren (Sprecher, Vers, Verszahl).
+- Prompt für KI-Sprachmodelle (README, Handbuch) ergänzt.
+
 ## 0.5.0 – 20.12.2026
 - Neuer Baustein „Kurzantworten“: Vorgaben mit Antwortlinie, z. B. Formen bestimmen. Eingabe zeilenweise als `Vorgabe | Lösung`; 1–4 Spalten, spalten- oder zeilenweise, Nummerierung a)/1./keine, mischen, Vorgaben bündig. Lösung im Lösungsblatt auf der Linie; im interaktiven HTML Eingabefelder; DOCX als Tabelle mit Linien; bricht zeilenweise um.
 - Prompt für KI-Sprachmodelle (README, Handbuch) um den neuen Baustein ergänzt.

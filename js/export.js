@@ -362,6 +362,20 @@ TS.export = (function () {
       function anmListe(anm) {
         return anm.map(function (a, i) { return p([new Tr({ text: (i + 1) + "\t", bold: true, color: akzent, size: hp(0.91) })].concat(a.lemma ? [new Tr({ text: a.lemma + ": ", italics: true, size: hp(0.91) })] : []).concat(runs(a.text, { gr: 0.91 })), { tabStops: [{ type: D.TabStopType.LEFT, position: 400 }], indent: { left: 400, hanging: 400 } }); });
       }
+      // Dramensatz (ab 0.6.0): Sprecher | Tab | Vers | rechter Tab | Verszahl; Regie kursiv eingerueckt
+      function dramaAbsaetze(b, breite, anm) {
+        var sw = Math.round((+b.sprecherbreite >= 0 && b.sprecherbreite !== "" ? +b.sprecherbreite : 23) * MM), rechts = Math.round(breite * MM) - 500;
+        var nr = Math.round(+b.start || 1) - 1, mod = +b.zeilen || 0, vor = "";
+        var sp = { spacing: { after: 0, line: Math.round(240 * (parseFloat(b.zeilenabstand) || 1) * 1.05) } };
+        return M.drama(b.text).map(function (z) {
+          if (z.art === "regie") return p(runs(z.text, { italics: true }, { anm: anm }), Object.assign({ indent: { left: sw } }, sp));
+          var kinder = [new Tr({ text: z.sprecher, smallCaps: true, size: hp() }), new Tr({ text: "\t", size: hp() })];
+          if (z.anti) kinder.push(new Tr({ text: vor.replace(/[^\s]/g, "\u00a0").replace(/\s/g, "\u00a0"), size: hp() }));
+          kinder = kinder.concat(runs(z.text, {}, { anm: anm }));
+          if (!z.anti) { nr++; vor = M.klartext(z.text); if (mod > 0 && nr % mod === 0) kinder.push(new Tr({ text: "\t" + nr, size: hp(0.7), color: "777777" })); }
+          return p(kinder, Object.assign({ tabStops: [{ type: D.TabStopType.LEFT, position: sw }, { type: D.TabStopType.RIGHT, position: rechts }], indent: { left: sw, hanging: sw } }, sp));
+        });
+      }
       function tabelle(zeilen, o) {
         o = o || {};
         var ez = EINZUG; EINZUG = 0;
@@ -494,7 +508,7 @@ TS.export = (function () {
           case "suchsel": return svgAbsaetze(b, breite).concat([p((b.woerter || []).map(function (w) { return w.hinweis || w.wort; }).join("   •   "), { alignment: AL.CENTER })]);
           case "quelle": case "info": case "uebersetzung": {
             var titel = b.typ === "quelle" ? "M" + (ctx.quellenr[b.id] || "?") + (b.titel ? ": " + M.klartext(b.titel) : "") : M.klartext(b.titel || "");
-            var innen = (titel ? [p([new Tr({ text: titel, bold: true, size: hp() })])] : []).concat(absaetze(b.text, { p: { spacing: { after: 80, line: Math.round(240 * (parseFloat(b.zeilenabstand) || 1) * 1.1) } } }, { anm: anm }));
+            var innen = (titel ? [p([new Tr({ text: titel, bold: true, size: hp() })])] : []).concat(b.drama ? dramaAbsaetze(b, breite, anm) : absaetze(b.text, { p: { spacing: { after: 80, line: Math.round(240 * (parseFloat(b.zeilenabstand) || 1) * 1.1) } } }, { anm: anm }));
             innen = innen.concat(anmListe(anm));
             if (b.nachweis) innen.push(p([new Tr({ text: M.klartext(b.nachweis), size: hp(0.73), color: "777777" })], { alignment: AL.RIGHT }));
             if (b.typ === "uebersetzung") return innen.map(function (x) { return x; });

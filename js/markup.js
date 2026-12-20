@@ -102,9 +102,20 @@ TS.markup = (function () {
     if (lose.trim()) teile.push(lose);
     return teile.map(function (t) { return t.replace(/\s+$/, ""); }).join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
   }
+  // Dramensatz: eine Zeile = ein Vers. "Name | Vers", "| Vers" (ohne Sprecher), "> Regieanweisung",
+  // "+" am Versanfang = zweite Haelfte einer Antilabe. Regie und Antilaben-Fortsetzung werden nicht gezaehlt.
+  function drama(text) {
+    return String(text == null ? "" : text).replace(/\r/g, "").split("\n").filter(function (z) { return z.trim(); }).map(function (z) {
+      var t = z.trim();
+      if (t.charAt(0) === ">") return { art: "regie", sprecher: "", text: t.slice(1).trim(), anti: false };
+      var m = /^([^|{]*)\|\s?(.*)$/.exec(t), sp = m ? m[1].trim() : "", v = m ? m[2] : t;
+      var anti = /^\s*\+/.test(v);
+      return { art: "vers", sprecher: sp, text: anti ? v.replace(/^\s*\+\s*/, "") : v.replace(/\s+$/, ""), anti: anti };
+    });
+  }
   // Markup ohne Auszeichnung (fuer DOCX)
   function klartext(text) {
     return anmNorm(text || "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\$([^$]+)\$/g, "$1");
   }
-  return { anmNorm: anmNorm, esc: esc, mathe: mathe, inline: inline, block: block, absaetze: absaetze, zuEditorHtml: zuEditorHtml, ausEditorHtml: ausEditorHtml, klartext: klartext, lueckenBreite: lueckenBreite };
+  return { anmNorm: anmNorm, esc: esc, mathe: mathe, inline: inline, block: block, absaetze: absaetze, zuEditorHtml: zuEditorHtml, ausEditorHtml: ausEditorHtml, klartext: klartext, drama: drama, lueckenBreite: lueckenBreite };
 })();
