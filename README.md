@@ -1,4 +1,4 @@
-# TERBiBLATT (Version 0.4.2, Stand 2026-12-20)
+# TERBiBLATT (Version 0.4.3, Stand 2026-12-20)
 
 ### Vorwort · Preface
 
@@ -53,6 +53,75 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 | `vendor/` | KaTeX, highlight.js, qrcode-generator, docx (siehe `THIRD-PARTY-LICENSES.txt`) |
 | `manifest.json`, `sw.js`, `icons/` | PWA: installierbar, offline nutzbar |
 | `LICENSE` | Lizenztext GPL-3.0 |
+
+## TERBiBLATT mit KI-Sprachmodellen nutzen
+
+TERBiBLATT-Dateien (`.tblatt`) sind reines JSON. Deshalb kann jedes Sprachmodell (Claude, ChatGPT, Gemini …) ganze Arbeitsblätter entwerfen oder bestehende überarbeiten: Texte korrigieren, Aufgaben ergänzen, Code prüfen. So geht's:
+
+1. Den Prompt unten kopieren und als erste Nachricht (oder als „Anweisung“/„Custom Instructions“) ins Sprachmodell einfügen.
+2. Darunter schreiben, was entstehen soll – oder eine vorhandene `.tblatt`-Datei anhängen und sagen, was geändert werden soll.
+3. Die Antwort als Datei mit der Endung `.tblatt` speichern und in TERBiBLATT öffnen. Fehlende Felder ergänzt TERBiBLATT beim Öffnen selbst.
+
+Tipp: Ist die Datei in TERBiBLATT über „Öffnen“ geöffnet und kann das Sprachmodell direkt auf deine Festplatte schreiben, aktualisiert sich die Ansicht von selbst.
+
+### Prompt zum Kopieren
+
+```text
+Du erstellst und bearbeitest Arbeitsblätter im Dateiformat .tblatt des Editors TERBiBLATT. Antworte mit genau EINER vollständigen JSON-Datei in einem Codeblock, ohne Kommentare im JSON.
+
+AUFBAU
+{ "format": "tblatt", "version": 1,
+  "einstellungen": { "seitenformat": "a4hoch", "anrede": "du", "schrift": "standard", "farbe": "gruen", "seed": 1,
+    "loesung": false, "lochhilfe": false, "schule": "", "kurs": "", "schuljahr": "", "kopfrechts": "" },
+  "zeilen": [ { "id": "z1", "ausrichtung": "oben", "bloecke": [ { "id": "b1", "typ": "kopf", "spalte": 1, "breite": 8, … } ] } ],
+  "medien": {} }
+
+- seitenformat: a4hoch | a4quer | folie43 | folie169; schrift: standard | serifen | grundschule; anrede: du | sie; farbe: gruen | blau | rot | orange | grau.
+- Die Seite hat 8 Spalten. Jeder Block hat "spalte" (1–8) und "breite" (1–8); Blöcke einer Zeile dürfen sich nicht überlappen. Normal: ein Block pro Zeile mit spalte 1, breite 8. Nebeneinander z. B. 1/4 und 5/4.
+- Jede Zeile und jeder Block braucht eine eindeutige "id" (z. B. "z7", "b12"). Beim Bearbeiten vorhandene ids unverändert lassen.
+- Optional pro Block: "sichtbar": "immer" | "ab" (nur Arbeitsblatt) | "lsg" (nur Lösungsblatt); "seed" (Zahl) für eine eigene Zufallsmischung.
+- Lange Texte brechen nur in Blöcken mit breite 8 über Seiten um.
+
+TEXT-MARKUP in Textfeldern
+**fett**  _kursiv_  $Formel in LaTeX$  `code`  [[Lücke]] (Lösung steht in den Klammern)
+Anmerkung hinter einem Wort: Wort{{Lemma|Erklärung}} oder Wort\anm[Lemma]{Erklärung} (in quelle, info, uebersetzung)
+Leerzeile (\n\n) = neuer Absatz. Im JSON Zeilenumbrüche als \n und Backslashes als \\ schreiben.
+
+BAUSTEINE (typ: Felder mit Beispielwerten)
+kopf: titel, fach, klasse, datum ("" | "heute" | Text), name true, angaben true
+deckblatt: titel, kurs, fach, thema, datum, dauer, hilfsmittel, lehrkraft
+titel / abschnitt / text: text
+aufgabe: titel "", punkte "" (oder Zahl als Text), niveau 0–3, mischen false, text, erwartung {text, punkte}, inhalt [Blöcke], teile [{punkte, text, erwartung {text, punkte}, inhalt [Blöcke]}]
+  → Blöcke in "inhalt" sind vollständige Blöcke mit id und typ (ohne spalte/breite) und gehören zur Aufgabe. Teilaufgaben a), b) … über "teile".
+loesung: text, linien 0, platz "" (mm)
+linien: anzahl 4, abstand 9, loesung "" | karo: hoehe 40, kaestchen 5, loesung | schreiblinien: anzahl 3, hoehe 5, loesung | notenlinien: anzahl 2, abstand 2, loesung | leerfeld: hoehe 30, loesung
+hinweis: titel, text | definition: begriff, text | klebezettel: text | sprechblase: text | zitat: text, autor
+info: titel, text, spalten 1, zeilen 0, zeilenabstand 1, anmspalten 2, markierung false
+quelle: titel, nachweis, text, spalten 1, zeilen 5 (Zeilenzählung alle n Zeilen, 0 = aus), zeilenabstand 1, anmspalten 2, markierung false
+uebersetzung: text, zeilen 5, zeilenabstand 1.5, einzug 12, anmspalten 2, markierung false
+luecken: text mit [[…]], wortliste true, lueckenbreite ""
+auswahl: spalten 1, optionen [{text, richtig}]
+wahrfalsch: aussagen [{text, wahr}]
+zuordnung: abstand 9, paare [["links","rechts"], …] (wird automatisch gemischt)
+reihenfolge: schritte ["richtige Reihenfolge", …] (wird automatisch gemischt)
+kreuzwort: feld 7, woerter [{wort, hinweis}]
+suchsel: feld 6.5, groesse 12, richtungen "einfach" | "normal" | "alle", woerter [{wort, hinweis ""}]
+tabelle: titel, beschriftung true, kopfzeile true, zellen [["Kopf 1","Kopf 2"],["",""]]
+code: sprache (java, python, sql, …), titel, zeilennummern true, start 1, markiere "" (z. B. "3,5-7"), schrift "klein", code (Lücke mit §…§)
+formel: latex | graph: funktionen ["x^2/4"], x "-5:5", y "", leer false, groesse 0.75
+wertetabelle: funktion "x^2", xwerte "-2:2", name "y" | rechnen: anzahl 10, art plus|minus|mal|geteilt|gemischt, bis 100, faktor 10, spalten 2
+zahlenstrahl: von 0, bis 20, schritt 1, beschriftung 5, leer false | koordinatensystem: x "-5:5", y "-5:5", einheit 5
+qr: inhalt "https://…", groesse 25, text "", erklaerung false
+bild: medium "" (Bilder fügt die Lehrkraft im Editor ein), groesse 1, titel, urheber, lizenz, quelle | bildnachweise: –
+erwartungshorizont, punktefeld, trennlinie, neueseite: keine Felder | abstand: hoehe 10
+notenspiegel: stufe "sek1" | "sek2", prozent "", liste "" | glueckauf: oben "", text "Glück auf!", groesse 22, ausrichtung "mitte"
+
+REGELN FÜR GUTE BLÄTTER
+- Beginne mit einem kopf-Block. Jede Aufgabe ist ein aufgabe-Block mit klarem Operator ("Erkläre …", "Ordne zu …"); Material und Antwortplatz stehen in ihrem "inhalt".
+- Lösungen gehören in die Bausteine (richtig/wahr, [[…]], loesung-Felder, erwartung) – das Lösungsblatt erzeugt TERBiBLATT selbst.
+- Bis Klasse 10 die Schülerinnen und Schüler duzen (anrede "du"), in der Oberstufe siezen ("sie").
+- Erfinde keine Felder und keine Bausteintypen. Prüfe am Ende: gültiges JSON, alle ids eindeutig, keine Überlappungen in Zeilen.
+```
 
 ## Betrieb
 

@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.3 – 20.12.2026
+- README und Handbuch: neuer Abschnitt „TERBiBLATT mit KI-Sprachmodellen nutzen“ mit Prompt zum Kopieren, mit dem Sprachmodelle .tblatt-Dateien erstellen und bearbeiten (im Handbuch mit Kopier-Knopf).
+
 ## 0.4.2 – 20.12.2026
 - Neuer Knopf „▶ Testen“: zeigt das interaktive HTML in einem Fenster über dem Editor zum Ausprobieren (Suchsel, Lücken, Kästchen, Lösungen ein-/ausblenden), mit „Neu laden“ und „Schließen“. Das Blatt bleibt unverändert; Strg+P druckt dort die Vorschau.
 

@@ -26,6 +26,7 @@ th{background:var(--soft)}
 td.sym{width:34px;text-align:center;color:var(--acc)}
 kbd{display:inline-block;min-width:1.6em;padding:0 5px;border:1px solid #b9c9b0;border-bottom-width:2px;border-radius:4px;background:#fff;font:12.5px ui-monospace,Consolas,monospace;text-align:center}
 code{background:var(--soft);padding:0 4px;border-radius:3px;font-size:13.5px}
+button.kopier{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}.kopiert{color:var(--acc);font-size:13px}
 pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:13px;overflow:auto;white-space:pre-wrap}
 .tip{border-left:4px solid var(--acc2);background:var(--soft);padding:8px 12px;margin:10px 0;border-radius:0 6px 6px 0}
 .warn{border-left:4px solid #CC6677;background:#fbf0f2;padding:8px 12px;margin:10px 0;border-radius:0 6px 6px 0}
@@ -40,7 +41,7 @@ a{color:var(--acc)}
 <header>
   <img src="icons/logo.png" alt="TERBi Teaching">
   <div><h1><b>TERBi</b>BLATT – Handbuch</h1>
-  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.4.2 · freie Bildungsressource (GPL-3.0)</div></div>
+  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.4.3 · freie Bildungsressource (GPL-3.0)</div></div>
 </header>
 
 <nav class="toc"><b>Inhalt</b>
@@ -58,6 +59,7 @@ a{color:var(--acc)}
   <li><a href="#export">Export: PDF, HTML, DOCX</a></li>
   <li><a href="#tasten">Alle Tastenkürzel</a></li>
   <li><a href="#format">Dateiformat .tblatt</a></li>
+  <li><a href="#ki">TERBiBLATT mit KI-Sprachmodellen</a></li>
   <li><a href="#grenzen">Grenzen &amp; Tipps</a></li>
   <li><a href="#lizenz">Lizenz</a></li>
 </ol></nav>
@@ -261,7 +263,7 @@ a{color:var(--acc)}
 </table>
 
 <h2 id="format">13. Dateiformat .tblatt</h2>
-<p>Eine <code>.tblatt</code>-Datei ist JSON. Texte stehen im oben beschriebenen Markup, daher lassen sich Dateien auch von Hand oder von Claude bearbeiten.</p>
+<p>Eine <code>.tblatt</code>-Datei ist JSON. Texte stehen im oben beschriebenen Markup, daher lassen sich Dateien auch von Hand oder mit einem Sprachmodell bearbeiten (siehe Abschnitt 14).</p>
 <pre>{ "format": "tblatt", "version": 1,
   "einstellungen": { "seitenformat": "a4hoch", "anrede": "du", "schrift": "standard", "farbe": "gruen",
     "seed": 1, "loesung": false, "lochhilfe": false, "schule": "Musterschule", "kurs": "", "schuljahr": "", "kopfrechts": "" },
@@ -275,7 +277,79 @@ a{color:var(--acc)}
   <li>Blöcke einer Zeile dürfen sich nicht überlappen; fehlende Felder ergänzt der Editor beim Öffnen.</li>
 </ul>
 
-<h2 id="grenzen">14. Grenzen &amp; Tipps</h2>
+<h2 id="ki">14. TERBiBLATT mit KI-Sprachmodellen nutzen</h2>
+<p>TERBiBLATT-Dateien (<code>.tblatt</code>) sind reines JSON. Deshalb kann jedes Sprachmodell (Claude, ChatGPT, Gemini …) ganze Arbeitsblätter entwerfen oder bestehende überarbeiten: Texte korrigieren, Aufgaben ergänzen, Code prüfen. So geht's:</p>
+<ol>
+  <li>Den Prompt unten kopieren und als erste Nachricht (oder als „Anweisung“/„Custom Instructions“) ins Sprachmodell einfügen.</li>
+  <li>Darunter schreiben, was entstehen soll – oder eine vorhandene <code>.tblatt</code>-Datei anhängen und sagen, was geändert werden soll.</li>
+  <li>Die Antwort als Datei mit der Endung <code>.tblatt</code> speichern und in TERBiBLATT öffnen. Fehlende Felder ergänzt TERBiBLATT beim Öffnen selbst.</li>
+</ol>
+<p class="tip">Tipp: Ist die Datei in TERBiBLATT über „Öffnen“ geöffnet und kann das Sprachmodell direkt auf deine Festplatte schreiben, aktualisiert sich die Ansicht von selbst.</p>
+<p><button type="button" id="kopiere-prompt" class="kopier">Prompt kopieren</button> <span id="kopiert" class="kopiert"></span></p>
+<pre id="ki-prompt">Du erstellst und bearbeitest Arbeitsblätter im Dateiformat .tblatt des Editors TERBiBLATT. Antworte mit genau EINER vollständigen JSON-Datei in einem Codeblock, ohne Kommentare im JSON.
+
+AUFBAU
+{ "format": "tblatt", "version": 1,
+  "einstellungen": { "seitenformat": "a4hoch", "anrede": "du", "schrift": "standard", "farbe": "gruen", "seed": 1,
+    "loesung": false, "lochhilfe": false, "schule": "", "kurs": "", "schuljahr": "", "kopfrechts": "" },
+  "zeilen": [ { "id": "z1", "ausrichtung": "oben", "bloecke": [ { "id": "b1", "typ": "kopf", "spalte": 1, "breite": 8, … } ] } ],
+  "medien": {} }
+
+- seitenformat: a4hoch | a4quer | folie43 | folie169; schrift: standard | serifen | grundschule; anrede: du | sie; farbe: gruen | blau | rot | orange | grau.
+- Die Seite hat 8 Spalten. Jeder Block hat "spalte" (1–8) und "breite" (1–8); Blöcke einer Zeile dürfen sich nicht überlappen. Normal: ein Block pro Zeile mit spalte 1, breite 8. Nebeneinander z. B. 1/4 und 5/4.
+- Jede Zeile und jeder Block braucht eine eindeutige "id" (z. B. "z7", "b12"). Beim Bearbeiten vorhandene ids unverändert lassen.
+- Optional pro Block: "sichtbar": "immer" | "ab" (nur Arbeitsblatt) | "lsg" (nur Lösungsblatt); "seed" (Zahl) für eine eigene Zufallsmischung.
+- Lange Texte brechen nur in Blöcken mit breite 8 über Seiten um.
+
+TEXT-MARKUP in Textfeldern
+**fett**  _kursiv_  $Formel in LaTeX$  `code`  [[Lücke]] (Lösung steht in den Klammern)
+Anmerkung hinter einem Wort: Wort{{Lemma|Erklärung}} oder Wort\anm[Lemma]{Erklärung} (in quelle, info, uebersetzung)
+Leerzeile (\n\n) = neuer Absatz. Im JSON Zeilenumbrüche als \n und Backslashes als \\ schreiben.
+
+BAUSTEINE (typ: Felder mit Beispielwerten)
+kopf: titel, fach, klasse, datum ("" | "heute" | Text), name true, angaben true
+deckblatt: titel, kurs, fach, thema, datum, dauer, hilfsmittel, lehrkraft
+titel / abschnitt / text: text
+aufgabe: titel "", punkte "" (oder Zahl als Text), niveau 0–3, mischen false, text, erwartung {text, punkte}, inhalt [Blöcke], teile [{punkte, text, erwartung {text, punkte}, inhalt [Blöcke]}]
+  → Blöcke in "inhalt" sind vollständige Blöcke mit id und typ (ohne spalte/breite) und gehören zur Aufgabe. Teilaufgaben a), b) … über "teile".
+loesung: text, linien 0, platz "" (mm)
+linien: anzahl 4, abstand 9, loesung "" | karo: hoehe 40, kaestchen 5, loesung | schreiblinien: anzahl 3, hoehe 5, loesung | notenlinien: anzahl 2, abstand 2, loesung | leerfeld: hoehe 30, loesung
+hinweis: titel, text | definition: begriff, text | klebezettel: text | sprechblase: text | zitat: text, autor
+info: titel, text, spalten 1, zeilen 0, zeilenabstand 1, anmspalten 2, markierung false
+quelle: titel, nachweis, text, spalten 1, zeilen 5 (Zeilenzählung alle n Zeilen, 0 = aus), zeilenabstand 1, anmspalten 2, markierung false
+uebersetzung: text, zeilen 5, zeilenabstand 1.5, einzug 12, anmspalten 2, markierung false
+luecken: text mit [[…]], wortliste true, lueckenbreite ""
+auswahl: spalten 1, optionen [{text, richtig}]
+wahrfalsch: aussagen [{text, wahr}]
+zuordnung: abstand 9, paare [["links","rechts"], …] (wird automatisch gemischt)
+reihenfolge: schritte ["richtige Reihenfolge", …] (wird automatisch gemischt)
+kreuzwort: feld 7, woerter [{wort, hinweis}]
+suchsel: feld 6.5, groesse 12, richtungen "einfach" | "normal" | "alle", woerter [{wort, hinweis ""}]
+tabelle: titel, beschriftung true, kopfzeile true, zellen [["Kopf 1","Kopf 2"],["",""]]
+code: sprache (java, python, sql, …), titel, zeilennummern true, start 1, markiere "" (z. B. "3,5-7"), schrift "klein", code (Lücke mit §…§)
+formel: latex | graph: funktionen ["x^2/4"], x "-5:5", y "", leer false, groesse 0.75
+wertetabelle: funktion "x^2", xwerte "-2:2", name "y" | rechnen: anzahl 10, art plus|minus|mal|geteilt|gemischt, bis 100, faktor 10, spalten 2
+zahlenstrahl: von 0, bis 20, schritt 1, beschriftung 5, leer false | koordinatensystem: x "-5:5", y "-5:5", einheit 5
+qr: inhalt "https://…", groesse 25, text "", erklaerung false
+bild: medium "" (Bilder fügt die Lehrkraft im Editor ein), groesse 1, titel, urheber, lizenz, quelle | bildnachweise: –
+erwartungshorizont, punktefeld, trennlinie, neueseite: keine Felder | abstand: hoehe 10
+notenspiegel: stufe "sek1" | "sek2", prozent "", liste "" | glueckauf: oben "", text "Glück auf!", groesse 22, ausrichtung "mitte"
+
+REGELN FÜR GUTE BLÄTTER
+- Beginne mit einem kopf-Block. Jede Aufgabe ist ein aufgabe-Block mit klarem Operator ("Erkläre …", "Ordne zu …"); Material und Antwortplatz stehen in ihrem "inhalt".
+- Lösungen gehören in die Bausteine (richtig/wahr, [[…]], loesung-Felder, erwartung) – das Lösungsblatt erzeugt TERBiBLATT selbst.
+- Bis Klasse 10 die Schülerinnen und Schüler duzen (anrede "du"), in der Oberstufe siezen ("sie").
+- Erfinde keine Felder und keine Bausteintypen. Prüfe am Ende: gültiges JSON, alle ids eindeutig, keine Überlappungen in Zeilen.</pre>
+<script>
+document.getElementById("kopiere-prompt").addEventListener("click", function () {
+  var t = document.getElementById("ki-prompt").textContent, m = document.getElementById("kopiert");
+  function ok() { m.textContent = "kopiert ✓"; setTimeout(function () { m.textContent = ""; }, 2500); }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, alt); else alt();
+  function alt() { var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (e) { m.textContent = "Bitte markieren und mit Strg+C kopieren."; } a.remove(); }
+});
+</script>
+
+<h2 id="grenzen">15. Grenzen &amp; Tipps</h2>
 <ul>
   <li>Mehrspaltige Quellen und Infotexte bleiben ganz; lange Texte einspaltig setzen.</li>
   <li>Silbentrennung macht der Browser (Deutsch); Chrome und Edge unter Windows trennen zuverlässig.</li>
@@ -284,10 +358,10 @@ a{color:var(--acc)}
   <li>Kreuzworträtsel: Wörter ohne gemeinsamen Buchstaben werden als Hinweis gemeldet; Suchsel: bei Platzmangel „Größe“ erhöhen.</li>
 </ul>
 
-<h2 id="lizenz">15. Lizenz</h2>
+<h2 id="lizenz">16. Lizenz</h2>
 <p>TERBiBLATT · © 2026 DocTERBi (TERBi Teaching) · freie Bildungsressource unter der GNU General Public License v3.0 (<code>GPL-3.0-only</code>, siehe <code>LICENSE</code>). Mitgelieferte Bibliotheken: KaTeX (MIT), highlight.js (BSD-3-Clause), qrcode-generator (MIT), docx (MIT) – Lizenztexte in <code>THIRD-PARTY-LICENSES.txt</code>.</p>
 
-<footer>TERBiBLATT 0.4.2 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
+<footer>TERBiBLATT 0.4.3 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
 </div>
 </body>
 </html>
