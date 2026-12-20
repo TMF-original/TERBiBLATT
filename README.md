@@ -1,4 +1,4 @@
-# TERBiBLATT (Version 0.4.3, Stand 2026-12-20)
+# TERBiBLATT (Version 0.5.0, Stand 2026-12-20)
 
 ### Vorwort · Preface
 
@@ -21,7 +21,7 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 
 ## Was TERBiBLATT kann
 
-- **45 Bausteine:** Kopf, Deckblatt, Aufgaben mit Teilaufgaben, Punkten und Niveau, Quellen und Übersetzungstexte mit Zeilennummern und Anmerkungen, Lückentext, Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Code mit Lücken, Graph, Wertetabelle, Rechenaufgaben, Erwartungshorizont, Notenspiegel und mehr.
+- **46 Bausteine:** Kopf, Deckblatt, Aufgaben mit Teilaufgaben, Punkten und Niveau, Quellen und Übersetzungstexte mit Zeilennummern und Anmerkungen, Lückentext, Kurzantworten (z. B. Formen bestimmen), Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Code mit Lücken, Graph, Wertetabelle, Rechenaufgaben, Erwartungshorizont, Notenspiegel und mehr.
 - **Seite im 8-Spalten-Raster.** Blöcke lassen sich in der Breite ziehen und nebeneinanderstellen.
 - **Echte Seitenvorschau.** Lange Texte, Quellen, Tabellen und Code brechen über Seiten um, die Zeilennummern zählen weiter.
 - **Arbeitsblatt und Lösungsblatt** aus demselben Dokument.
@@ -100,6 +100,7 @@ info: titel, text, spalten 1, zeilen 0, zeilenabstand 1, anmspalten 2, markierun
 quelle: titel, nachweis, text, spalten 1, zeilen 5 (Zeilenzählung alle n Zeilen, 0 = aus), zeilenabstand 1, anmspalten 2, markierung false
 uebersetzung: text, zeilen 5, zeilenabstand 1.5, einzug 12, anmspalten 2, markierung false
 luecken: text mit [[…]], wortliste true, lueckenbreite ""
+kurzantwort: eintraege [["sunt","3. P., Pl."], …] (Vorgabe, Lösung), spalten 2, reihenfolge "spalten" | "zeilen", nummerierung "a" | "1" | "keine", mischen false, vorgabebreite "" (mm), abstand 9
 auswahl: spalten 1, optionen [{text, richtig}]
 wahrfalsch: aussagen [{text, wahr}]
 zuordnung: abstand 9, paare [["links","rechts"], …] (wird automatisch gemischt)

@@ -41,7 +41,7 @@ a{color:var(--acc)}
 <header>
   <img src="icons/logo.png" alt="TERBi Teaching">
   <div><h1><b>TERBi</b>BLATT – Handbuch</h1>
-  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.4.3 · freie Bildungsressource (GPL-3.0)</div></div>
+  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.5.0 · freie Bildungsressource (GPL-3.0)</div></div>
 </header>
 
 <nav class="toc"><b>Inhalt</b>
@@ -171,6 +171,7 @@ a{color:var(--acc)}
 <table>
 <tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15h4M10 15h4" /><path d="M16 15h4" stroke-dasharray="1.5 1.5"/><path d="M5 9h14" stroke-opacity=".5"/></svg></td><td><b>Lückentext</b><br><code>luecken</code></td><td>Lückentext mit gemischter Wortliste</td><td>Text (Lücken mit [[…]]) · Wortliste anzeigen · feste Lückenbreite (z. B. 25mm)</td><td>ja</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4M3 16h4M10 9h11M10 17h11" /><path d="M3.5 5.5l1.2-1.5 1.2 1.5M3.5 13.5l1.2-1.5 1.2 1.5" stroke-width="1.2"/></svg></td><td><b>Kurzantworten</b><br><code>kurzantwort</code></td><td>Vorgaben mit Antwortlinie, z. B. Formen bestimmen; die Lösung steht im Lösungsblatt auf der Linie</td><td>Einträge (eine Zeile je Eintrag: <code>sunt | 3. P., Pl.</code>) · Spalten · Reihenfolge (spaltenweise/zeilenweise) · Nummerierung (a), 1., keine) · mischen · Breite der Vorgaben · Zeilenabstand</td><td>zeilenweise</td></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="5" height="5" rx="1"/><path d="M5.5 7.5l1 1 2-2M12 7.5h8"/><rect x="4" y="14" width="5" height="5" rx="1"/><path d="M12 16.5h8"/></svg></td><td><b>Auswahl (Multiple Choice)</b><br><code>auswahl</code></td><td>Ankreuzaufgabe (Multiple Choice)</td><td>Optionen (+ richtig, - falsch) · Spalten</td><td>–</td></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l3 3 5-6"/><path d="M15 9l5 5M20 9l-5 5"/></svg></td><td><b>Wahr/Falsch</b><br><code>wahrfalsch</code></td><td>Aussagen als wahr oder falsch ankreuzen</td><td>Aussagen (w: / f:)</td><td>–</td></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="1.5"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="7" r="1.5"/><circle cx="17" cy="17" r="1.5"/><path d="M8.5 7.5l7 8.5M8.5 16.5l7-8.5"/></svg></td><td><b>Zuordnung</b><br><code>zuordnung</code></td><td>Begriffe per Linie zuordnen (rechte Seite gemischt)</td><td>Paare (links = rechts) · Zeilenabstand (mm)</td><td>–</td></tr>
@@ -319,6 +320,7 @@ info: titel, text, spalten 1, zeilen 0, zeilenabstand 1, anmspalten 2, markierun
 quelle: titel, nachweis, text, spalten 1, zeilen 5 (Zeilenzählung alle n Zeilen, 0 = aus), zeilenabstand 1, anmspalten 2, markierung false
 uebersetzung: text, zeilen 5, zeilenabstand 1.5, einzug 12, anmspalten 2, markierung false
 luecken: text mit [[…]], wortliste true, lueckenbreite ""
+kurzantwort: eintraege [["sunt","3. P., Pl."], …] (Vorgabe, Lösung), spalten 2, reihenfolge "spalten" | "zeilen", nummerierung "a" | "1" | "keine", mischen false, vorgabebreite "" (mm), abstand 9
 auswahl: spalten 1, optionen [{text, richtig}]
 wahrfalsch: aussagen [{text, wahr}]
 zuordnung: abstand 9, paare [["links","rechts"], …] (wird automatisch gemischt)
@@ -361,7 +363,7 @@ document.getElementById("kopiere-prompt").addEventListener("click", function () 
 <h2 id="lizenz">16. Lizenz</h2>
 <p>TERBiBLATT · © 2026 DocTERBi (TERBi Teaching) · freie Bildungsressource unter der GNU General Public License v3.0 (<code>GPL-3.0-only</code>, siehe <code>LICENSE</code>). Mitgelieferte Bibliotheken: KaTeX (MIT), highlight.js (BSD-3-Clause), qrcode-generator (MIT), docx (MIT) – Lizenztexte in <code>THIRD-PARTY-LICENSES.txt</code>.</p>
 
-<footer>TERBiBLATT 0.4.3 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
+<footer>TERBiBLATT 0.5.0 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
 </div>
 </body>
 </html>

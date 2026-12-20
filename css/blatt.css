@@ -98,6 +98,12 @@ p.ts-forts-absatz { text-indent: 0; }
 .ts-leerfeld { border: .5pt solid var(--linie); border-radius: 1mm; box-sizing: border-box; margin: 1mm 0; }
 /* Uebungsformen */
 .ts-lueckentext { line-height: 1.9; text-align: left; }
+.ts-ka-zeile { display: grid; column-gap: 7mm; align-items: end; }
+.ts-ka-zelle { display: flex; align-items: baseline; min-width: 0; padding-bottom: 1.2mm; }
+.ts-ka-nr { flex: none; width: 1.7em; font-weight: 600; }
+.ts-ka-vorgabe { flex: none; padding-right: 2mm; overflow-wrap: anywhere; }
+.ts-ka-linie { flex: 1; min-width: 12mm; }
+.ts-ka-linie .ts-luecke { display: block; width: 100%; min-width: 0 !important; box-sizing: border-box; }
 .ts-luecke { display: inline-block; border-bottom: .6pt solid #000; text-align: center; line-height: 1.1; text-indent: 0; }
 .ts-wortliste { hyphens: manual; background: color-mix(in srgb, var(--akzent) 8%, #fff); border-radius: 1.5mm; padding: 2mm 3mm; text-align: center; margin: 2mm 0 1mm; }
 .ts-trenner { margin: 0 .4em; }

@@ -1,7 +1,7 @@
 /* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
 /* TERBiBLATT – Datenmodell, Bausteinkatalog, Helfer */
 var TS = window.TS || (window.TS = {});
-TS.VERSION = "0.4.3";
+TS.VERSION = "0.5.0";
 TS.modell = (function () {
   var zaehler = Date.now() % 100000;
   function neueId(p) { zaehler++; return (p || "b") + zaehler.toString(36) + Math.floor(Math.random() * 1296).toString(36); }
@@ -56,6 +56,11 @@ TS.modell = (function () {
         { k: "anmspalten", l: "Anmerkungsspalten", t: "zahl" }, { k: "markierung", l: "Anmerkungen markieren (°)", t: "bool" }] },
     luecken: { name: "Lückentext", gruppe: 3, umbruch: true, d: { text: "Ein [[Lückentext]] mit [[Lücken]].", wortliste: true, lueckenbreite: "" },
       f: [{ k: "text", l: "Text (Lücken mit [[…]])", t: "markup" }, { k: "wortliste", l: "Wortliste anzeigen", t: "bool" }, { k: "lueckenbreite", l: "feste Lückenbreite (z. B. 25mm)", t: "text" }] },
+    kurzantwort: { name: "Kurzantworten", gruppe: 3, umbruch: true, d: { eintraege: [["sunt", "3. P., Pl."], ["ambulas", "2. P., Sg."], ["dico", "1. P., Sg."], ["rogamus", "1. P., Pl."]], spalten: 2, reihenfolge: "spalten", nummerierung: "a", mischen: false, vorgabebreite: "", abstand: 9 },
+      f: [{ k: "eintraege", l: "Einträge (Vorgabe | Lösung)", t: "zeilen", z: "zellen" }, { k: "spalten", l: "Spalten", t: "zahl" },
+        { k: "reihenfolge", l: "Reihenfolge", t: "wahl", w: [["spalten", "spaltenweise (a, b links)"], ["zeilen", "zeilenweise (a, b nebeneinander)"]] },
+        { k: "nummerierung", l: "Nummerierung", t: "wahl", w: [["a", "a), b), c)"], ["1", "1., 2., 3."], ["keine", "keine"]] },
+        { k: "mischen", l: "Einträge mischen", t: "bool" }, { k: "vorgabebreite", l: "Breite der Vorgaben (mm, leer = automatisch)", t: "text" }, { k: "abstand", l: "Zeilenabstand (mm)", t: "zahl" }] },
     auswahl: { name: "Auswahl (Multiple Choice)", gruppe: 3, umbruch: false, d: { spalten: 1, optionen: [{ text: "richtige Antwort", richtig: true }, { text: "falsche Antwort", richtig: false }] },
       f: [{ k: "optionen", l: "Optionen (+ richtig, - falsch)", t: "zeilen", z: "optionen" }, { k: "spalten", l: "Spalten", t: "zahl" }] },
     wahrfalsch: { name: "Wahr/Falsch", gruppe: 3, umbruch: false, d: { aussagen: [{ text: "Eine wahre Aussage.", wahr: true }, { text: "Eine falsche Aussage.", wahr: false }] },
@@ -116,7 +121,7 @@ TS.modell = (function () {
     hinweis: "farbiger Hinweiskasten mit Titel", definition: "Definitionskasten mit Kopfleiste", klebezettel: "gelber, leicht gedrehter Merkzettel",
     sprechblase: "Sprechblase mit Spitze", zitat: "Zitat mit großem Anführungszeichen", info: "grauer Infotext, optional Zeilennummern und Anmerkungen",
     quelle: "Material M1, M2 … mit Zeilennummern, Anmerkungen und Nachweis", uebersetzung: "Übersetzungstext mit Zeilennummern und Vokabelangaben",
-    luecken: "Lückentext mit gemischter Wortliste", auswahl: "Ankreuzaufgabe (Multiple Choice)", wahrfalsch: "Aussagen als wahr oder falsch ankreuzen",
+    luecken: "Lückentext mit gemischter Wortliste", kurzantwort: "Vorgaben mit Antwortlinie, z. B. Formen bestimmen (Vorgabe | Lösung)", auswahl: "Ankreuzaufgabe (Multiple Choice)", wahrfalsch: "Aussagen als wahr oder falsch ankreuzen",
     zuordnung: "Begriffe per Linie zuordnen (rechte Seite gemischt)", reihenfolge: "Schritte gemischt, Reihenfolge nummerieren",
     kreuzwort: "Kreuzworträtsel aus Wörtern und Hinweisen", suchsel: "Buchstabengitter mit versteckten Wörtern", bild: "Bild mit Titel und Bildnachweis",
     bildnachweise: "Liste aller Bildnachweise", tabelle: "Tabelle mit Kopfzeile und Beschriftung", qr: "QR-Code mit Link und Erklärung",

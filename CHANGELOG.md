@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.0 – 20.12.2026
+- Neuer Baustein „Kurzantworten“: Vorgaben mit Antwortlinie, z. B. Formen bestimmen. Eingabe zeilenweise als `Vorgabe | Lösung`; 1–4 Spalten, spalten- oder zeilenweise, Nummerierung a)/1./keine, mischen, Vorgaben bündig. Lösung im Lösungsblatt auf der Linie; im interaktiven HTML Eingabefelder; DOCX als Tabelle mit Linien; bricht zeilenweise um.
+- Prompt für KI-Sprachmodelle (README, Handbuch) um den neuen Baustein ergänzt.
+
 ## 0.4.3 – 20.12.2026
 - README und Handbuch: neuer Abschnitt „TERBiBLATT mit KI-Sprachmodellen nutzen“ mit Prompt zum Kopieren, mit dem Sprachmodelle .tblatt-Dateien erstellen und bearbeiten (im Handbuch mit Kopier-Knopf).
 

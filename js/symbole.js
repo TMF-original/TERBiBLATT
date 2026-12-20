@@ -29,6 +29,7 @@ TS.symbole = (function () {
     luecken: '<path d="M4 15h4M10 15h4" /><path d="M16 15h4" stroke-dasharray="1.5 1.5"/><path d="M5 9h14" stroke-opacity=".5"/>',
     auswahl: '<rect x="4" y="5" width="5" height="5" rx="1"/><path d="M5.5 7.5l1 1 2-2M12 7.5h8"/><rect x="4" y="14" width="5" height="5" rx="1"/><path d="M12 16.5h8"/>',
     wahrfalsch: '<path d="M4 12l3 3 5-6"/><path d="M15 9l5 5M20 9l-5 5"/>',
+    kurzantwort: '<path d="M3 8h4M3 16h4M10 9h11M10 17h11" /><path d="M3.5 5.5l1.2-1.5 1.2 1.5M3.5 13.5l1.2-1.5 1.2 1.5" stroke-width="1.2"/>',
     zuordnung: '<circle cx="7" cy="7" r="1.5"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="7" r="1.5"/><circle cx="17" cy="17" r="1.5"/><path d="M8.5 7.5l7 8.5M8.5 16.5l7-8.5"/>',
     reihenfolge: '<path d="M4 6h3M5.5 4.5v3M10 6h10M10 12h10M10 18h10"/><path d="M4 11h3l-3 3h3M4 17h3v3H4" stroke-width="1.2"/>',
     kreuzwort: '<rect x="3" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><rect x="9" y="3" width="6" height="6"/><rect x="9" y="15" width="6" height="6"/>',

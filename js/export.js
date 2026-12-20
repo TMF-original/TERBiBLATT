@@ -445,6 +445,29 @@ TS.export = (function () {
             if (b.wortliste && woerter.length) k.push(box([p(TS.zufall.fuer(doc, b, "wortliste").mischen(woerter.slice()).map(M.klartext).join("   •   "), { alignment: AL.CENTER })], { bg: "EEF5F1" }));
             return k;
           }
+          case "kurzantwort": {
+            var ra = TS.bloecke.kurzantwortRaster(doc, b), mitNr = b.nummerierung !== "keine";
+            var lang = ra.eintraege.reduce(function (m, x) { return Math.max(m, M.klartext(x[0] || "").length); }, 1);
+            var gesamt = breite, vbMm = parseFloat(String(b.vorgabebreite || "").replace(",", ".")) || Math.min(60, lang * 2.1 + 3), spB = (gesamt - 4 * (ra.spalten - 1)) / ra.spalten;
+            var wNr = mitNr ? 7 : 0, wLin = Math.max(12, spB - wNr - vbMm - 4), tw = function (mm) { return Math.round(mm * 56.7); };
+            var ZB = { top: KEIN, bottom: KEIN, left: KEIN, right: KEIN }, breiten = [];
+            for (var si = 0; si < ra.spalten; si++) { if (mitNr) breiten.push(tw(wNr)); breiten.push(tw(vbMm), tw(wLin)); if (si < ra.spalten - 1) breiten.push(tw(4)); }
+            var ezKa = EINZUG; EINZUG = 0; // Absaetze in Zellen nicht zusaetzlich einruecken
+            var zeilen = ra.zeilen.map(function (zl) {
+              var zellen = [];
+              zl.forEach(function (x, ci) {
+                var cell = function (kinder, mm, rand) { return new D.TableCell({ width: { size: tw(mm), type: WT.DXA }, borders: rand || ZB, verticalAlign: D.VerticalAlign ? D.VerticalAlign.BOTTOM : undefined, margins: { top: 0, bottom: 20, left: 40, right: 40 }, children: [p(kinder, { spacing: { before: Math.round(((+b.abstand || 9) - 5) * MM), after: 0 } })] }); };
+                if (mitNr) zellen.push(cell(x ? [new Tr({ text: x.nr, bold: true, size: hp() })] : [], wNr));
+                zellen.push(cell(x ? runs(x.vorgabe) : [], vbMm));
+                zellen.push(cell(x && lsg ? runs(x.loesung, { color: lsgFarbe }) : [], wLin, x ? Object.assign({}, ZB, { bottom: linie("000000", 4) }) : ZB));
+                if (ci < zl.length - 1) zellen.push(cell([], 4));
+              });
+              return new D.TableRow({ children: zellen });
+            });
+            EINZUG = ezKa;
+            return [new D.Table({ width: { size: breiten.reduce(function (a, c) { return a + c; }, 0), type: WT.DXA }, columnWidths: breiten, layout: D.TableLayoutType ? D.TableLayoutType.FIXED : undefined,
+              indent: EINZUG ? { size: EINZUG, type: WT.DXA } : undefined, borders: OHNE, rows: zeilen }), p("")];
+          }
           case "auswahl": return (b.optionen || []).map(function (o) { return p([new Tr({ text: kaestchen(o.richtig) + "  ", color: lsg && o.richtig ? lsgFarbe : undefined, size: hp() })].concat(runs(o.text)), { spacing: { after: 40 } }); });
           case "wahrfalsch": return [tabelle([["", "wahr", "falsch"]].concat((b.aussagen || []).map(function (a) { return [a.text, kaestchen(a.wahr), kaestchen(!a.wahr)]; })), { kopf: true }), p("")];
           case "zuordnung": {

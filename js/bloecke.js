@@ -240,6 +240,45 @@ TS.bloecke = (function () {
     }
     return { ganz: d };
   };
+  // Kurzantworten: Vorgabe + Antwortlinie, mehrspaltig; Loesung auf der Linie
+  function kurzantwortRaster(doc, b) {
+    var e = (b.eintraege || []).filter(function (x) { return x && ((x[0] || "").trim() || (x[1] || "").trim()); });
+    if (b.mischen) { var pm = TS.zufall.fuer(doc, b, "kurzantwort").perm(e.length); e = pm.map(function (i) { return e[i]; }); }
+    var sp = Math.max(1, Math.min(4, Math.round(+b.spalten || 1))), n = e.length, rows = Math.ceil(n / sp), z = [];
+    function nr(i) {
+      if (b.nummerierung === "keine") return "";
+      if (b.nummerierung === "1") return (i + 1) + ".";
+      var s = "", k = i; do { s = String.fromCharCode(97 + k % 26) + s; k = Math.floor(k / 26) - 1; } while (k >= 0); return s + ")";
+    }
+    for (var r = 0; r < rows; r++) {
+      var zeile = [];
+      for (var c = 0; c < sp; c++) {
+        var i = b.reihenfolge === "zeilen" ? r * sp + c : c * rows + r;
+        zeile.push(i < n ? { nr: nr(i), vorgabe: e[i][0] || "", loesung: e[i][1] || "" } : null);
+      }
+      z.push(zeile);
+    }
+    return { spalten: sp, zeilen: z, eintraege: e };
+  }
+  R.kurzantwort = function (b, ctx) {
+    var ra = kurzantwortRaster(ctx.doc, b), hoehe = +b.abstand || 9;
+    var lang = ra.eintraege.reduce(function (m, x) { return Math.max(m, M.klartext(x[0] || "").length); }, 1);
+    var vb = parseFloat(String(b.vorgabebreite || "").replace(",", ".")) > 0 ? parseFloat(String(b.vorgabebreite).replace(",", ".")) + "mm" : (lang * 0.58 + 0.8).toFixed(2) + "em";
+    var mitNr = b.nummerierung !== "keine", e = [];
+    ra.zeilen.forEach(function (zeile) {
+      var zd = el("div", "ts-ka-zeile"); zd.style.gridTemplateColumns = "repeat(" + ra.spalten + ", minmax(0, 1fr))"; zd.style.minHeight = hoehe + "mm";
+      zeile.forEach(function (x) {
+        var zelle = el("div", "ts-ka-zelle");
+        if (x) {
+          zelle.innerHTML = (mitNr ? '<span class="ts-ka-nr">' + M.esc(x.nr) + "</span>" : "") + '<span class="ts-ka-vorgabe" style="width:' + vb + '">' + M.inline(x.vorgabe, {}) + "</span>" +
+            '<span class="ts-ka-linie">' + M.inline("[[" + (x.loesung.trim() ? x.loesung : "\u00a0") + "]]", { lsg: ctx.lsg, lsgDaten: ctx.lsgDaten, breite: "100%" }) + "</span>";
+        }
+        zd.appendChild(zelle);
+      });
+      e.push({ el: zd });
+    });
+    return { huelle: plain("ts-kurzantwort"), einheiten: e, flach: true };
+  };
   R.reihenfolge = function (b, ctx) {
     var s = b.schritte || [], p = TS.zufall.fuer(ctx.doc, b, "reihenfolge").perm(s.length), d = el("div", "ts-reihenfolge");
     p.forEach(function (i) { d.appendChild(el("div", "ts-rf", '<span class="ts-rf-box"' + (ctx.lsgDaten ? ' data-lsg="' + (i + 1) + '"' : "") + ">" + (ctx.lsg ? i + 1 : "") + "</span><span>" + M.inline(s[i], ctx) + "</span>")); });
@@ -564,5 +603,5 @@ TS.bloecke = (function () {
     r.einheiten.forEach(function (u) { (u.ausserhalb ? aussen : h.innen).appendChild(u.el); });
     return aussen;
   }
-  return { render: render, zusammensetzen: zusammensetzen, sichtbar: sichtbar, bildangabe: bildangabe, el: el };
+  return { render: render, zusammensetzen: zusammensetzen, sichtbar: sichtbar, bildangabe: bildangabe, el: el, kurzantwortRaster: kurzantwortRaster };
 })();
