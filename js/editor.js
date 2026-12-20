@@ -107,6 +107,8 @@ var TS = window.TS || (window.TS = {});
   $("#seiten").addEventListener("dblclick", function (ev) {
     if (ev.target.closest(".inline-editor, .blockleiste")) return;
     var b = ev.target.closest("[data-block]"); if (!b) return;
+    var fb = MO.finde(S.doc, b.getAttribute("data-block")), mb = fb && fb.block.typ === "bild" && S.doc.medien[fb.block.medium];
+    if (mb && TS.bilder.istSvg(mb) && TS.bilder.istSkizze(TS.bilder.svgText(mb)) && ev.target.closest("img")) { waehle(fb.block.id); skizzeOeffnen(fb.block); return; }
     var feldEl = ev.target.closest("[data-feld]");
     if (feldEl && !b.contains(feldEl)) feldEl = null;
     waehle(b.getAttribute("data-block"));
@@ -457,6 +459,7 @@ var TS = window.TS || (window.TS = {});
       if (ziel.art === "in") ziel.breite = Math.min(ziel.breite, breite);
       aendern(function () { ablegen(b, ziel); S.auswahl = b.id; });
       zuletztMerken(typ); panel(); palette();
+      if (typ === "skizze") skizzeOeffnen(b);
     }
     document.addEventListener("pointermove", zug); document.addEventListener("pointerup", ende);
   }
@@ -484,6 +487,7 @@ var TS = window.TS || (window.TS = {});
     }
     panel(); palette();
     setTimeout(function () { var e = $('#seiten [data-block="' + b.id + '"]'); if (e) e.scrollIntoView({ block: "nearest" }); }, 30);
+    if (typ === "skizze") skizzeOeffnen(b);
   }
   function topId(id) { var f = MO.finde(S.doc, id); while (f && !f.zeile && f.eltern) f = MO.finde(S.doc, f.eltern.id); return f ? f.block.id : id; }
   // ---------------------------------------------------------------- Seitenpanel
@@ -508,8 +512,27 @@ var TS = window.TS || (window.TS = {});
       inp.addEventListener("input", function () { setze(def.t === "zeilen" ? MO.ZEILEN[def.z].ein(inp.value) : inp.value); });
       if (def.t === "code") inp.addEventListener("keydown", codeTasten);
     } else if (def.t === "bild") {
-      var m = S.doc.medien[wert];
-      inp = el("div", { class: "zeile-knoepfe" }, [el("button", { text: m ? "Anderes Bild …" : "Bild wählen …", onclick: function () { bildWaehlen(objekt); } }), m ? el("span", { class: "hinweistext", text: m.name }) : null]);
+      var m = S.doc.medien[wert], BI = TS.bilder, sk = m && BI.istSvg(m) && BI.istSkizze(BI.svgText(m));
+      inp = el("div", { class: "bild-feld" });
+      inp.appendChild(el("div", { class: "zeile-knoepfe" }, [
+        el("button", { text: m ? "Anderes Bild …" : "Bild wählen …", onclick: function () { bildWaehlen(objekt); } }),
+        el("button", { text: sk ? "✎ Skizze bearbeiten …" : "✎ Skizze zeichnen …", title: sk ? "Skizze weiterbearbeiten (auch Doppelklick auf die Skizze)" : (m ? "ersetzt das Bild durch eine neue Skizze" : "neue Skizze zeichnen"), onclick: function () {
+          if (m && !sk && !confirm("Das Bild durch eine neue Skizze ersetzen?")) return; skizzeOeffnen(objekt, m && !sk); } })]));
+      if (m) {
+        inp.appendChild(el("div", { class: "hinweistext", text: (sk ? "Skizze" : m.name) + " · " + BI.groesseText(BI.bytes(m)) + (BI.istSvg(m) ? "" : " · Stufe: " + (m.stufe || "original")) + (m.ursprung && m.ursprung > BI.bytes(m) ? " (Original " + BI.groesseText(m.ursprung) + ")" : "") }));
+        var zk = el("div", { class: "zeile-knoepfe" }, [el("button", { text: "✂ Zuschneiden …", onclick: function () {
+          BI.zuschneiden(m, objekt.zuschnitt, function (z) { aendern(function () { objekt.zuschnitt = z; }); panel(); }); } })]);
+        if (BI.gueltig(objekt.zuschnitt)) zk.appendChild(el("button", { text: "Zuschnitt entfernen", onclick: function () { aendern(function () { objekt.zuschnitt = null; }); panel(); } }));
+        inp.appendChild(zk);
+        if (!BI.istSvg(m)) {
+          var r = (BI.STUFEN[m.stufe] || BI.STUFEN.original).rang, ziele = BI.STUFEN_WAHL.filter(function (w) { return BI.STUFEN[w[0]].rang < r; });
+          if (ziele.length) {
+            var vs = el("select", { title: "Bild auf eine niedrigere Stufe bringen (Dateigröße)" });
+            ziele.forEach(function (w) { vs.appendChild(el("option", { value: w[0], text: w[1] })); });
+            inp.appendChild(el("div", { class: "zeile-knoepfe" }, [vs, el("button", { text: "Verkleinern", title: "nicht umkehrbar – für das Original das Bild neu einfügen" + (BI.gueltig(objekt.zuschnitt) ? "; der Zuschnitt wird eingerechnet" : ""), onclick: function () { verkleinern(objekt, vs.value); } })]));
+          }
+        }
+      }
     } else {
       inp = el("input", { type: def.t === "zahl" ? "number" : "text", id: id, "data-pfad": def.k, step: "any" });
       inp.value = wert == null ? "" : wert;
@@ -537,16 +560,77 @@ var TS = window.TS || (window.TS = {});
     var w = $("#bildwahl"); w.value = "";
     w.onchange = function () {
       var datei = w.files[0]; if (!datei) return;
-      var fr = new FileReader();
-      fr.onload = function () {
-        var d = String(fr.result), komma = d.indexOf(","), mid = MO.neueId("m");
-        aendern(function () { S.doc.medien[mid] = { name: datei.name, typ: datei.type || "image/png", daten: d.slice(komma + 1) }; block.medium = mid; aufraeumenMedien(); });
+      var stufe = S.doc.einstellungen.bildqualitaet || "normal";
+      meldung("Bild wird eingefügt …");
+      TS.bilder.ausDatei(datei, stufe).then(function (m) {
+        var mid = MO.neueId("m");
+        aendern(function () { S.doc.medien[mid] = m; block.medium = mid; block.zuschnitt = null; aufraeumenMedien(); });
         panel();
-      };
-      fr.readAsDataURL(datei);
+        meldung("Bild eingefügt: " + TS.bilder.groesseText(TS.bilder.bytes(m)) + (m.ursprung && m.ursprung > TS.bilder.bytes(m) ? " (vorher " + TS.bilder.groesseText(m.ursprung) + ")" : "") + ".");
+      }, function (e) { meldung("Bild konnte nicht gelesen werden: " + e.message); });
     };
     w.click();
   }
+  // Medium nur fuer diesen Block (falls ein duplizierter Block dasselbe Bild nutzt)
+  function eigenesMedium(block) {
+    var n = 0; MO.jedeListe(S.doc, function (b) { if (b.typ === "bild" && b.medium === block.medium) n++; });
+    return n <= 1;
+  }
+  function bildSetzen(block, m, zuschnitt) {
+    aendern(function () {
+      var mid = eigenesMedium(block) && block.medium ? block.medium : MO.neueId("m");
+      S.doc.medien[mid] = m; block.medium = mid; block.zuschnitt = zuschnitt || null; aufraeumenMedien();
+    });
+    panel();
+  }
+  function skizzeOeffnen(block, neu) {
+    var m = !neu && S.doc.medien[block.medium], alt = m && TS.bilder.istSvg(m) ? TS.bilder.svgText(m) : "";
+    if (alt && !TS.bilder.istSkizze(alt)) return meldung("Dieses SVG ist keine Skizze aus TERBiBLATT und kann nicht bearbeitet werden.");
+    TS.bilder.skizze(alt, function (svg) {
+      if (!svg) { if (!alt) meldung("Leere Skizze – nichts eingefügt."); return; }
+      bildSetzen(block, TS.bilder.svgMedium(svg), null);
+    });
+  }
+  function verkleinern(block, stufe) {
+    var m = S.doc.medien[block.medium]; if (!m) return;
+    var z = TS.bilder.gueltig(block.zuschnitt) ? block.zuschnitt : null;
+    meldung("Bild wird verkleinert …");
+    TS.bilder.komprimieren(m, stufe, z).then(function (neu) {
+      bildSetzen(block, neu, null);
+      meldung("Bild jetzt " + TS.bilder.groesseText(TS.bilder.bytes(neu)) + (z ? " – der Zuschnitt ist eingerechnet." : "."));
+    }, function (e) { meldung("Verkleinern fehlgeschlagen: " + e.message); });
+  }
+  function alleVerkleinern(stufe) {
+    var r = TS.bilder.STUFEN[stufe].rang, auftraege = [];
+    MO.jedeListe(S.doc, function (b) {
+      var m = b.typ === "bild" && S.doc.medien[b.medium];
+      if (!m || TS.bilder.istSvg(m) || (TS.bilder.STUFEN[m.stufe] && TS.bilder.STUFEN[m.stufe].rang <= r)) return;
+      auftraege.push(b);
+    });
+    if (!auftraege.length) return meldung("Alle Bilder sind schon auf dieser Stufe oder darunter.");
+    var vorher = medienBytes();
+    meldung(auftraege.length + " Bild(er) werden verkleinert …");
+    var kette = Promise.resolve(), neu = {};
+    auftraege.forEach(function (b) {
+      kette = kette.then(function () {
+        var z = TS.bilder.gueltig(b.zuschnitt) ? b.zuschnitt : null;
+        return TS.bilder.komprimieren(S.doc.medien[b.medium], stufe, z).then(function (m) { neu[b.id] = { m: m, z: z }; }, function () {});
+      });
+    });
+    kette.then(function () {
+      aendern(function () {
+        MO.jedeListe(S.doc, function (b) {
+          var x = neu[b.id]; if (!x) return;
+          var mid = eigenesMedium(b) ? b.medium : MO.neueId("m");
+          S.doc.medien[mid] = x.m; b.medium = mid; if (x.z) b.zuschnitt = null;
+        });
+        aufraeumenMedien();
+      });
+      panel();
+      meldung("Fertig: Bilder zusammen jetzt " + TS.bilder.groesseText(medienBytes()) + " (vorher " + TS.bilder.groesseText(vorher) + ").");
+    });
+  }
+  function medienBytes() { return Object.keys(S.doc.medien).reduce(function (s, k) { return s + TS.bilder.bytes(S.doc.medien[k]); }, 0); }
   function aufraeumenMedien() {
     var genutzt = {}; MO.jedeListe(S.doc, function (b) { if (b.typ === "bild" && b.medium) genutzt[b.medium] = 1; });
     Object.keys(S.doc.medien).forEach(function (k) { if (!genutzt[k]) delete S.doc.medien[k]; });
@@ -639,6 +723,11 @@ var TS = window.TS || (window.TS = {});
       { k: "schrift", l: "Schrift", t: "wahl", w: [["standard", "Standard (serifenlos)"], ["serifen", "mit Serifen"], ["grundschule", "Grundschule (groß)"]] },
       { k: "anrede", l: "Anrede", t: "wahl", w: [["du", "du"], ["sie", "Sie"]] },
       { k: "lochhilfe", l: "Lochmarken", t: "bool" }].forEach(function (d) { p.appendChild(feldEl(e, d, "doc")); });
+    p.appendChild(el("h4", { text: "Bilder" }));
+    p.appendChild(feldEl(e, { k: "bildqualitaet", l: "Bildqualität beim Einfügen", t: "wahl", w: TS.bilder.STUFEN_WAHL }, "doc"));
+    p.appendChild(el("div", { class: "hinweistext", text: "Bilder im Dokument: " + TS.bilder.groesseText(medienBytes()) + " (" + Object.keys(S.doc.medien).length + " Datei(en))." }));
+    if (e.bildqualitaet !== "original") p.appendChild(el("div", { class: "zeile-knoepfe" }, [el("button", { text: "Alle Bilder auf „" + e.bildqualitaet + "“ verkleinern", title: "nur Bilder mit höherer Stufe; nicht umkehrbar", onclick: function () {
+      if (confirm("Alle Bilder auf die Stufe „" + e.bildqualitaet + "“ verkleinern? Das lässt sich nur mit Rückgängig zurücknehmen.")) alleVerkleinern(e.bildqualitaet); } })]));
     p.appendChild(el("h4", { text: "Schulkopf" }));
     [{ k: "schule", l: "Schule (leer = kein Schulkopf)", t: "text" }, { k: "kurs", l: "Kurs", t: "text" }, { k: "schuljahr", l: "Schuljahr", t: "text" }, { k: "kopfrechts", l: "rechts im Kopf (z. B. Kürzel)", t: "text" }]
       .forEach(function (d) { p.appendChild(feldEl(e, d, "doc")); });

@@ -293,7 +293,12 @@ TS.export = (function () {
         if (s.closest(".katex") || s.closest(".ts-check") || s.classList.contains("ts-niveau")) return;
         warte.push(svgZuPng(s).then(function (p) { if (p) bilder[b.id + ":" + i] = p; }));
       });
-      if (b.typ === "bild" && doc.medien[b.medium]) warte.push(bildGroesse(doc.medien[b.medium]).then(function (g) { bilder[b.id] = g; }));
+      if (b.typ === "bild" && doc.medien[b.medium]) {
+        var bm = doc.medien[b.medium], bz = TS.bilder.gueltig(b.zuschnitt) ? b.zuschnitt : null;
+        // Zuschnitt und Skizzen (SVG) werden als Bild gerechnet, sonst geht das Original hinein
+        if (bz || TS.bilder.istSvg(bm)) warte.push(TS.bilder.fuerDocx(bm, bz).then(function (g) { if (g) bilder[b.id] = g; }));
+        else warte.push(bildGroesse(bm).then(function (g) { bilder[b.id] = g; }));
+      }
     });
     return Promise.all(warte).then(function () {
       bereich.innerHTML = "";
@@ -534,8 +539,8 @@ TS.export = (function () {
             var m = doc.medien[b.medium], g = bilder[b.id];
             if (m && g) {
               var maxPx = breite * Math.min(1, +b.groesse || 1) / 25.4 * 96, f2 = Math.min(1, maxPx / g.w);
-              var typ = /png/.test(m.typ) ? "png" : /gif/.test(m.typ) ? "gif" : /bmp/.test(m.typ) ? "bmp" : "jpg";
-              k.push(p([new D.ImageRun({ type: typ, data: b64(m.daten), transformation: { width: Math.round(g.w * f2), height: Math.round(g.h * f2) } })], { alignment: AL.CENTER }));
+              var typ = g.typ || (/png/.test(m.typ) ? "png" : /gif/.test(m.typ) ? "gif" : /bmp/.test(m.typ) ? "bmp" : "jpg");
+              k.push(p([new D.ImageRun({ type: typ, data: g.data || b64(m.daten), transformation: { width: Math.round(g.w * f2), height: Math.round(g.h * f2) } })], { alignment: AL.CENTER }));
             }
             if (b.titel) k.push(p(runs(b.titel, { gr: 0.91 }), { alignment: AL.CENTER }));
             var ang = TS.bloecke.bildangabe(b); if (ang) k.push(p([new Tr({ text: ang, size: hp(0.73), color: "777777" })], { alignment: AL.CENTER }));

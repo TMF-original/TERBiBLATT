@@ -34,6 +34,7 @@ TS.symbole = (function () {
     reihenfolge: '<path d="M4 6h3M5.5 4.5v3M10 6h10M10 12h10M10 18h10"/><path d="M4 11h3l-3 3h3M4 17h3v3H4" stroke-width="1.2"/>',
     kreuzwort: '<rect x="3" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><rect x="9" y="3" width="6" height="6"/><rect x="9" y="15" width="6" height="6"/>',
     suchsel: '<circle cx="10" cy="10" r="5"/><path d="M14 14l5 5"/><path d="M8 10h4" />',
+    skizze: '<path d="M4 18c3-6 5 2 8-3s4 1 7-4"/><path d="M15 4l5 5-9 9H6v-5z" stroke-opacity=".45"/>',
     bild: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
     bildnachweise: '<rect x="4" y="4" width="9" height="7" rx="1"/><path d="M4 15h16M4 19h11"/>',
     tabelle: '<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 10h16M4 14.5h16M10 5v14"/>',

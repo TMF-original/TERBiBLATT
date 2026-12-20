@@ -165,6 +165,8 @@ p.ts-forts-absatz { text-indent: 0; }
 /* Medien */
 .ts-bild { text-align: center; }
 .ts-bild img { max-width: 100%; display: block; margin: 0 auto; }
+.ts-bild-ausschnitt { position: relative; overflow: hidden; margin: 0 auto; }
+.ts-bild .ts-bild-ausschnitt img { position: absolute; max-width: none; margin: 0; }
 .ts-bild-leer { border: 1px dashed #999; color: #888; padding: 8mm; font-size: .91em; }
 .ts-bild-titel { font-size: .91em; margin-top: 1mm; }
 .ts-bild-angabe { font-size: .73em; color: rgba(0,0,0,.6); }

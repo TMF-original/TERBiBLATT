@@ -41,7 +41,7 @@ a{color:var(--acc)}
 <header>
   <img src="icons/logo.png" alt="TERBi Teaching">
   <div><h1><b>TERBi</b>BLATT – Handbuch</h1>
-  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.6.0 · freie Bildungsressource (GPL-3.0)</div></div>
+  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.7.0 · freie Bildungsressource (GPL-3.0)</div></div>
 </header>
 
 <nav class="toc"><b>Inhalt</b>
@@ -109,7 +109,7 @@ a{color:var(--acc)}
 <tr><td>Enter</td><td>neuer Absatz</td><td>Leerzeile</td></tr>
 </table>
 <div class="tip">Im Editor erscheinen Lücken gelb, Anmerkungen blau und Formeln violett. Ein Klick darauf ändert sie; leer lassen entfernt sie.</div>
-<p><b>Dramentext mit Originalverszählung</b> (ab 0.6.0): Im Seitenpanel von Quelle, Informationstext oder Übersetzungstext „Dramensatz“ einschalten. Dann ist jede Textzeile ein Vers:</p>
+<p><b>Dramentext mit Originalverszählung</b> (ab 0.7.0): Im Seitenpanel von Quelle, Informationstext oder Übersetzungstext „Dramensatz“ einschalten. Dann ist jede Textzeile ein Vers:</p>
 <table>
 <tr><th>Schreibweise</th><th>Wirkung</th></tr>
 <tr><td><code>Pylades | Wo ist sie? dass ich …</code></td><td>Sprecher in Kapitälchen in eigener Spalte (Breite: „Sprecherspalte“), daneben der Vers</td></tr>
@@ -191,7 +191,8 @@ a{color:var(--acc)}
 <h3>Medien und Code</h3>
 <table>
 <tr><th></th><th>Baustein</th><th>Wozu</th><th>Felder im Seitenpanel</th><th>Umbruch</th></tr>
-<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></td><td><b>Bild</b><br><code>bild</code></td><td>Bild mit Titel und Bildnachweis</td><td>Bilddatei · Größe (Anteil der Blockbreite) · Titel · Urheber · Lizenz · Quelle</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></td><td><b>Bild</b><br><code>bild</code></td><td>Bild mit Titel und Bildnachweis; zuschneiden, Qualitätsstufe</td><td>Bilddatei · Skizze · Zuschneiden · Verkleinern · Größe (Anteil der Blockbreite) · Titel · Urheber · Lizenz · Quelle</td><td>–</td></tr>
+<tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3-6 5 2 8-3s4 1 7-4"/><path d="M15 4l5 5-9 9H6v-5z" stroke-opacity=".45"/></svg></td><td><b>Skizze</b><br><code>bild</code></td><td>Zeichnung mit Maus, Finger oder Stift (wird als Bild gespeichert)</td><td>wie Bild</td><td>–</td></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="9" height="7" rx="1"/><path d="M4 15h16M4 19h11"/></svg></td><td><b>Bildnachweise</b><br><code>bildnachweise</code></td><td>Liste aller Bildnachweise</td><td>–</td><td>ja</td></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 10h16M4 14.5h16M10 5v14"/></svg></td><td><b>Tabelle</b><br><code>tabelle</code></td><td>Tabelle mit Kopfzeile und Beschriftung</td><td>Zellen (Zeile pro Zeile, Spalten mit |) · erste Zeile als Kopf · Titel · Beschriftung „Tabelle n“</td><td>ja</td></tr>
 <tr><td class="sym"><svg class="sym" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></td><td><b>QR-Code</b><br><code>qr</code></td><td>QR-Code mit Link und Erklärung</td><td>Inhalt / Link · Größe (mm) · Text daneben · Standard-Erklärung</td><td>–</td></tr>
@@ -217,6 +218,14 @@ a{color:var(--acc)}
 </table>
 
 
+<h3 id="bilder">Bilder: Qualität, Zuschneiden, Skizzen (ab 0.7.0)</h3>
+<ul>
+  <li><b>Qualitätsstufe:</b> In den Dokument-Einstellungen (nichts ausgewählt) unter „Bilder“ legst du fest, wie neue Bilder gespeichert werden: <b>niedrig</b> (lange Kante 1000 px, JPEG 60 %), <b>normal</b> (2000 px, JPEG 82 %, Standard) oder <b>original</b> (unverändert). Ein Handyfoto schrumpft so von mehreren MB auf etwa 100–500 KB. Bilder mit Transparenz bleiben PNG.</li>
+  <li><b>Verkleinern:</b> Im Seitenpanel eines Bildes stehen Größe und Stufe; „Verkleinern“ bringt es auf eine niedrigere Stufe. Unter „Bilder“ verkleinert ein Knopf alle Bilder auf einmal. Das Original wird nicht mitgespeichert – zurück auf „original“ geht nur durch erneutes Einfügen (oder Rückgängig).</li>
+  <li><b>Zuschneiden:</b> „✂ Zuschneiden …“ öffnet das Bild mit einem Rahmen: an den acht Griffen ziehen oder den Rahmen verschieben, Seitenverhältnis frei, 4:3, 3:2, 16:9, 1:1 oder 3:4. Das Bild selbst bleibt unverändert, der Zuschnitt lässt sich jederzeit ändern oder entfernen. Beim Verkleinern wird ein Zuschnitt eingerechnet (der Rand fällt weg). Im DOCX ist das Bild fest zugeschnitten.</li>
+  <li><b>Skizze:</b> Kachel „Skizze“ in der Palette oder „✎ Skizze zeichnen …“ im Seitenpanel eines Bildes. Werkzeuge wie in Terbsidian: Schwarz, Rot, Grün, Strich schmal/normal, ↶ ↷ (<kbd>Strg</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd>), „alles löschen“, dazu der <b>Radierer</b> (Striche antippen oder überstreichen) und ein Hilfsraster (Karo, Linien, leer – wird nicht gespeichert). <kbd>Strg</kbd>+<kbd>Enter</kbd> übernimmt, <kbd>Esc</kbd> bricht ab. Mit Maus, Finger und Stift; wird ein Stift erkannt, zählen Fingerberührungen nicht (Handballen).</li>
+  <li>Die Skizze wird als kleine SVG gespeichert, auf das Gezeichnete zugeschnitten, und bleibt bearbeitbar: <b>Doppelklick</b> auf die Skizze oder „✎ Skizze bearbeiten …“. Größe, Titel, Bildnachweis und Zuschnitt gelten wie bei Bildern. Skizzen aus Terbsidian (<code>data-terbsidian-sketch</code>) lassen sich als .svg einfügen und ebenfalls bearbeiten.</li>
+</ul>
 <h2 id="umbruch">8. Seiten &amp; Umbruch</h2>
 <ul>
   <li>Die Vorschau setzt echte Seiten (A4 hoch/quer, Folie 4:3/16:9) mit Schulkopf und Fuß „Seite x/y“.</li>
@@ -279,7 +288,7 @@ a{color:var(--acc)}
     "seed": 1, "loesung": false, "lochhilfe": false, "schule": "Musterschule", "kurs": "", "schuljahr": "", "kopfrechts": "" },
   "zeilen": [ { "id": "z1", "ausrichtung": "oben",
     "bloecke": [ { "id": "b1", "typ": "text", "spalte": 1, "breite": 8, "text": "…" } ] } ],
-  "medien": { "m1": { "name": "bild.png", "typ": "image/png", "daten": "&lt;base64&gt;" } } }</pre>
+  "medien": { "m1": { "name": "bild.jpg", "typ": "image/jpeg", "daten": "&lt;base64&gt;", "b": 1500, "h": 2000, "stufe": "normal" } } }</pre>
 <ul>
   <li><code>seitenformat</code>: a4hoch, a4quer, folie43, folie169 · <code>schrift</code>: standard, serifen, grundschule · <code>anrede</code>: du, sie · <code>farbe</code>: gruen, blau, rot, orange, grau.</li>
   <li>Jeder Block hat <code>id</code> (eindeutig), <code>typ</code>, <code>spalte</code> (1–8), <code>breite</code> (1–8), optional <code>sichtbar</code> (immer, ab, lsg) und <code>seed</code>. Die weiteren Felder je Typ stehen in der Tabelle in Abschnitt 7.</li>
@@ -301,7 +310,7 @@ a{color:var(--acc)}
 AUFBAU
 { "format": "tblatt", "version": 1,
   "einstellungen": { "seitenformat": "a4hoch", "anrede": "du", "schrift": "standard", "farbe": "gruen", "seed": 1,
-    "loesung": false, "lochhilfe": false, "schule": "", "kurs": "", "schuljahr": "", "kopfrechts": "" },
+    "loesung": false, "lochhilfe": false, "schule": "", "kurs": "", "schuljahr": "", "kopfrechts": "", "bildqualitaet": "normal" },
   "zeilen": [ { "id": "z1", "ausrichtung": "oben", "bloecke": [ { "id": "b1", "typ": "kopf", "spalte": 1, "breite": 8, … } ] } ],
   "medien": {} }
 
@@ -327,7 +336,7 @@ linien: anzahl 4, abstand 9, loesung "" | karo: hoehe 40, kaestchen 5, loesung |
 hinweis: titel, text | definition: begriff, text | klebezettel: text | sprechblase: text | zitat: text, autor
 info: titel, text, spalten 1, zeilen 0, zeilenabstand 1, anmspalten 2, markierung false, start 1 (erste Zeilennummer), drama false (Dramensatz), sprecherbreite 23 (mm)
 quelle: titel, nachweis, text, spalten 1, zeilen 5 (Zeilenzählung alle n Zeilen, 0 = aus), zeilenabstand 1, anmspalten 2, markierung false, start 1 (erste Zeilennummer), drama false (Dramensatz), sprecherbreite 23 (mm)
-  → Dramensatz (drama true, ab TERBiBLATT 0.6.0): eine Textzeile = ein Vers. "Name | Vers" (Sprecher in eigener Spalte), "| Vers" (ohne Sprecher), "> Regieanweisung" (kursiv, nicht gezählt), "| + Halbvers" (zweite Hälfte einer Antilabe, beginnt unter dem Ende des vorigen Verses, nicht gezählt). Verszahl rechts; mit start die Originalverszählung (z. B. start 1532, zeilen 5 → 1535, 1540 …).
+  → Dramensatz (drama true, ab TERBiBLATT 0.7.0): eine Textzeile = ein Vers. "Name | Vers" (Sprecher in eigener Spalte), "| Vers" (ohne Sprecher), "> Regieanweisung" (kursiv, nicht gezählt), "| + Halbvers" (zweite Hälfte einer Antilabe, beginnt unter dem Ende des vorigen Verses, nicht gezählt). Verszahl rechts; mit start die Originalverszählung (z. B. start 1532, zeilen 5 → 1535, 1540 …).
 uebersetzung: text, zeilen 5, zeilenabstand 1.5, einzug 12, anmspalten 2, markierung false, start 1 (erste Zeilennummer), drama false (Dramensatz), sprecherbreite 23 (mm)
 luecken: text mit [[…]], wortliste true, lueckenbreite ""
 kurzantwort: eintraege [["sunt","3. P., Pl."], …] (Vorgabe, Lösung), spalten 2, reihenfolge "spalten" | "zeilen", nummerierung "a" | "1" | "keine", mischen false, vorgabebreite "" (mm), abstand 9
@@ -343,7 +352,7 @@ formel: latex | graph: funktionen ["x^2/4"], x "-5:5", y "", leer false, groesse
 wertetabelle: funktion "x^2", xwerte "-2:2", name "y" | rechnen: anzahl 10, art plus|minus|mal|geteilt|gemischt, bis 100, faktor 10, spalten 2
 zahlenstrahl: von 0, bis 20, schritt 1, beschriftung 5, leer false | koordinatensystem: x "-5:5", y "-5:5", einheit 5
 qr: inhalt "https://…", groesse 25, text "", erklaerung false
-bild: medium "" (Bilder fügt die Lehrkraft im Editor ein), groesse 1, titel, urheber, lizenz, quelle | bildnachweise: –
+bild: medium "" (Bilder und Skizzen fügt die Lehrkraft im Editor ein), groesse 1, zuschnitt null | {x, y, b, h, v} (Anteile 0–1 am Bild, v = Seitenverhältnis des Ausschnitts), titel, urheber, lizenz, quelle | bildnachweise: –
 erwartungshorizont, punktefeld, trennlinie, neueseite: keine Felder | abstand: hoehe 10
 notenspiegel: stufe "sek1" | "sek2", prozent "", liste "" | glueckauf: oben "", text "Glück auf!", groesse 22, ausrichtung "mitte"
 
@@ -366,14 +375,14 @@ document.getElementById("kopiere-prompt").addEventListener("click", function () 
   <li>Mehrspaltige Quellen und Infotexte bleiben ganz; lange Texte einspaltig setzen.</li>
   <li>Silbentrennung macht der Browser (Deutsch); Chrome und Edge unter Windows trennen zuverlässig.</li>
   <li>Beim Wechsel der Adresse (Doppelklick ↔ localhost ↔ GitHub Pages) hat der Browser jeweils eigenen Speicher – Dokumente als Datei mitnehmen.</li>
-  <li>Bilder werden in die Datei eingebettet; viele Fotos machen sie groß. Vorher verkleinern lohnt sich.</li>
+  <li>Bilder werden in die Datei eingebettet. Mit der Qualitätsstufe „normal“ oder „niedrig“ (ab 0.7.0) bleibt die Datei klein; „original“ nur, wenn es auf jedes Detail ankommt.</li>
   <li>Kreuzworträtsel: Wörter ohne gemeinsamen Buchstaben werden als Hinweis gemeldet; Suchsel: bei Platzmangel „Größe“ erhöhen.</li>
 </ul>
 
 <h2 id="lizenz">16. Lizenz</h2>
 <p>TERBiBLATT · © 2026 DocTERBi (TERBi Teaching) · freie Bildungsressource unter der GNU General Public License v3.0 (<code>GPL-3.0-only</code>, siehe <code>LICENSE</code>). Mitgelieferte Bibliotheken: KaTeX (MIT), highlight.js (BSD-3-Clause), qrcode-generator (MIT), docx (MIT) – Lizenztexte in <code>THIRD-PARTY-LICENSES.txt</code>.</p>
 
-<footer>TERBiBLATT 0.6.0 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
+<footer>TERBiBLATT 0.7.0 · Handbuch · © 2026 DocTERBi (TERBi Teaching) ☺ · GPL-3.0</footer>
 </div>
 </body>
 </html>

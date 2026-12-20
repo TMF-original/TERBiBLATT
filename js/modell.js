@@ -1,7 +1,7 @@
 /* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
 /* TERBiBLATT – Datenmodell, Bausteinkatalog, Helfer */
 var TS = window.TS || (window.TS = {});
-TS.VERSION = "0.6.0";
+TS.VERSION = "0.7.0";
 TS.modell = (function () {
   var zaehler = Date.now() % 100000;
   function neueId(p) { zaehler++; return (p || "b") + zaehler.toString(36) + Math.floor(Math.random() * 1296).toString(36); }
@@ -77,9 +77,10 @@ TS.modell = (function () {
     suchsel: { name: "Suchsel", gruppe: 3, umbruch: false, d: { feld: 6.5, groesse: 12, richtungen: "normal", woerter: [{ wort: "Atrium", hinweis: "" }, { wort: "Therme", hinweis: "" }, { wort: "Villa", hinweis: "" }] },
       f: [{ k: "woerter", l: "Wörter (WORT = Hinweis)", t: "zeilen", z: "woerter" }, { k: "groesse", l: "Größe", t: "zahl" },
         { k: "richtungen", l: "Richtungen", t: "wahl", w: [["einfach", "→ ↓"], ["normal", "→ ↓ ↘"], ["alle", "alle acht"]] }, { k: "feld", l: "Kästchen (mm)", t: "zahl" }] },
-    bild: { name: "Bild", gruppe: 4, umbruch: false, d: { medium: "", groesse: 1, titel: "", urheber: "", lizenz: "", quelle: "" },
+    bild: { name: "Bild", gruppe: 4, umbruch: false, d: { medium: "", groesse: 1, zuschnitt: null, titel: "", urheber: "", lizenz: "", quelle: "" },
       f: [{ k: "medium", l: "Bilddatei", t: "bild" }, { k: "groesse", l: "Größe (Anteil der Blockbreite)", t: "zahl" }, { k: "titel", l: "Titel", t: "text" },
         { k: "urheber", l: "Urheber", t: "text" }, { k: "lizenz", l: "Lizenz", t: "text" }, { k: "quelle", l: "Quelle", t: "text" }] },
+    skizze: { name: "Skizze", gruppe: 4, umbruch: false, alsTyp: "bild", d: { medium: "", groesse: 0.5, zuschnitt: null, titel: "", urheber: "", lizenz: "", quelle: "" }, f: [] },
     bildnachweise: { name: "Bildnachweise", gruppe: 4, umbruch: true, d: {}, f: [] },
     tabelle: { name: "Tabelle", gruppe: 4, umbruch: true, d: { titel: "", beschriftung: true, kopfzeile: true, zellen: [["Spalte 1", "Spalte 2"], ["", ""], ["", ""]] },
       f: [{ k: "zellen", l: "Zellen (Zeile pro Zeile, Spalten mit |)", t: "zeilen", z: "zellen" }, { k: "kopfzeile", l: "erste Zeile als Kopf", t: "bool" },
@@ -126,7 +127,7 @@ TS.modell = (function () {
     quelle: "Material M1, M2 … mit Zeilennummern, Anmerkungen und Nachweis; auch Dramentext mit Sprechern und Verszählung", uebersetzung: "Übersetzungstext mit Zeilennummern und Vokabelangaben",
     luecken: "Lückentext mit gemischter Wortliste", kurzantwort: "Vorgaben mit Antwortlinie, z. B. Formen bestimmen (Vorgabe | Lösung)", auswahl: "Ankreuzaufgabe (Multiple Choice)", wahrfalsch: "Aussagen als wahr oder falsch ankreuzen",
     zuordnung: "Begriffe per Linie zuordnen (rechte Seite gemischt)", reihenfolge: "Schritte gemischt, Reihenfolge nummerieren",
-    kreuzwort: "Kreuzworträtsel aus Wörtern und Hinweisen", suchsel: "Buchstabengitter mit versteckten Wörtern", bild: "Bild mit Titel und Bildnachweis",
+    kreuzwort: "Kreuzworträtsel aus Wörtern und Hinweisen", suchsel: "Buchstabengitter mit versteckten Wörtern", bild: "Bild mit Titel und Bildnachweis; zuschneiden, Qualitätsstufe", skizze: "Zeichnung mit Maus, Finger oder Stift (wird als Bild gespeichert)",
     bildnachweise: "Liste aller Bildnachweise", tabelle: "Tabelle mit Kopfzeile und Beschriftung", qr: "QR-Code mit Link und Erklärung",
     code: "Programmcode mit Hervorhebung, Zeilennummern und §Lücken§", formel: "abgesetzte Formel (LaTeX)", graph: "Funktionsgraphen im Koordinatensystem",
     wertetabelle: "Wertetabelle, Werte im Lösungsblatt", rechnen: "zufällige Rechenaufgaben", zahlenstrahl: "Zahlenstrahl mit Teilstrichen",
@@ -150,7 +151,7 @@ TS.modell = (function () {
   };
   function kopie(o) { return JSON.parse(JSON.stringify(o)); }
   function neuerBlock(typ, breite) {
-    var def = T[typ]; var b = kopie(def.d); b.id = neueId("b"); b.typ = typ;
+    var def = T[typ]; var b = kopie(def.d); b.id = neueId("b"); b.typ = def.alsTyp || typ;
     b.spalte = 1; b.breite = breite || def.standardBreite || 8;
     return b;
   }
@@ -158,7 +159,7 @@ TS.modell = (function () {
   function neuesDokument() {
     return {
       format: "tblatt", version: 1,
-      einstellungen: { seitenformat: "a4hoch", anrede: "du", schrift: "standard", farbe: "gruen", seed: 1, loesung: false, lochhilfe: false, schule: "Musterschule", kurs: "", schuljahr: "", kopfrechts: "" },
+      einstellungen: { seitenformat: "a4hoch", anrede: "du", schrift: "standard", farbe: "gruen", seed: 1, loesung: false, lochhilfe: false, schule: "Musterschule", kurs: "", schuljahr: "", kopfrechts: "", bildqualitaet: "normal" },
       zeilen: [neueZeile([neuerBlock("kopf")]), neueZeile([neuerBlock("aufgabe")])],
       medien: {}
     };

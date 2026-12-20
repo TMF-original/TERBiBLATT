@@ -382,7 +382,7 @@ TS.bloecke = (function () {
   // ---------------------------------------------------------------- Medien
   R.bild = function (b, ctx) {
     var d = el("div", "ts-bild"), m = ctx.doc.medien[b.medium];
-    if (m) { var img = el("img"); img.src = "data:" + m.typ + ";base64," + m.daten; img.style.width = Math.min(1, +b.groesse || 1) * 100 + "%"; d.appendChild(img); }
+    if (m) d.appendChild(TS.bilder.bildElement(m, b.zuschnitt, Math.min(1, +b.groesse || 1) * 100));
     else d.appendChild(el("div", "ts-bild-leer", "Bild wählen"));
     if (b.titel) d.appendChild(el("div", "ts-bild-titel", M.inline(b.titel, {})));
     var ang = bildangabe(b); if (ang) d.appendChild(el("div", "ts-bild-angabe", M.esc(ang)));

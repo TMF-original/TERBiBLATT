@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.7.0 – 20.12.2026
+- Bilder: **Qualitätsstufen** niedrig (1000 px, JPEG 60 %), normal (2000 px, JPEG 82 %, Standard) und original. Neue Bilder werden beim Einfügen auf die Stufe aus den Dokument-Einstellungen gebracht (`bildqualitaet`); im Seitenpanel Größe, Stufe und „Verkleinern“, in den Dokument-Einstellungen Gesamtgröße und „Alle Bilder verkleinern“. Bilder mit Transparenz bleiben PNG; ein Bild wird nie größer als vorher.
+- Bilder: **Zuschneiden** mit Rahmen, acht Griffen und Seitenverhältnis (frei, 4:3, 3:2, 16:9, 1:1, 3:4). Der Zuschnitt (`zuschnitt`) ändert das Bild nicht und lässt sich jederzeit entfernen; DOCX enthält das zugeschnittene Bild.
+- Neuer Baustein **Skizze** (wird als Bild gespeichert): Zeichenfläche nach dem Vorbild von Terbsidian mit drei Farben, zwei Strichbreiten, Rückgängig/Wiederholen, „alles löschen“, neu mit Radierer und Hilfsraster. Mit Maus, Touch und Stift (Handballen-Erkennung). Skizzen bleiben als SVG bearbeitbar (Doppelklick); im DOCX als PNG.
+- Beispiel: Foto „Bratkartoffeln mit Speck und Zwiebeln“ in der Stufe „niedrig“ über drei Spalten.
+- Neue Datei `js/bilder.js`; Prompt für KI-Sprachmodelle ergänzt.
+
 ## 0.6.0 – 20.12.2026
 - Quelle, Informationstext und Übersetzungstext: neues Feld „erste Zeilennummer“ (`start`) – Zeilenzählung beginnt bei einer beliebigen Zahl, z. B. Originalverszählung eines Auszugs.
 - Neuer Dramensatz (`drama`, `sprecherbreite`): eine Textzeile = ein Vers; `Name | Vers` setzt den Sprecher in Kapitälchen in eine eigene Spalte, `| Vers` setzt die Replik fort, `> Text` ist eine Regieanweisung (kursiv, nicht gezählt), `| + Halbvers` die zweite Hälfte einer Antilabe (beginnt unter dem Ende des vorigen Verses, nicht gezählt). Jeder Vers zählt genau einmal, Verszahl rechtsbündig – wie das Makro `\V` der tutorski-Klausuren.
