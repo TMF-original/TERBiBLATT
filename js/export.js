@@ -207,20 +207,34 @@ TS.export = (function () {
     });
   }
   function htmlInteraktiv(doc) {
+    interaktivText(doc).then(function (t) {
+      TS.herunterladen(new Blob([t], { type: "text/html" }), TS.dateiname(" - interaktiv.html"));
+      meldung("Interaktives HTML exportiert.");
+    }).catch(function (e) { meldung("HTML-Export fehlgeschlagen: " + e.message); });
+  }
+  // Vorschau zum Ausprobieren: dieselbe Datei wie der Export, im Fenster ueber dem Editor
+  function testen(doc) {
+    var dlg = document.getElementById("testfenster"), rahmen = document.getElementById("testrahmen");
+    meldung("Vorschau wird erstellt …");
+    interaktivText(doc).then(function (t) {
+      rahmen.srcdoc = t;
+      if (!dlg.open) dlg.showModal();
+      meldung("");
+    }).catch(function (e) { meldung("Vorschau fehlgeschlagen: " + e.message); });
+  }
+  function interaktivText(doc) {
     var bereich = document.getElementById("satzbereich");
     TS.seiten.setzen(doc, false, bereich, { lsgDaten: true });
     var inhalt = '<div class="' + bereich.className + '" style="' + (bereich.getAttribute("style") || "") + '">' + bereich.innerHTML + "</div>";
     bereich.innerHTML = "";
     var geo = TS.seiten.geometrie(doc.einstellungen), titel = M.esc(TS.dateiname(""));
-    ladeStile().then(function (st) {
-      var t = "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"generator\" content=\"TERBiBLATT " + TS.VERSION + "\">\n<title>" + titel + "</title>\n" +
+    return ladeStile().then(function (st) {
+      return "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"generator\" content=\"TERBiBLATT " + TS.VERSION + "\">\n<title>" + titel + "</title>\n" +
         "<style>" + st.katex + "</style>\n<style>" + st.blatt + "</style>\n<style>" + I_CSS + "\n@page{size:" + geo.w + "mm " + geo.h + "mm;margin:0}</style>\n</head>\n<body>\n" +
         '<div class="i-leiste"><b>' + titel + '</b><span class="i-hinweis">Zum Drucken Lösungen ausblenden</span><button id="i-lsg" class="haupt" type="button">Lösungen einblenden</button><button id="i-leeren" type="button">Alles leeren</button></div>\n' +
         '<div class="i-sperre">Drucken ist nur ohne eingeblendete Lösungen möglich. Bitte zuerst „Lösungen ausblenden“ wählen.</div>\n' +
         inhalt + "\n<script>(" + iSkript.toString() + ")();<\/script>\n</body>\n</html>\n";
-      TS.herunterladen(new Blob([t], { type: "text/html" }), TS.dateiname(" - interaktiv.html"));
-      meldung("Interaktives HTML exportiert.");
-    }).catch(function (e) { meldung("HTML-Export fehlgeschlagen: " + e.message); });
+    });
   }
   // ---------------------------------------------------------------- DOCX
   function ladeDocx() {
@@ -587,5 +601,5 @@ TS.export = (function () {
       return D.Packer.toBlob(dokument);
     });
   }
-  return { pdf: pdf, html: html, htmlInteraktiv: htmlInteraktiv, docx: docx };
+  return { pdf: pdf, html: html, htmlInteraktiv: htmlInteraktiv, testen: testen, docx: docx };
 })();

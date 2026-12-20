@@ -45,6 +45,7 @@
   </div>
   <div class="gruppe" id="dateistatus"></div>
   <div class="gruppe rechts">
+    <button data-aktion="testen" class="test-knopf" title="Interaktive Elemente (Suchsel, Lücken, Kästchen …) ausprobieren – das Blatt bleibt unverändert">▶ Testen</button>
     <button data-aktion="pdf" title="Drucken bzw. als PDF speichern (Strg+P)">PDF</button>
     <button data-aktion="html" title="Als HTML-Datei exportieren">HTML</button>
     <button data-aktion="htmli" title="Interaktives HTML zum Ausfüllen am Gerät, mit einblendbaren Lösungen">HTML interaktiv</button>
@@ -64,6 +65,10 @@
 <div id="meldung"></div>
 <input type="file" id="dateiwahl" accept=".tblatt,.tski,.json,application/json" hidden>
 <input type="file" id="bildwahl" accept="image/*" hidden>
+<dialog id="testfenster">
+  <div class="test-kopf"><b>Interaktiv testen</b><span>So sehen die SuS das Blatt im Export „HTML interaktiv“. Eingaben hier ändern das Blatt nicht.</span><button data-aktion="testneu" title="Vorschau mit dem aktuellen Stand neu erstellen">Neu laden</button><button data-aktion="testzu" class="haupt" title="Schließen (Esc)">Schließen</button></div>
+  <iframe id="testrahmen" title="Interaktive Vorschau"></iframe>
+</dialog>
 <dialog id="hilfe">
   <h2><b>TERBi</b>BLATT – Kurzhilfe</h2>
   <ul>
@@ -72,6 +77,7 @@
     <li><b>Text bearbeiten:</b> Doppelklick auf den Text. Strg+Enter oder Klick daneben übernimmt, Esc verwirft.</li>
     <li><b>Breite und Lage:</b> Griffe am ausgewählten Block ziehen (8 Spalten), am Griff ⠿ verschieben.</li>
     <li><b>Seitenpanel:</b> linke Kante ziehen oder oben „schmal/breit“ wählen.</li>
+    <li><b>▶ Testen:</b> zeigt das Blatt so, wie die SuS es im Export „HTML interaktiv“ sehen – Suchsel, Lücken und Kästchen ausprobieren, Lösungen ein- und ausblenden. Das Blatt bleibt dabei unverändert.</li>
     <li><b>Datei:</b> Eine geöffnete oder gespeicherte <code>.tblatt</code>-Datei wird beobachtet. Ändert sie sich auf der Festplatte (z. B. durch Claude), lädt der Editor sie neu. Mit Auto-Speichern steht in der Datei immer der aktuelle Stand.</li>
     <li><b>Tasten:</b> Strg+S, Strg+O, Strg+P, Strg+Z/Y, Strg+D, Entf, Esc, Bild ↑/↓.</li>
   </ul>

@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.2 – 20.12.2026
+- Neuer Knopf „▶ Testen“: zeigt das interaktive HTML in einem Fenster über dem Editor zum Ausprobieren (Suchsel, Lücken, Kästchen, Lösungen ein-/ausblenden), mit „Neu laden“ und „Schließen“. Das Blatt bleibt unverändert; Strg+P druckt dort die Vorschau.
+
 ## 0.4.1 – 19.12.2026
 - HTML interaktiv: Wörter im Suchsel markieren – vom ersten bis zum letzten Buchstaben ziehen oder Anfang und Ende anklicken; rastet waagerecht, senkrecht oder diagonal ein. Klick auf eine Markierung entfernt sie, Esc bricht ab. Markierungen bleiben beim Einblenden der Lösungen stehen, werden mitgedruckt und von „Alles leeren“ entfernt.
 

@@ -789,17 +789,24 @@ var TS = window.TS || (window.TS = {});
     pdf: function () { schliesseEditor(true); TS.export.pdf(S.doc, S.modus === "lsg"); },
     html: function () { schliesseEditor(true); TS.export.html(S.doc, S.modus === "lsg"); },
     htmli: function () { schliesseEditor(true); TS.export.htmlInteraktiv(S.doc); },
+    testen: function () { schliesseEditor(true); TS.export.testen(S.doc); },
+    testneu: function () { TS.export.testen(S.doc); },
+    testzu: function () { var d = document.getElementById("testfenster"); d.close(); document.getElementById("testrahmen").srcdoc = ""; },
     docx: function () { schliesseEditor(true); TS.export.docx(S.doc, S.modus === "lsg"); },
     beispiel: function () { if (!confirm("Beispiel laden? Das aktuelle Dokument wird ersetzt (Rückgängig ist möglich).")) return; aendern(function () { S.doc = TS.beispiel(); S.auswahl = null; }, null, true); handleSetzen(null); nachLaden(); },
     hilfe: function () { $("#hilfe").showModal(); },
     handbuch: function () { window.open("handbuch.html", "_blank"); }
   };
-  $$("#leiste [data-aktion]").forEach(function (b) { b.addEventListener("click", function () { AKTIONEN[b.getAttribute("data-aktion")](); }); });
+  $$("#leiste [data-aktion], #testfenster [data-aktion]").forEach(function (b) { b.addEventListener("click", function () { AKTIONEN[b.getAttribute("data-aktion")](); }); });
   $$("#modus button").forEach(function (b) { b.addEventListener("click", function () { S.modus = b.getAttribute("data-modus"); $$("#modus button").forEach(function (x) { x.classList.toggle("an", x === b); }); satz(); }); });
   $$("#ansicht button").forEach(function (b) { b.addEventListener("click", function () { S.ansicht = b.getAttribute("data-ansicht"); $$("#ansicht button").forEach(function (x) { x.classList.toggle("an", x === b); }); $("#seiten").classList.toggle("blaettern", S.ansicht === "blaettern"); seitenAnzeigen(true); }); });
   document.addEventListener("keydown", function (e) {
     var t = e.target, inFeld = t && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable);
     var strg = e.ctrlKey || e.metaKey;
+    if ($("#testfenster").open) { // Vorschau offen: keine Editor-Kuerzel, Drucken druckt die Vorschau
+      if (strg && e.key.toLowerCase() === "p") { e.preventDefault(); $("#testrahmen").contentWindow.print(); }
+      return;
+    }
     if (strg && e.key.toLowerCase() === "s") { e.preventDefault(); speichern(e.shiftKey); return; }
     if (strg && e.key.toLowerCase() === "o") { e.preventDefault(); oeffnen(); return; }
     if (strg && e.key.toLowerCase() === "p") { e.preventDefault(); AKTIONEN.pdf(); return; }
@@ -825,6 +832,7 @@ var TS = window.TS || (window.TS = {});
     panelBreite(S.panelBreite, false);
     palette(); panel(); satz(); dateiStatus();
     if (TS.eastereggs) TS.eastereggs.start();
+    $("#testfenster").addEventListener("close", function () { $("#testrahmen").srcdoc = ""; });
     idbHolen("letzte").then(function (h) { if (h && !S.handle) { S.letzteDatei = h; dateiStatus(); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { satz(); });
     // .tblatt-/.tski-Dateien direkt mit der installierten App oeffnen (und beobachten)
