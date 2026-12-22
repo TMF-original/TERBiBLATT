@@ -2,7 +2,7 @@
 /* TERBiBLATT – Bedienung: Auswahl, Seitenpanel, Inline-Editor, Ziehen, Speichern */
 var TS = window.TS || (window.TS = {});
 (function () {
-  var MO = TS.modell, M = TS.markup, T = MO.TYPEN;
+  var MO = TS.modell, M = TS.markup, T = MO.TYPEN, VK = TS.verknuepfung;
   var SPEICHER = "terbiblatt-dokument", SPEICHER_ALT = "tutorski-editor-dokument";
   var S = { doc: null, auswahl: null, modus: "ab", ansicht: "scroll", seite: 1, zoom: 1, verlauf: [], zukunft: [], letzterSchluessel: null, letzteZeit: 0, handle: null, palZiel: "zeile" };
   TS.S = S;
@@ -53,6 +53,7 @@ var TS = window.TS || (window.TS = {});
     seitenAnzeigen(false);
     vor.scrollTop = scroll;
     auswahlZeigen();
+    verknuepfungInfo();
   }
   // ---------------------------------------------------------------- Seiten, Zoom
   function seitenAnzeigen(scrollen) {
@@ -149,6 +150,7 @@ var TS = window.TS || (window.TS = {});
   function duplizieren() {
     var f = MO.finde(S.doc, S.auswahl); if (!f) return;
     var k = MO.neueIds(MO.kopie(f.block));
+    if (f.block.gehoertzu && !k.gehoertzu) meldung("Die Kopie ist mit keiner Aufgabe verknüpft.");
     aendern(function () {
       if (f.zeile) { k.spalte = 1; k.breite = f.block.breite; S.doc.zeilen.splice(MO.zeileVon(S.doc, f.zeile.id) + 1, 0, MO.neueZeile([k])); }
       else f.liste.splice(f.index + 1, 0, k);
@@ -161,6 +163,7 @@ var TS = window.TS || (window.TS = {});
     aendern(function () {
       f.liste.splice(f.index, 1);
       if (f.zeile && !f.zeile.bloecke.length) S.doc.zeilen.splice(MO.zeileVon(S.doc, f.zeile.id), 1);
+      VK.bereinigen(S.doc);
       S.auswahl = null;
     });
     panel(); palette();
@@ -672,7 +675,9 @@ var TS = window.TS || (window.TS = {});
     });
     p.appendChild(kn);
     def.f.forEach(function (d) { p.appendChild(feldEl(b, d, b.id)); });
-    if (b.typ === "aufgabe") panelTeile(p, b);
+    if (b.typ === "aufgabe") { p.appendChild(el("div", { class: "hinweistext vk-info", id: "vk-info" })); panelTeile(p, b); }
+    else if (VK.moeglich(b)) panelVerknuepfung(p, b);
+    verknuepfungInfo();
     if (f.zeile) {
       p.appendChild(el("h4", { text: "Lage im Raster" }));
       var lage = el("div", { class: "zeile-knoepfe" });
@@ -697,13 +702,66 @@ var TS = window.TS || (window.TS = {});
     sz.appendChild(el("div", { class: "seed-zeile" }, [si, el("button", { text: "🎲", title: "neu mischen", onclick: function () { aendern(function () { b.seed = String(Math.floor(Math.random() * 1e6)); }); panel(); } })]));
     p.appendChild(sz);
   }
+  // Uebung mit Aufgabe oder Teilaufgabe verknuepfen (Punkte und Loesungen wandern automatisch dorthin)
+  function verknuepfe(b, z) {
+    aendern(function () {
+      if (!z) { delete b.gehoertzu; return; }
+      var ziel = z.teil || z.aufgabe;
+      if (!ziel.id) ziel.id = MO.neueId("t");
+      b.gehoertzu = ziel.id;
+    });
+    panel();
+  }
+  function zielName(z, nr) {
+    var t = M.klartext((z.teil || z.aufgabe).titel || (z.teil || z.aufgabe).text || "").replace(/\s+/g, " ").trim();
+    return "Aufgabe " + nr + (z.teil ? " " + String.fromCharCode(97 + z.index) + ")" : "") + (t ? ": " + (t.length > 34 ? t.slice(0, 33) + "…" : t) : "");
+  }
+  function panelVerknuepfung(p, b) {
+    p.appendChild(el("h4", { text: "Verknüpfung mit Aufgabe" }));
+    var liste = VK.ziele(S.doc), id = "vk" + b.id, nr = 0, sel = el("select", { id: id, "data-vk": "ziel" });
+    sel.appendChild(el("option", { value: "", text: "keine Verknüpfung" }));
+    liste.forEach(function (z, i) {
+      if (!z.teil && z.aufgabe.sichtbar !== "lsg") nr++;
+      sel.appendChild(el("option", { value: String(i), text: zielName(z, z.aufgabe.sichtbar === "lsg" ? "(nur Lösungsblatt)" : nr) }));
+      if (b.gehoertzu && z.id === b.gehoertzu) sel.value = String(i);
+    });
+    sel.addEventListener("change", function () { verknuepfe(b, sel.value === "" ? null : liste[+sel.value]); });
+    p.appendChild(el("div", { class: "feld" }, [el("label", { for: id, text: "gehört zu" }), sel]));
+    var d = sel.value === "" && VK.darueber(S.doc, b.id), f = MO.finde(S.doc, b.id);
+    if (d) p.appendChild(el("div", { class: "zeile-knoepfe" }, [el("button", { text: f.eltern ? (d.teil ? "🔗 Mit dieser Teilaufgabe verknüpfen" : "🔗 Mit dieser Aufgabe verknüpfen") : "🔗 Mit Aufgabe darüber verknüpfen",
+      title: "Punkte und Lösungen automatisch in die Aufgabe und den Erwartungshorizont übernehmen", "data-vk": "darueber", onclick: function () { verknuepfe(b, d); } })]));
+    if (sel.value !== "" && VK.auswerten(S.doc, b).einheit) {
+      var ein = el("input", { type: "text", id: id + "je", value: b.punkteje == null ? "1" : b.punkteje, inputmode: "decimal", "data-pfad": "punkteje" });
+      ein.addEventListener("input", function () { aendern(function () { b.punkteje = ein.value; }, b.id + "punkteje"); });
+      p.appendChild(el("div", { class: "feld" }, [el("label", { for: id + "je", text: "Punkte je Element (z. B. 1 oder 0,5)" }), ein]));
+    }
+    p.appendChild(el("div", { class: "hinweistext vk-info", id: "vk-info" }));
+  }
+  // Hinweis im Seitenpanel; laeuft nach jedem Satz mit, damit er beim Tippen stimmt
+  function verknuepfungInfo() {
+    var i = $("#vk-info"), f = i && S.auswahl && MO.finde(S.doc, S.auswahl); if (!f) return;
+    var b = f.block, Z = TS.ausdruck.zahl, auto, t = [];
+    function rechnung(w) { return w.einheit ? w.n + " " + w.einheit + " × " + Z(w.je) + " P. = " + Z(w.punkte) + " P." : (w.text ? "nur Lösungstext" : "noch kein Lösungstext"); }
+    function ziel(o, name) {
+      var a = o.id && auto[o.id]; if (!a) return;
+      t.push(name + "verknüpft: " + a.bloecke.map(function (x) { return T[x.block.typ].name + " (" + rechnung(x.wert) + ")"; }).join(", ") + (MO.gesetzt(o.punkte) ? " – es gelten die " + Z(o.punkte) + " P. von Hand." : ""));
+    }
+    if (b.typ === "aufgabe") {
+      auto = VK.sammeln(S.doc); ziel(b, "");
+      (b.teile || []).forEach(function (x, k) { ziel(x, String.fromCharCode(97 + k) + ") "); });
+    } else if (b.gehoertzu) {
+      var z = VK.ziele(S.doc).filter(function (x) { return x.id === b.gehoertzu; })[0];
+      if (z) { t.push(rechnung(VK.auswerten(S.doc, b))); if (MO.gesetzt((z.teil || z.aufgabe).punkte)) t.push("In der Aufgabe stehen " + Z((z.teil || z.aufgabe).punkte) + " P. von Hand, die haben Vorrang. Feld „Punkte“ dort leeren, dann rechnet TERBiBLATT."); }
+    }
+    i.textContent = t.join("\n");
+  }
   function panelTeile(p, b) {
     p.appendChild(el("h4", { text: "Teilaufgaben" }));
     (b.teile || []).forEach(function (t, i) {
       var box = el("div", { class: "teil-box" });
       box.appendChild(el("h5", {}, [String.fromCharCode(97 + i) + ")", el("span", {}, [
         el("button", { text: "↑", title: "nach oben", onclick: function () { if (i) aendern(function () { var x = b.teile.splice(i, 1)[0]; b.teile.splice(i - 1, 0, x); }); panel(); } }),
-        el("button", { text: "🗑", class: "gefahr", title: "Teilaufgabe löschen", onclick: function () { if (confirm("Teilaufgabe " + String.fromCharCode(97 + i) + ") löschen?")) { aendern(function () { b.teile.splice(i, 1); }); panel(); palette(); } } })])]));
+        el("button", { text: "🗑", class: "gefahr", title: "Teilaufgabe löschen", onclick: function () { if (confirm("Teilaufgabe " + String.fromCharCode(97 + i) + ") löschen?")) { aendern(function () { b.teile.splice(i, 1); VK.bereinigen(S.doc); }); panel(); palette(); } } })])]));
       [{ k: "text", l: "Text", t: "markup" }, { k: "punkte", l: "Punkte", t: "text" }, { k: "erwartung.text", l: "Erwartung", t: "markup" }, { k: "erwartung.punkte", l: "Erwartung: Punkte", t: "text" }].forEach(function (d) {
         box.appendChild(feldEl(t, d, b.id + "t" + i));
       });

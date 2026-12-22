@@ -41,7 +41,7 @@ a{color:var(--acc)}
 <header>
   <img src="icons/logo.png" alt="TERBi Teaching">
   <div><h1><b>TERBi</b>BLATT – Handbuch</h1>
-  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.7.0 · freie Bildungsressource (GPL-3.0)</div></div>
+  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.8.0 · freie Bildungsressource (GPL-3.0)</div></div>
 </header>
 
 <nav class="toc"><b>Inhalt</b>
@@ -137,6 +137,14 @@ a{color:var(--acc)}
   <li><b>Teilaufgaben</b> legst du im Seitenpanel mit „+ Teilaufgabe“ an: Text, Punkte, Erwartung. Mit „Teilaufgaben mischen“ werden sie per Seed gemischt.</li>
   <li><b>Erwartung</b> an Aufgabe und Teilaufgabe füllt den Baustein <i>Erwartungshorizont</i>; die Summe der Punkte bildet die Grundlage für Punktefeld und Notenspiegel.</li>
   <li>Bausteine in einer Aufgabe (Linien, Lösung, Lückentext …) wählst du an und verschiebst sie mit ↑/↓.</li>
+</ul>
+<h3 id="verknuepfen">Übungen mit Aufgaben verknüpfen (ab 0.8.0)</h3>
+<ul>
+  <li>Übung anklicken, im Seitenpanel <b>„Mit Aufgabe darüber verknüpfen“</b> wählen oder unter „gehört zu“ eine Aufgabe oder Teilaufgabe aussuchen. Die Übung darf unter der Aufgabe oder in ihr stehen.</li>
+  <li><b>Punkte:</b> Anzahl der Elemente × „Punkte je Element“ (Standard 1, auch 0,5). Gezählt werden Lücken (Lückentext, Text, Tabelle, Code), Aussagen, richtige Optionen, Paare, Schritte, Einträge, Wörter, Ergebnisse und Werte. Mehrere Übungen an einer Aufgabe werden addiert.</li>
+  <li><b>Lösungen</b> erscheinen automatisch im Erwartungshorizont, unter deinem eigenen Erwartungstext. Lösung, Linien, Karofeld, Schreiblinien, Notenlinien und Leerfeld liefern nur ihren Lösungstext, keine Punkte.</li>
+  <li><b>Vorrang von Hand:</b> Steht im Feld „Punkte“ der Aufgabe etwas, gilt das. Lass es leer, damit TERBiBLATT rechnet. Der Hinweis im Seitenpanel zeigt, was gerade zählt.</li>
+  <li>Eine duplizierte Aufgabe behält die Verknüpfungen ihrer inneren Übungen; eine einzeln duplizierte Übung ist zunächst nicht verknüpft.</li>
 </ul>
 
 <h2 id="bausteine">7. Alle Bausteine</h2>
@@ -292,7 +300,8 @@ a{color:var(--acc)}
 <ul>
   <li><code>seitenformat</code>: a4hoch, a4quer, folie43, folie169 · <code>schrift</code>: standard, serifen, grundschule · <code>anrede</code>: du, sie · <code>farbe</code>: gruen, blau, rot, orange, grau.</li>
   <li>Jeder Block hat <code>id</code> (eindeutig), <code>typ</code>, <code>spalte</code> (1–8), <code>breite</code> (1–8), optional <code>sichtbar</code> (immer, ab, lsg) und <code>seed</code>. Die weiteren Felder je Typ stehen in der Tabelle in Abschnitt 7.</li>
-  <li>Aufgaben enthalten <code>inhalt</code> (Liste von Blöcken) und <code>teile</code> (Liste aus <code>{punkte, text, erwartung: {text, punkte}, inhalt}</code>).</li>
+  <li>Aufgaben enthalten <code>inhalt</code> (Liste von Blöcken) und <code>teile</code> (Liste aus <code>{punkte, text, erwartung: {text, punkte}, inhalt}</code>, optional <code>id</code>).</li>
+  <li>Übungen haben optional <code>gehoertzu</code> (id der Aufgabe oder Teilaufgabe) und <code>punkteje</code> (Punkte je Element), siehe <a href="#verknuepfen">Verknüpfen</a>.</li>
   <li>Blöcke einer Zeile dürfen sich nicht überlappen; fehlende Felder ergänzt der Editor beim Öffnen.</li>
 </ul>
 
@@ -331,6 +340,8 @@ deckblatt: titel, kurs, fach, thema, datum, dauer, hilfsmittel, lehrkraft
 titel / abschnitt / text: text
 aufgabe: titel "", punkte "" (oder Zahl als Text), niveau 0–3, mischen false, text, erwartung {text, punkte}, inhalt [Blöcke], teile [{punkte, text, erwartung {text, punkte}, inhalt [Blöcke]}]
   → Blöcke in "inhalt" sind vollständige Blöcke mit id und typ (ohne spalte/breite) und gehören zur Aufgabe. Teilaufgaben a), b) … über "teile".
+verknüpfte Übungen (ab TERBiBLATT 0.8.0): Übungsblöcke (luecken, text/tabelle mit [[…]], code mit §…§, kurzantwort, auswahl, wahrfalsch, zuordnung, reihenfolge, kreuzwort, suchsel, rechnen, wertetabelle) und Antwortfelder mit Lösung (loesung, linien, karo, schreiblinien, notenlinien, leerfeld) können "gehoertzu": "&lt;id der Aufgabe oder Teilaufgabe&gt;" haben, dazu "punkteje": "1" (Punkte je Lücke, Aussage, Paar …).
+  → Dann punkte und erwartung der Aufgabe leer lassen: TERBiBLATT berechnet die Punkte und übernimmt die Lösungen in den Erwartungshorizont. Eine Teilaufgabe braucht dafür eine eigene eindeutige "id".
 loesung: text, linien 0, platz "" (mm)
 linien: anzahl 4, abstand 9, loesung "" | karo: hoehe 40, kaestchen 5, loesung | schreiblinien: anzahl 3, hoehe 5, loesung | notenlinien: anzahl 2, abstand 2, loesung | leerfeld: hoehe 30, loesung
 hinweis: titel, text | definition: begriff, text | klebezettel: text | sprechblase: text | zitat: text, autor

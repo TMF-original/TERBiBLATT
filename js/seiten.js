@@ -18,18 +18,20 @@ TS.seiten = (function () {
   }
   // ---------------------------------------------------------------- Vorlauf: Nummern, Nachweise, Erwartungen
   function vorlauf(doc, lsg, opt) {
-    var ctx = { doc: doc, lsg: lsg, lsgDaten: !!(opt && opt.lsgDaten), nr: {}, quellenr: {}, tabnr: {}, bildnr: {}, nachweise: [], erwartungen: [], gesamt: MO.gesamtpunkte(doc), fuss: "" };
+    var auto = TS.verknuepfung.sammeln(doc), EW = TS.verknuepfung.erwartung;
+    var ctx = { doc: doc, auto: auto, lsg: lsg, lsgDaten: !!(opt && opt.lsgDaten), nr: {}, quellenr: {}, tabnr: {}, bildnr: {}, nachweise: [], erwartungen: [], gesamt: MO.gesamtpunkte(doc, auto), fuss: "" };
     var a = 0, q = 0, t = 0, bi = 0;
     MO.jedeListe(doc, function (b, liste, i, zeile, eltern) {
       if (!B.sichtbar(b, ctx)) return;
       if (b.typ === "aufgabe") {
         ctx.nr[b.id] = ++a;
-        if (b.erwartung && (String(b.erwartung.text || "").trim() || String(b.erwartung.punkte || "").trim())) ctx.erwartungen.push({ label: String(a), text: b.erwartung.text || "", punkte: b.erwartung.punkte || "" });
+        var ea = EW(b, auto[b.id], (b.teile || []).some(function (te) { return MO.gesetzt(te.punkte) || (te.id && auto[te.id]) || EW(te); }));
+        if (ea) ctx.erwartungen.push({ label: String(a), text: ea.text, punkte: ea.punkte });
         var teile = (b.teile || []).slice();
         if (b.mischen && teile.length > 1) TS.zufall.fuer(doc, b, "mischen").mischen(teile);
         teile.forEach(function (te, j) {
-          if (te.erwartung && (String(te.erwartung.text || "").trim() || String(te.erwartung.punkte || "").trim()))
-            ctx.erwartungen.push({ label: a + String.fromCharCode(97 + j) + ")", text: te.erwartung.text || "", punkte: te.erwartung.punkte || "" });
+          var et = EW(te, te.id && auto[te.id]);
+          if (et) ctx.erwartungen.push({ label: a + String.fromCharCode(97 + j) + ")", text: et.text, punkte: et.punkte });
         });
       }
       if (b.typ === "quelle") ctx.quellenr[b.id] = ++q;

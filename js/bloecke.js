@@ -101,7 +101,7 @@ TS.bloecke = (function () {
     return out;
   }
   R.aufgabe = function (b, ctx) {
-    var nr = ctx.nr[b.id] || "?", punkte = MO.aufgabePunkte(b), eigene = String(b.punkte).trim() !== "";
+    var nr = ctx.nr[b.id] || "?", punkte = MO.aufgabePunkte(b, ctx.auto), eigene = MO.gesetzt(b.punkte) || MO.autoPunkte(b, ctx.auto) > 0;
     var einheiten = [];
     var kopf = el("span", "ts-aufgabe-kopf");
     var rechts = niveau(+b.niveau) + (eigene ? pktfeld(ctx, punkte) : "");
@@ -116,7 +116,7 @@ TS.bloecke = (function () {
     if (b.mischen && teile.length > 1) TS.zufall.fuer(ctx.doc, b, "mischen").mischen(teile);
     teile.forEach(function (t, i) {
       var lab = '<span class="ts-teil-label">' + String.fromCharCode(97 + i) + ")</span>";
-      var pk = String(t.punkte || "").trim() ? '<span class="ts-teil-pkt">(' + A.zahl(t.punkte) + "&thinsp;P.)</span> " : "";
+      var pk = MO.gesetzt(t.punkte) || MO.autoPunkte(t, ctx.auto) > 0 ? '<span class="ts-teil-pkt">(' + A.zahl(MO.gesetzt(t.punkte) ? t.punkte : MO.teilPunkte(t, ctx.auto)) + "&thinsp;P.)</span> " : "";
       var abs = M.absaetze(t.text || "");
       abs.forEach(function (a, j) {
         var p = el("p", "ts-teil", (j === 0 ? lab + pk : "") + M.inline(a.trim(), ctx));
@@ -254,7 +254,7 @@ TS.bloecke = (function () {
       var zeile = [];
       for (var c = 0; c < sp; c++) {
         var i = b.reihenfolge === "zeilen" ? r * sp + c : c * rows + r;
-        zeile.push(i < n ? { nr: nr(i), vorgabe: e[i][0] || "", loesung: e[i][1] || "" } : null);
+        zeile.push(i < n ? { i: i, nr: nr(i), vorgabe: e[i][0] || "", loesung: e[i][1] || "" } : null);
       }
       z.push(zeile);
     }
@@ -519,8 +519,8 @@ TS.bloecke = (function () {
     d.insertAdjacentHTML("beforeend", h);
     return { ganz: d };
   };
-  R.rechnen = function (b, ctx) {
-    var r = TS.zufall.fuer(ctx.doc, b, "rechnen"), arten = ["plus", "minus", "mal", "geteilt"], liste = [];
+  function rechnenListe(doc, b) {
+    var r = TS.zufall.fuer(doc, b, "rechnen"), arten = ["plus", "minus", "mal", "geteilt"], liste = [];
     var bis = Math.max(3, +b.bis || 100), fak = Math.max(2, +b.faktor || 10);
     for (var i = 0; i < (+b.anzahl || 0); i++) {
       var art = b.art === "gemischt" ? arten[r.ganz(0, 3)] : b.art, a, c, e, op;
@@ -528,9 +528,15 @@ TS.bloecke = (function () {
       else if (art === "mal") { a = r.ganz(2, fak); c = r.ganz(2, fak); e = a * c; op = "·"; }
       else if (art === "geteilt") { c = r.ganz(2, fak); e = r.ganz(2, fak); a = c * e; op = ":"; }
       else { e = r.ganz(2, bis); a = r.ganz(1, e - 1); c = e - a; op = "+"; }
-      liste.push('<div class="ts-rechnung"><span class="aufg">' + a + " " + op + " " + c + " =</span>" +
-        '<span class="erg"' + (ctx.lsgDaten ? ' data-lsg="' + e + '"' : "") + ">" + (ctx.lsg ? '<span class="ts-lsgtext">' + e + "</span>" : "") + "</span></div>");
+      liste.push({ a: a, op: op, c: c, e: e });
     }
+    return liste;
+  }
+  R.rechnen = function (b, ctx) {
+    var i, liste = rechnenListe(ctx.doc, b).map(function (x) {
+      return '<div class="ts-rechnung"><span class="aufg">' + x.a + " " + x.op + " " + x.c + " =</span>" +
+        '<span class="erg"' + (ctx.lsgDaten ? ' data-lsg="' + x.e + '"' : "") + ">" + (ctx.lsg ? '<span class="ts-lsgtext">' + x.e + "</span>" : "") + "</span></div>";
+    });
     var sp = Math.max(1, +b.spalten || 2), e2 = [];
     for (i = 0; i < liste.length; i += sp) { var z = el("div", "ts-rechnen-zeile", liste.slice(i, i + sp).join("")); z.style.gridTemplateColumns = "repeat(" + sp + ", 1fr)"; e2.push({ el: z }); }
     return { huelle: plain("ts-rechnen"), einheiten: e2, flach: true };
@@ -621,5 +627,5 @@ TS.bloecke = (function () {
     r.einheiten.forEach(function (u) { (u.ausserhalb ? aussen : h.innen).appendChild(u.el); });
     return aussen;
   }
-  return { render: render, zusammensetzen: zusammensetzen, sichtbar: sichtbar, bildangabe: bildangabe, el: el, kurzantwortRaster: kurzantwortRaster };
+  return { render: render, zusammensetzen: zusammensetzen, sichtbar: sichtbar, bildangabe: bildangabe, el: el, kurzantwortRaster: kurzantwortRaster, rechnenListe: rechnenListe };
 })();

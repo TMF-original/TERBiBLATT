@@ -420,7 +420,7 @@ TS.export = (function () {
           case "abstand": return [leerzeile(+b.hoehe || 5)];
           case "neueseite": return [p([new D.PageBreak()])];
           case "aufgabe": {
-            var nr = ctx.nr[b.id] || "?", pkt = String(b.punkte).trim() !== "" ? (lsg ? "" : "____ / ") + A.zahl(MO.aufgabePunkte(b)) + " P." : "";
+            var nr = ctx.nr[b.id] || "?", pkt = MO.gesetzt(b.punkte) || MO.autoPunkte(b, ctx.auto) > 0 ? (lsg ? "" : "____ / ") + A.zahl(MO.aufgabePunkte(b, ctx.auto)) + " P." : "";
             var niv = +b.niveau > 0 ? "●●●".slice(0, +b.niveau) + "○○○".slice(0, 3 - b.niveau) + "  " : "";
             var abs = M.absaetze(b.text || "");
             var erst = [new Tr({ text: String(nr) + "\t", bold: true, color: akzent, size: hp() })].concat(b.titel ? [new Tr({ text: M.klartext(b.titel), bold: true, size: hp() }), new Tr({ text: "", break: 1 })] : []).concat(runs((abs[0] || "").trim()));
@@ -432,7 +432,7 @@ TS.export = (function () {
             if (b.mischen && teile.length > 1) TS.zufall.fuer(doc, b, "mischen").mischen(teile);
             teile.forEach(function (t, i) {
               var tabs = M.absaetze(t.text || "");
-              k.push(p([new Tr({ text: String.fromCharCode(97 + i) + ")\t", bold: true, size: hp() })].concat(String(t.punkte || "").trim() ? [new Tr({ text: "(" + A.zahl(t.punkte) + " P.) ", color: "777777", size: hp(0.91) })] : []).concat(runs((tabs[0] || "").trim())),
+              k.push(p([new Tr({ text: String.fromCharCode(97 + i) + ")\t", bold: true, size: hp() })].concat(MO.gesetzt(t.punkte) || MO.autoPunkte(t, ctx.auto) > 0 ? [new Tr({ text: "(" + A.zahl(MO.gesetzt(t.punkte) ? t.punkte : MO.teilPunkte(t, ctx.auto)) + " P.) ", color: "777777", size: hp(0.91) })] : []).concat(runs((tabs[0] || "").trim())),
                 { tabStops: [{ type: D.TabStopType.LEFT, position: 850 }], indent: { left: 850, hanging: 340 }, spacing: { before: 60, after: 60 } }));
               tabs.slice(1).forEach(function (a) { k.push(p(runs(a.trim()), { indent: { left: 850 } })); });
               (t.inhalt || []).forEach(function (c) { k = k.concat(eingerueckt(function () { return block(c, breite - 15); }, 850)); });

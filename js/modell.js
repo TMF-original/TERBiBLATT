@@ -1,7 +1,7 @@
 /* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
 /* TERBiBLATT – Datenmodell, Bausteinkatalog, Helfer */
 var TS = window.TS || (window.TS = {});
-TS.VERSION = "0.7.0";
+TS.VERSION = "0.8.0";
 TS.modell = (function () {
   var zaehler = Date.now() % 100000;
   function neueId(p) { zaehler++; return (p || "b") + zaehler.toString(36) + Math.floor(Math.random() * 1296).toString(36); }
@@ -179,16 +179,19 @@ TS.modell = (function () {
     return r;
   }
   function zeileVon(doc, zid) { for (var i = 0; i < doc.zeilen.length; i++) if (doc.zeilen[i].id === zid) return i; return -1; }
-  // Punkte einer Aufgabe: eigene Punkte oder Summe der Teile
+  // Punkte einer Aufgabe: eigene Punkte, sonst verknuepfte Uebungen (auto, siehe verknuepfung.js) plus Summe der Teile
   function zahl(v) { var n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? 0 : n; }
-  function aufgabePunkte(a) {
-    if (String(a.punkte).trim() !== "") return zahl(a.punkte);
-    return (a.teile || []).reduce(function (s, t) { return s + zahl(t.punkte); }, 0);
+  function gesetzt(v) { return v != null && String(v).trim() !== ""; }
+  function autoPunkte(o, auto) { return auto && o.id && auto[o.id] ? auto[o.id].punkte : 0; }
+  function teilPunkte(t, auto) { return gesetzt(t.punkte) ? zahl(t.punkte) : autoPunkte(t, auto); }
+  function aufgabePunkte(a, auto) {
+    if (gesetzt(a.punkte)) return zahl(a.punkte);
+    return (a.teile || []).reduce(function (s, t) { return s + teilPunkte(t, auto); }, autoPunkte(a, auto));
   }
-  function gesamtpunkte(doc) {
-    var s = 0;
-    jedeListe(doc, function (b, l, i, z, eltern) { if (b.typ === "aufgabe") s += aufgabePunkte(b); });
-    return s;
+  function gesamtpunkte(doc, auto) {
+    var s = 0; auto = auto || TS.verknuepfung.sammeln(doc);
+    jedeListe(doc, function (b) { if (b.typ === "aufgabe") s += aufgabePunkte(b, auto); });
+    return Math.round(s * 100) / 100;
   }
   function holen(o, pfad) { return pfad.split(".").reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
   function setzen(o, pfad, v) {
@@ -196,11 +199,16 @@ TS.modell = (function () {
     t.forEach(function (k) { if (o[k] == null || typeof o[k] !== "object") o[k] = {}; o = o[k]; });
     o[last] = v;
   }
-  // Ids neu vergeben (Duplizieren)
+  // Ids neu vergeben (Duplizieren). Verknuepfungen innerhalb der Kopie zeigen auf die Kopie, alle anderen entfallen.
   function neueIds(b) {
-    b.id = neueId("b");
-    (b.inhalt || []).forEach(neueIds);
-    (b.teile || []).forEach(function (t) { (t.inhalt || []).forEach(neueIds); });
+    var karte = {}, alle = [];
+    function neu(o, art) { var n = neueId(art); if (o.id) karte[o.id] = n; o.id = n; }
+    (function lauf(x) {
+      neu(x, "b"); alle.push(x);
+      (x.inhalt || []).forEach(lauf);
+      (x.teile || []).forEach(function (t) { if (t.id) neu(t, "t"); (t.inhalt || []).forEach(lauf); });
+    })(b);
+    alle.forEach(function (x) { if (!x.gehoertzu) return; if (karte[x.gehoertzu]) x.gehoertzu = karte[x.gehoertzu]; else delete x.gehoertzu; });
     return b;
   }
   // Ein Dokument reparieren/ergaenzen (beim Oeffnen)
@@ -220,6 +228,6 @@ TS.modell = (function () {
     return doc;
   }
   return { TYPEN: T, INFO: INFO, GRUPPEN: GRUPPEN, ZEILEN: ZEILEN, neueId: neueId, neuerBlock: neuerBlock, neueZeile: neueZeile, neuesDokument: neuesDokument,
-    jedeListe: jedeListe, finde: finde, zeileVon: zeileVon, aufgabePunkte: aufgabePunkte, gesamtpunkte: gesamtpunkte, zahl: zahl,
+    jedeListe: jedeListe, finde: finde, zeileVon: zeileVon, aufgabePunkte: aufgabePunkte, teilPunkte: teilPunkte, autoPunkte: autoPunkte, gesetzt: gesetzt, gesamtpunkte: gesamtpunkte, zahl: zahl,
     holen: holen, setzen: setzen, kopie: kopie, neueIds: neueIds, normalisieren: normalisieren };
 })();

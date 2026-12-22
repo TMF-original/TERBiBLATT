@@ -1,4 +1,4 @@
-# TERBiBLATT (Version 0.7.0, Stand 2026-12-20)
+# TERBiBLATT (Version 0.8.0, Stand 2026-12-22)
 
 ### Vorwort · Preface
 
@@ -21,6 +21,7 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 
 ## Was TERBiBLATT kann
 
+- **Übungen mit Aufgaben verknüpfen (ab 0.8.0):** Anzahl der Lücken, Aussagen, Paare … wird zur Punktzahl der Aufgabe, die Lösungen stehen automatisch im Erwartungshorizont.
 - **Bilder (ab 0.7.0):** zuschneiden, Qualitätsstufen niedrig / normal / original für kleinere Dateien, Skizzen mit Maus, Finger oder Stift zeichnen und weiterbearbeiten.
 - **47 Bausteine:** Kopf, Deckblatt, Aufgaben mit Teilaufgaben, Punkten und Niveau, Quellen und Übersetzungstexte mit Zeilennummern und Anmerkungen (auch Dramentext mit Sprechern und Originalverszählung), Lückentext, Kurzantworten (z. B. Formen bestimmen), Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Code mit Lücken, Graph, Wertetabelle, Rechenaufgaben, Erwartungshorizont, Notenspiegel und mehr.
 - **Seite im 8-Spalten-Raster.** Blöcke lassen sich in der Breite ziehen und nebeneinanderstellen.
@@ -44,6 +45,7 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 | `js/ausdruck.js` | Termrechner für Graph und Wertetabelle |
 | `js/raetsel.js` | Kreuzworträtsel, Suchsel |
 | `js/bloecke.js` | Darstellung aller Bausteine |
+| `js/verknuepfung.js` | Verknüpfung Übung → Aufgabe: Punkte und Lösungen |
 | `js/seiten.js` | Seitenmaschine (Umbruch, Zeilennummern, Kopf/Fuß) |
 | `js/symbole.js` | Symbole der Palette |
 | `js/editor.js` | Bedienung, Speichern, Datei beobachten |
@@ -94,6 +96,8 @@ deckblatt: titel, kurs, fach, thema, datum, dauer, hilfsmittel, lehrkraft
 titel / abschnitt / text: text
 aufgabe: titel "", punkte "" (oder Zahl als Text), niveau 0–3, mischen false, text, erwartung {text, punkte}, inhalt [Blöcke], teile [{punkte, text, erwartung {text, punkte}, inhalt [Blöcke]}]
   → Blöcke in "inhalt" sind vollständige Blöcke mit id und typ (ohne spalte/breite) und gehören zur Aufgabe. Teilaufgaben a), b) … über "teile".
+verknüpfte Übungen (ab TERBiBLATT 0.8.0): Übungsblöcke (luecken, text/tabelle mit [[…]], code mit §…§, kurzantwort, auswahl, wahrfalsch, zuordnung, reihenfolge, kreuzwort, suchsel, rechnen, wertetabelle) und Antwortfelder mit Lösung (loesung, linien, karo, schreiblinien, notenlinien, leerfeld) können "gehoertzu": "<id der Aufgabe oder Teilaufgabe>" haben, dazu "punkteje": "1" (Punkte je Lücke, Aussage, Paar …).
+  → Dann punkte und erwartung der Aufgabe leer lassen: TERBiBLATT berechnet die Punkte und übernimmt die Lösungen in den Erwartungshorizont. Eine Teilaufgabe braucht dafür eine eigene eindeutige "id".
 loesung: text, linien 0, platz "" (mm)
 linien: anzahl 4, abstand 9, loesung "" | karo: hoehe 40, kaestchen 5, loesung | schreiblinien: anzahl 3, hoehe 5, loesung | notenlinien: anzahl 2, abstand 2, loesung | leerfeld: hoehe 30, loesung
 hinweis: titel, text | definition: begriff, text | klebezettel: text | sprechblase: text | zitat: text, autor

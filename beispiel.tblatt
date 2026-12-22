@@ -170,13 +170,13 @@
    "bloecke": [
     {
      "titel": "",
-     "punkte": "4",
+     "punkte": "",
      "niveau": 2,
      "mischen": false,
      "text": "Ergänze den Lückentext.",
      "erwartung": {
-      "text": "je Lücke 1 P.",
-      "punkte": "4"
+      "text": "",
+      "punkte": ""
      },
      "inhalt": [
       {
@@ -184,6 +184,7 @@
        "wortliste": true,
        "lueckenbreite": "",
        "id": "x9",
+       "gehoertzu": "x10",
        "typ": "luecken",
        "spalte": 1,
        "breite": 8

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.8.0 – 22.12.2026
+- **Übungen mit Aufgaben verknüpfen:** Im Seitenpanel einer Übung „gehört zu“ (alle Aufgaben und Teilaufgaben) oder der Knopf „Mit Aufgabe darüber verknüpfen“. Die Anzahl der Elemente (Lücken, Aussagen, Paare …) mal „Punkte je Element“ ergibt die Punkte der Aufgabe; die Lösungen erscheinen im Erwartungshorizont. Punktefeld und Notenspiegel rechnen mit.
+- Punkte und Lösungen werden laufend berechnet und nicht in die Aufgabe geschrieben. Von Hand gesetzte Punkte haben Vorrang, eigener Erwartungstext bleibt stehen und die Lösungen kommen darunter. Mehrere Übungen an einer Aufgabe werden addiert.
+- Verknüpfbar: Lückentext, Text und Tabelle mit Lücken, Code mit Lücken, Kurzantworten, Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Rechenaufgaben, Wertetabelle; Lösung, Linien, Karofeld, Schreiblinien, Notenlinien und Leerfeld liefern nur den Lösungstext.
+- Duplizieren: Eine kopierte Aufgabe behält ihre inneren Verknüpfungen, eine einzeln kopierte Übung ist nicht verknüpft. Beim Löschen einer Aufgabe entfallen ihre Verknüpfungen.
+- Dateiformat: neue optionale Felder `gehoertzu` und `punkteje` an Übungen, `id` an Teilaufgaben. Vorhandene Dateien bleiben unverändert.
+- Neue Datei `js/verknuepfung.js`; Beispiel und Prompt für KI-Sprachmodelle ergänzt.
+
 ## 0.7.0 – 20.12.2026
 - Bilder: **Qualitätsstufen** niedrig (1000 px, JPEG 60 %), normal (2000 px, JPEG 82 %, Standard) und original. Neue Bilder werden beim Einfügen auf die Stufe aus den Dokument-Einstellungen gebracht (`bildqualitaet`); im Seitenpanel Größe, Stufe und „Verkleinern“, in den Dokument-Einstellungen Gesamtgröße und „Alle Bilder verkleinern“. Bilder mit Transparenz bleiben PNG; ein Bild wird nie größer als vorher.
 - Bilder: **Zuschneiden** mit Rahmen, acht Griffen und Seitenverhältnis (frei, 4:3, 3:2, 16:9, 1:1, 3:4). Der Zuschnitt (`zuschnitt`) ändert das Bild nicht und lässt sich jederzeit entfernen; DOCX enthält das zugeschnittene Bild.
