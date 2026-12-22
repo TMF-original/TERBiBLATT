@@ -41,7 +41,7 @@ a{color:var(--acc)}
 <header>
   <img src="icons/logo.png" alt="TERBi Teaching">
   <div><h1><b>TERBi</b>BLATT – Handbuch</h1>
-  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.8.1 · freie Bildungsressource (GPL-3.0)</div></div>
+  <div class="sub">Arbeitsblätter im Baukastenprinzip · Version 0.9.0 · freie Bildungsressource (GPL-3.0)</div></div>
 </header>
 
 <nav class="toc"><b>Inhalt</b>
@@ -83,7 +83,7 @@ a{color:var(--acc)}
 <h2 id="oberflaeche">2. Die Oberfläche</h2>
 <table>
 <tr><th>Bereich</th><th>Inhalt</th></tr>
-<tr><td>Leiste oben</td><td>Neu, Öffnen, Speichern, Rückgängig/Wiederholen, Arbeitsblatt/Lösungsblatt, Ansicht Scrollen/Blättern, Seitenwahl, Zoom, Dateistatus mit Auto-Speichern, Export PDF/HTML/DOCX, Beispiel, Hilfe.</td></tr>
+<tr><td>Leiste oben</td><td>Neu, Öffnen, Speichern, Schließen, Rückgängig/Wiederholen, Arbeitsblatt/Lösungsblatt, Ansicht Scrollen/Blättern, Seitenwahl, Zoom, Dateistatus mit Auto-Speichern, Export PDF/HTML/DOCX, Beispiel, Hilfe.</td></tr>
 <tr><td>Palette links</td><td>Suchfeld, „Zuletzt genutzt“ und die Bausteine nach Gruppen. Gruppen klappen per Klick auf und zu. Der Pfeil <b>‹</b> klappt die Palette zu einer schmalen Leiste ein.</td></tr>
 <tr><td>Seiten in der Mitte</td><td>Die fertig gesetzten Seiten, genau so, wie sie gedruckt werden. Hier wird ausgewählt, bearbeitet und verschoben.</td></tr>
 <tr><td>Seitenpanel rechts</td><td>Einstellungen des ausgewählten Bausteins; ohne Auswahl die Dokument-Einstellungen (Format, Farbe, Schrift, Anrede, Schulkopf, Seed). Die Breite lässt sich an der linken Kante ziehen (Doppelklick: schmal/breit) oder oben mit <b>schmal</b>/<b>breit</b> wählen.</td></tr>
@@ -253,13 +253,16 @@ a{color:var(--acc)}
 
 <h2 id="datei">10. Speichern, Öffnen &amp; Datei beobachten</h2>
 <ul>
-  <li>Das Dokument wird laufend im Browser gesichert und ist beim nächsten Start wieder da.</li>
+  <li><b>Ein Blatt je Tab (ab 0.9.0):</b> „Neu“, „Öffnen“ und „Beispiel“ ersetzen nie ein offenes Blatt, sondern öffnen einen neuen Tab. Ist kein Blatt offen (oder nur ein unverändertes neues), wird derselbe Tab benutzt. Dateien aus dem Explorer öffnen in der installierten App je ein eigenes Fenster. Der Tab-Titel zeigt den Dateinamen, ● = Änderungen offen.</li>
+  <li><b>✕ Schließen:</b> Eine verbundene Datei mit Auto-Speichern wird gespeichert und geschlossen. Sonst fragt TERBiBLATT bei offenen Änderungen, ob gespeichert werden soll. Danach erscheint die Startseite: neues Blatt, Datei öffnen, zuletzt benutzte Datei.</li>
+  <li><b>Tab ohne „Schließen“ beendet?</b> Nichts ist verloren: Das Blatt ist beim nächsten Start wieder da. Bei mehreren stehen sie auf der Startseite unter „Noch nicht geschlossen“.</li>
+  <li>Jedes Blatt wird laufend im Browser gesichert.</li>
   <li><b>Speichern</b> (<kbd>Strg</kbd>+<kbd>S</kbd>) schreibt eine <code>.tblatt</code>-Datei, in Chrome/Edge danach immer in dieselbe Datei. <b>…</b> bzw. <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd> = Speichern unter.</li>
   <li><b>Öffnen</b> (<kbd>Strg</kbd>+<kbd>O</kbd>) liest <code>.tblatt</code> und ältere <code>.tski</code>-Dateien.</li>
   <li><b>Datei beobachten:</b> Ist eine Datei verbunden (Name oben in der Leiste, grüner Punkt = gespeichert, gelber Punkt = Änderungen offen), prüft der Editor jede Sekunde, ob sie sich auf der Festplatte geändert hat – etwa weil Claude sie überarbeitet hat. Dann lädt er sie neu und setzt die Seiten neu; <kbd>Strg</kbd>+<kbd>Z</kbd> holt die vorherige Fassung zurück.</li>
   <li><b>Konflikt:</b> Hast du ungespeicherte Änderungen und die Datei ändert sich gleichzeitig, fragt der Editor, welche Fassung gilt.</li>
-  <li><b>Auto-Speichern</b> (Häkchen neben dem Dateinamen) schreibt jede Änderung nach 1,5 s in die Datei. So steht dort immer dein aktueller Stand.</li>
-  <li>Nach einem Neustart bietet die Leiste „↻ <i>Dateiname</i>“ an, um die zuletzt verbundene Datei wieder zu öffnen (der Browser fragt einmal nach der Erlaubnis).</li>
+  <li><b>Auto-Speichern</b> (Häkchen neben dem Dateinamen) schreibt jede Änderung nach 1,5 s in die Datei und ist nach jedem Öffnen an. Abschalten gilt nur für diese Datei. Fehlt die Schreiberlaubnis, fragt der Browser beim ersten Klick; „Auto-Speichern erlauben“ in der Leiste holt sie nach.</li>
+  <li>Eine Datei, die schon in einem anderen Tab offen ist, wird nicht doppelt geöffnet.</li>
 </ul>
 <div class="tip"><b>Mit Claude zusammenarbeiten:</b> Datei in TERBiBLATT öffnen (Auto-Speichern an), den Ordner der Datei in der Claude-App verbinden und z. B. „Prüfe die Texte in meinem Blatt Weltkrieg.tblatt“ schreiben. Claude ändert die Datei, der Editor zeigt die Änderungen sofort.</div>
 

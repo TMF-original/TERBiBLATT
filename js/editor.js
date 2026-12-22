@@ -2,9 +2,9 @@
 /* TERBiBLATT – Bedienung: Auswahl, Seitenpanel, Inline-Editor, Ziehen, Speichern */
 var TS = window.TS || (window.TS = {});
 (function () {
-  var MO = TS.modell, M = TS.markup, T = MO.TYPEN, VK = TS.verknuepfung;
+  var MO = TS.modell, M = TS.markup, T = MO.TYPEN, VK = TS.verknuepfung, BL = TS.blaetter;
   var SPEICHER = "terbiblatt-dokument", SPEICHER_ALT = "tutorski-editor-dokument";
-  var S = { doc: null, auswahl: null, modus: "ab", ansicht: "scroll", seite: 1, zoom: 1, verlauf: [], zukunft: [], letzterSchluessel: null, letzteZeit: 0, handle: null, palZiel: "zeile" };
+  var S = { doc: null, auswahl: null, modus: "ab", ansicht: "scroll", seite: 1, zoom: 1, verlauf: [], zukunft: [], letzterSchluessel: null, letzteZeit: 0, handle: null, palZiel: "zeile", zu: true, fach: null, stand: 0, darf: true };
   TS.S = S;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -27,18 +27,35 @@ var TS = window.TS || (window.TS = {});
     }
     S.letzterSchluessel = schluessel || null; S.letzteZeit = jetzt;
     fn();
-    S.geaendert = true; sichern(); dateiStatus(); autoSpeichernSpaeter();
+    veraendert();
     if (!ohneSatz) satzSpaeter(schluessel ? 250 : 0);
   }
-  function rueckgaengig() { if (!S.verlauf.length) return; S.zukunft.push(JSON.stringify(S.doc)); S.doc = JSON.parse(S.verlauf.pop()); S.letzterSchluessel = null; nachLaden(); }
-  function wiederholen() { if (!S.zukunft.length) return; S.verlauf.push(JSON.stringify(S.doc)); S.doc = JSON.parse(S.zukunft.pop()); S.letzterSchluessel = null; nachLaden(); }
+  function veraendert() { S.geaendert = true; S.stand++; sichern(); dateiStatus(); autoSpeichernSpaeter(); }
+  function rueckgaengig() { if (!S.verlauf.length) return; S.zukunft.push(JSON.stringify(S.doc)); S.doc = JSON.parse(S.verlauf.pop()); S.letzterSchluessel = null; veraendert(); nachLaden(); }
+  function wiederholen() { if (!S.zukunft.length) return; S.verlauf.push(JSON.stringify(S.doc)); S.doc = JSON.parse(S.zukunft.pop()); S.letzterSchluessel = null; veraendert(); nachLaden(); }
   function nachLaden() { if (S.auswahl && !MO.finde(S.doc, S.auswahl)) S.auswahl = null; sichern(); satz(); panel(); palette(); }
-  function sichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(S.doc)); } catch (e) { meldung("Browser-Speicher voll – bitte als Datei speichern."); } }
+  // Blatt laufend im eigenen Fach dieses Tabs sichern; ohne IndexedDB wie frueher im localStorage
+  var sicherLauf = null, sicherOffen = false;
+  function sichern() {
+    if (S.zu) return;
+    if (!S.fach) { try { localStorage.setItem(SPEICHER, JSON.stringify(S.doc)); } catch (e) { meldung("Browser-Speicher voll – bitte als Datei speichern."); } return; }
+    sicherOffen = true;
+    if (!sicherLauf) sicherLauf = sicherRunde().then(function () { sicherLauf = null; if (sicherOffen && !S.zu) sichern(); });
+  }
+  function sicherRunde() {
+    if (!sicherOffen || S.zu || !S.fach) return Promise.resolve();
+    sicherOffen = false;
+    return BL.schreiben(fachInhalt(S.fach, S)).catch(function () { meldung("Browser-Speicher voll – bitte als Datei speichern."); }).then(sicherRunde);
+  }
+  function fachInhalt(id, x) {
+    return { id: id, doc: x.doc, handle: x.handle || null, zeit: x.dateiZeit || 0, geaendert: !!x.geaendert, auto: x.auto !== false, titel: x.handle ? x.handle.name : dateiname("", x.doc), am: Date.now() };
+  }
   // ---------------------------------------------------------------- Satz
   var satzTimer = null;
   function satzSpaeter(ms) { clearTimeout(satzTimer); satzTimer = setTimeout(satz, ms || 0); }
   function satz() {
     clearTimeout(satzTimer);
+    if (S.zu) return;
     var vor = $("#vorschau"), scroll = vor.scrollTop, bereich = $("#satzbereich"), ziel = $("#seiten");
     var r = TS.seiten.setzen(S.doc, S.modus === "lsg", bereich);
     ziel.innerHTML = "";
@@ -823,9 +840,9 @@ var TS = window.TS || (window.TS = {});
     p.appendChild(el("div", { class: "hinweistext", text: "TERBiBLATT " + TS.VERSION }));
   }
   // ---------------------------------------------------------------- Dateien
-  function dateiname(endung) {
+  function dateiname(endung, doc) {
     var t = "";
-    MO.jedeListe(S.doc, function (b) { if (!t && (b.typ === "kopf" || b.typ === "deckblatt")) t = M.klartext(b.titel || ""); });
+    MO.jedeListe(doc || S.doc, function (b) { if (!t && (b.typ === "kopf" || b.typ === "deckblatt")) t = M.klartext(b.titel || ""); });
     t = (t || "Arbeitsblatt").replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Arbeitsblatt";
     return t + endung;
   }
@@ -837,30 +854,67 @@ var TS = window.TS || (window.TS = {});
   TS.herunterladen = herunterladen;
   // ---------------------------------------------------------------- Datei: Speichern, Oeffnen, Beobachten
   // S.handle: geoeffnete Datei (Chrome/Edge), S.dateiZeit: lastModified der zuletzt gelesenen/geschriebenen Fassung,
-  // S.geaendert: Aenderungen seit dem letzten Laden/Speichern, S.auto: Auto-Speichern in die Datei
-  S.auto = merk("autospeichern", true);
+  // S.geaendert: Aenderungen seit dem letzten Laden/Speichern, S.auto: Auto-Speichern (bei jeder geoeffneten Datei zunaechst an),
+  // S.darf: Schreiberlaubnis des Browsers, S.zu: kein Blatt offen (Startseite), S.fach: Fach in blaetter.js
+  S.auto = true;
   function inhaltJson() { return JSON.stringify(S.doc, null, 1); }
+  // Schreibvorgaenge laufen nacheinander; Aenderungen waehrend des Schreibens bleiben als offen vermerkt
+  var schreibKette = Promise.resolve();
   function schreibeHandle(h) {
-    S.schreibt = true;
-    var text = inhaltJson();
-    return h.createWritable().then(function (w) { return w.write(new Blob([text], { type: "application/json" })).then(function () { return w.close(); }); })
-      .then(function () { return h.getFile(); })
-      .then(function (f) { S.dateiZeit = f.lastModified; S.geaendert = false; S.schreibt = false; dateiStatus(); })
-      .catch(function (e) { S.schreibt = false; throw e; });
+    var lauf = schreibKette.catch(function () { }).then(function () {
+      S.schreibt = true;
+      var text = inhaltJson(), stand = S.stand;
+      return h.createWritable().then(function (w) { return w.write(new Blob([text], { type: "application/json" })).then(function () { return w.close(); }); })
+        .then(function () { return h.getFile(); })
+        .then(function (f) {
+          S.schreibt = false; if (S.handle !== h) return;
+          S.dateiZeit = f.lastModified; S.darf = true; S.gesperrt = false;
+          if (S.stand === stand) S.geaendert = false; else autoSpeichernSpaeter();
+          sichern(); dateiStatus();
+        })
+        .catch(function (e) { S.schreibt = false; if (e && e.name === "NotAllowedError") { S.darf = false; dateiStatus(); } throw e; });
+    });
+    schreibKette = lauf; return lauf;
   }
   function handleSetzen(h, zeit) {
-    S.handle = h || null; S.dateiZeit = zeit || 0; S.geaendert = false;
+    S.handle = h || null; S.dateiZeit = zeit || 0; S.gesperrt = false;
     if (h) idbSetzen("letzte", h);
-    dateiStatus();
+    sichern(); dateiStatus();
   }
+  // Schreiberlaubnis pruefen; fragen nur moeglich, solange ein Klick des Nutzers gilt
+  function recht(h, fragen) {
+    if (!h.queryPermission) return Promise.resolve(true);
+    return h.queryPermission({ mode: "readwrite" }).then(function (r) { return r === "granted" || !fragen ? r : h.requestPermission({ mode: "readwrite" }); })
+      .then(function (r) { return r === "granted"; }, function () { return false; });
+  }
+  function erlauben() {
+    var h = S.handle; if (!h || S.darf || S.fragt) return Promise.resolve(false);
+    S.fragt = true;
+    return recht(h, true).then(function (ja) {
+      S.fragt = false; if (S.handle !== h) return false;
+      S.darf = ja; dateiStatus();
+      if (!ja) { meldung("Ohne Erlaubnis bleibt das Auto-Speichern aus."); return false; }
+      S.gesperrt = false;
+      return Promise.resolve(beobachten()).then(function () { autoSpeichernSpaeter(); return true; });
+    });
+  }
+  // Der Browser fragt nur nach einem Klick: beim ersten Klick ins Fenster einmal nachholen
+  function beimErstenKlick() {
+    if (!S.handle || S.darf) return;
+    document.addEventListener("click", function () { if (S.auto) erlauben(); }, { once: true, capture: true });
+  }
+  // liefert true, wenn das Blatt danach in einer Datei steht
   function speichern(unter) {
+    schliesseEditor(true);
     if (window.showSaveFilePicker) {
-      if (S.handle && !unter) return schreibeHandle(S.handle).then(function () { meldung("Gespeichert: " + S.handle.name); }).catch(function (e) { meldung("Speichern fehlgeschlagen: " + e.message); });
+      if (S.handle && !unter) return recht(S.handle, true).then(function () { return schreibeHandle(S.handle); }).then(function () { meldung("Gespeichert: " + S.handle.name); return true; })
+        .catch(function (e) { meldung("Speichern fehlgeschlagen: " + e.message); return false; });
       return window.showSaveFilePicker({ suggestedName: dateiname(".tblatt"), types: [{ description: "TERBiBLATT-Dokument", accept: { "application/json": [".tblatt"] } }] })
-        .then(function (h) { handleSetzen(h); return schreibeHandle(h).then(function () { meldung("Gespeichert: " + h.name + " – die Datei wird jetzt beobachtet."); }); })
-        .catch(function (e) { if (e.name !== "AbortError") meldung("Speichern fehlgeschlagen: " + e.message); });
+        .then(function (h) { S.auto = true; S.darf = true; S.geaendert = true; handleSetzen(h); return schreibeHandle(h).then(function () { meldung("Gespeichert: " + h.name + " – die Datei wird jetzt beobachtet."); return true; }); })
+        .catch(function (e) { if (e.name !== "AbortError") meldung("Speichern fehlgeschlagen: " + e.message); return false; });
     }
-    herunterladen(new Blob([inhaltJson()], { type: "application/json" }), dateiname(".tblatt")); S.geaendert = false; dateiStatus(); meldung("Datei heruntergeladen.");
+    herunterladen(new Blob([inhaltJson()], { type: "application/json" }), dateiname(".tblatt")); S.geaendert = false; sichern(); dateiStatus(); meldung("Datei heruntergeladen.");
+    return Promise.resolve(true);
   }
   function pruefeDoc(t) {
     var d;
@@ -868,29 +922,152 @@ var TS = window.TS || (window.TS = {});
     if (!d || (d.format !== "tblatt" && d.format !== "tski")) { meldung("Die Datei ist kein TERBiBLATT-Dokument (.tblatt oder .tski)."); return null; }
     return d;
   }
-  function ladeText(t, handle, zeit) {
-    var d = pruefeDoc(t); if (!d) return;
-    aendern(function () { S.doc = MO.normalisieren(d); S.auswahl = null; }, null, true);
-    handleSetzen(handle, zeit); S.seite = 1; nachLaden(); meldung(handle ? "Geöffnet: " + handle.name + " – die Datei wird beobachtet." : "Geöffnet.");
+  // ---------------------------------------------------------------- Blaetter: ein Blatt je Tab, Startseite, Schliessen
+  function istLeer() { return S.zu || (!S.handle && !S.geaendert); }
+  function merkeFach(id) { try { sessionStorage.setItem("terbiblatt-fach", id); } catch (e) { } }
+  // Blatt in diesem Tab zeigen (x wie ein Fach); vorhandenes Fach des Tabs wird weiterbenutzt
+  function blattZeigen(x) {
+    var vor = Promise.resolve();
+    if (!S.fach && S.faecher) { var id = x.id || BL.neueId(); vor = (x.id ? Promise.resolve(true) : BL.sperren(id)).then(function () { S.fach = id; merkeFach(id); }); }
+    return vor.then(function () {
+      S.doc = x.doc; S.zu = false; S.auswahl = null; S.verlauf = []; S.zukunft = []; S.letzterSchluessel = null; S.seite = 1; S.stand++;
+      S.auto = x.auto !== false; S.darf = x.darf !== false; S.geaendert = !!x.geaendert;
+      document.body.classList.remove("blatt-zu");
+      handleSetzen(x.handle, x.zeit); nachLaden(); $("#vorschau").scrollTop = 0;
+      if (S.geaendert) autoSpeichernSpaeter();
+      beimErstenKlick();
+    });
   }
-  function ladeHandle(h) { return h.getFile().then(function (f) { return f.text().then(function (t) { ladeText(t, h, f.lastModified); }); }); }
+  // verwaistes Fach (Tab wurde ohne „Schliessen“ beendet) in diesem Tab weiterfuehren
+  function fachHolen(id, warten) {
+    return BL.sperren(id).then(function (ok) {
+      if (!ok) return warten > 0 ? new Promise(function (w) { setTimeout(w, 100); }).then(function () { return fachHolen(id, warten - 100); }) : false;
+      return BL.lesen(id).then(function (f) {
+        if (!f || !f.doc) { BL.entsperren(); return false; }
+        f.doc = MO.normalisieren(f.doc);
+        return (f.handle ? recht(f.handle, false) : Promise.resolve(true)).then(function (darf) { f.darf = darf; S.fach = null; return blattZeigen(f); }).then(function () { return true; });
+      });
+    });
+  }
+  function tabOeffnen(frage) { var w = window.open(location.pathname + "?" + frage, "_blank"); if (w) try { w.opener = null; } catch (e) { } return !!w; }
+  // neuer Tab; blockiert der Browser ihn, hilft ein Knopf in einem Dialog
+  function neuerTab(frage, name) {
+    if (tabOeffnen(frage)) return Promise.resolve(true);
+    return fragen("In neuem Tab öffnen", "Der Browser hat den neuen Tab blockiert. Mit einem Klick geht es weiter; dein offenes Blatt bleibt, wie es ist.", [["ja", "„" + name + "“ öffnen", "haupt"], ["", "Abbrechen"]])
+      .then(function (a) { return a === "ja" && tabOeffnen(frage); });
+  }
+  // x hier zeigen, wenn kein Blatt offen ist, sonst in einem neuen Tab
+  function blattOeffnen(x) {
+    if (istLeer()) return blattZeigen(x);
+    if (!S.faecher) return fragenVorErsetzen().then(function (ja) { if (ja) return blattZeigen(x); });
+    var id = BL.neueId();
+    return BL.schreiben(fachInhalt(id, { doc: x.doc, handle: x.handle, dateiZeit: x.zeit, geaendert: x.geaendert, auto: true })).then(function () { return neuerTab("blatt=" + id, x.handle ? x.handle.name : dateiname("", x.doc)); })
+      .then(function (ok) { if (!ok) return BL.loeschen(id); });
+  }
+  function neuesBlatt(beispiel) {
+    if (istLeer() || !S.faecher) return blattOeffnen({ doc: beispiel ? TS.beispiel() : MO.neuesDokument() });
+    return neuerTab(beispiel ? "beispiel" : "neu", beispiel ? "Beispiel" : "Neues Blatt");
+  }
+  function ladeText(t, handle, zeit) {
+    var d = pruefeDoc(t); if (!d) return Promise.resolve();
+    return blattOeffnen({ doc: MO.normalisieren(d), handle: handle || null, zeit: zeit });
+  }
+  function ladeHandle(h, mitKlick) {
+    var darf, datei;
+    return recht(h, mitKlick).then(function (r) { darf = r; return BL.gleich(S.handle, h); }).then(function (hier) {
+      if (hier) { meldung("„" + h.name + "“ ist hier schon geöffnet."); return; }
+      return BL.schonOffen(h).then(function (offen) {
+        if (offen) return fragen("Schon geöffnet", "„" + h.name + "“ ist bereits in einem anderen Tab oder Fenster von TERBiBLATT offen. Arbeite dort weiter, damit sich die Fassungen nicht überschreiben.", [["", "Verstanden", "haupt"]]);
+        return h.getFile().then(function (f) { datei = f; return f.text(); }).then(function (t) {
+          var d = pruefeDoc(t); if (!d) return;
+          return fachAufraeumen(h).then(function () { return blattOeffnen({ doc: MO.normalisieren(d), handle: h, zeit: datei.lastModified, darf: darf }); })
+            .then(function () { if (S.handle === h) meldung("Geöffnet: " + h.name + (S.darf ? " – Auto-Speichern ist an." : " – fürs Auto-Speichern fragt der Browser beim nächsten Klick.")); });
+        });
+      });
+    });
+  }
+  // gespeicherte, verwaiste Faecher derselben Datei sind ueberfluessig
+  function fachAufraeumen(h) {
+    if (!S.faecher) return Promise.resolve();
+    return BL.verwaiste().then(function (l) { return Promise.all(l.map(function (f) { return !f.geaendert && f.handle ? BL.gleich(f.handle, h).then(function (g) { if (g) return BL.loeschen(f.id); }) : null; })); });
+  }
   function oeffnen() {
     if (window.showOpenFilePicker) {
       return window.showOpenFilePicker({ types: [{ description: "TERBiBLATT-Dokument", accept: { "application/json": [".tblatt", ".tski", ".json"] } }] })
-        .then(function (hs) { return ladeHandle(hs[0]); })
+        .then(function (hs) { return ladeHandle(hs[0], true); })
         .catch(function (e) { if (e.name !== "AbortError") meldung(e.message); });
     }
     var w = $("#dateiwahl"); w.value = "";
     w.onchange = function () { var f = w.files[0]; if (f) f.text().then(function (t) { ladeText(t, null); }); };
     w.click();
   }
+  // Dialog mit Knoepfen [[wert, text, klasse]]; Esc = ""
+  function fragen(titel, text, knoepfe) {
+    return new Promise(function (ok) {
+      var d = $("#frage"), wert = ""; if (d.open) return ok(""); d.innerHTML = "";
+      d.appendChild(el("h2", { text: titel })); d.appendChild(el("p", { text: text }));
+      d.appendChild(el("div", { class: "dialog-knoepfe" }, knoepfe.map(function (k) { return el("button", { text: k[1], class: k[2] || null, "data-wert": k[0], onclick: function () { wert = k[0]; d.close(); } }); })));
+      d.onclose = function () { ok(wert); };
+      d.showModal();
+      var h = $(".haupt", d); if (h) h.focus();
+    });
+  }
+  // true = Blatt darf weg (gespeichert oder verworfen)
+  function fragenVorErsetzen(fehler) {
+    return fragen("Änderungen speichern?", (fehler ? "Das Speichern hat nicht geklappt: " + fehler + " " : "") + "Das Blatt „" + (S.handle ? S.handle.name : dateiname("")) + "“ hat Änderungen, die in keiner Datei stehen. Ohne Speichern gehen sie verloren.",
+      [["ja", "Speichern", "haupt"], ["nein", "Nicht speichern", "gefahr"], ["", "Abbrechen"]])
+      .then(function (a) { return a === "ja" ? speichern(false) : a === "nein"; });
+  }
+  function schliessen() {
+    if (S.zu) return Promise.resolve();
+    schliesseEditor(true); clearTimeout(autoTimer);
+    var frei;
+    if (!S.geaendert) frei = schreibKette.then(function () { return true; }, function () { return true; });
+    else if (S.handle && S.auto && S.darf) frei = schreibeHandle(S.handle).then(function () { return true; }, function (e) { return fragenVorErsetzen(e.message); });
+    else frei = fragenVorErsetzen();
+    return frei.then(function (ja) { if (!ja) { autoSpeichernSpaeter(); return; } return blattWeg(); });
+  }
+  function blattWeg() {
+    var id = S.fach;
+    S.zu = true; S.fach = null; S.handle = null; S.geaendert = false; S.auswahl = null; S.verlauf = []; S.zukunft = [];
+    if (!S.faecher) try { localStorage.removeItem(SPEICHER); } catch (e) { }
+    return Promise.resolve(sicherLauf).then(function () { return id && BL.loeschen(id); }).then(function () { if (id) BL.entsperren(); return startseite(); });
+  }
+  function startseite(hinweis) {
+    S.zu = true; S.doc = S.doc || MO.neuesDokument(); $("#seiten").innerHTML = "";
+    document.body.classList.add("blatt-zu"); merkeFach("-"); dateiStatus();
+    return Promise.all([idbHolen("letzte"), S.faecher ? BL.verwaiste() : []]).then(function (x) {
+      if (!S.zu) return;
+      var p = $("#startseite"), k = el("div", { class: "start-karte" }); p.innerHTML = "";
+      k.appendChild(el("h2", { text: hinweis || "Kein Blatt geöffnet" }));
+      k.appendChild(el("button", { class: "haupt", text: "Neues Blatt", "data-start": "neu", onclick: function () { neuesBlatt(); } }));
+      k.appendChild(el("button", { text: "Datei öffnen …", "data-start": "oeffnen", onclick: oeffnen }));
+      if (x[0]) k.appendChild(el("button", { text: "Zuletzt: " + x[0].name, "data-start": "letzte", onclick: function () { ladeHandle(x[0], true).catch(function (e) { meldung("Datei nicht erreichbar: " + e.message); }); } }));
+      var l = x[1].filter(function (f) { if (f.geaendert || f.handle) return true; BL.loeschen(f.id); return false; });
+      if (l.length) k.appendChild(el("h3", { text: "Noch nicht geschlossen" }));
+      l.forEach(function (f) {
+        var z = new Date(f.am).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        k.appendChild(el("div", { class: "start-zeile" }, [
+          el("button", { text: f.titel, "data-fach": f.id, title: "In diesem Tab weiterarbeiten", onclick: function () { fachHolen(f.id, 0).then(function (ok) { if (!ok) startseite(); }); } }),
+          el("span", { class: "hinweistext", text: (f.geaendert ? "nicht gespeichert" : "gespeichert") + ", " + z }),
+          el("button", { text: "✕", title: "Aus der Liste entfernen", onclick: function () {
+            (f.geaendert ? fragen("Blatt verwerfen?", "„" + f.titel + "“ hat Änderungen, die in keiner Datei stehen. Sie gehen verloren.", [["ja", "Verwerfen", "gefahr"], ["", "Abbrechen", "haupt"]]) : Promise.resolve("ja"))
+              .then(function (a) { if (a === "ja") BL.loeschen(f.id).then(function () { startseite(); }); });
+          } })]));
+      });
+      p.appendChild(k);
+    });
+  }
   // Datei beobachten: aendert sie sich auf der Festplatte (z. B. durch Claude), wird neu geladen
   function beobachten() {
-    if (!S.handle || S.schreibt || S.prueft || document.visibilityState !== "visible") return;
+    if (!S.handle || S.gesperrt || S.schreibt || S.prueft || document.visibilityState !== "visible") return;
     S.prueft = true;
-    S.handle.getFile().then(function (f) {
+    var h = S.handle;
+    return h.getFile().then(function (f) {
+      if (S.handle !== h) return;
       if (!S.dateiZeit || f.lastModified <= S.dateiZeit) return;
       return f.text().then(function (t) {
+        if (S.handle !== h) return;
         if (t === inhaltJson()) { S.dateiZeit = f.lastModified; return; }
         if (ED) return; // erst nach dem Inline-Editor
         var d = pruefeDoc(t); if (!d) { S.dateiZeit = f.lastModified; return; }
@@ -903,34 +1080,35 @@ var TS = window.TS || (window.TS = {});
         meldung("Datei wurde außerhalb geändert – neu geladen (Strg+Z = vorherige Fassung).");
       });
     }).catch(function (e) {
-      if (e && (e.name === "NotFoundError" || e.name === "NotAllowedError")) { meldung("Die Datei ist nicht mehr erreichbar – Beobachten beendet."); S.handle = null; dateiStatus(); }
+      if (S.handle !== h) return;
+      if (e && e.name === "NotAllowedError") { S.gesperrt = true; S.darf = false; dateiStatus(); beimErstenKlick(); return; }
+      if (e && e.name === "NotFoundError") { S.geaendert = true; meldung("Die Datei ist nicht mehr erreichbar – Beobachten beendet."); S.handle = null; sichern(); dateiStatus(); }
     }).then(function () { S.prueft = false; });
   }
   setInterval(beobachten, 1200);
   var autoTimer = null;
   function autoSpeichernSpaeter() {
     clearTimeout(autoTimer);
-    if (!S.auto || !S.handle) return;
-    autoTimer = setTimeout(function () { if (S.geaendert && !ED) schreibeHandle(S.handle).catch(function (e) { meldung("Auto-Speichern fehlgeschlagen: " + e.message); }); else if (S.geaendert) autoSpeichernSpaeter(); }, 1500);
+    if (!S.auto || !S.handle || !S.darf) return;
+    autoTimer = setTimeout(function () { if (!S.handle) return; if (S.geaendert && !ED) schreibeHandle(S.handle).catch(function (e) { meldung("Auto-Speichern fehlgeschlagen: " + e.message); }); else if (S.geaendert) autoSpeichernSpaeter(); }, 1500);
   }
+  // Tab oder Fenster wird verlassen: ausstehende Aenderungen sofort in die Datei schreiben
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" && !S.zu && S.geaendert && S.handle && S.auto && S.darf && !ED) { clearTimeout(autoTimer); schreibeHandle(S.handle).catch(function () { }); }
+    if (document.visibilityState === "visible" && S.zu && S.bereit) startseite();
+  });
   function dateiStatus() {
     var d = $("#dateistatus"); if (!d) return;
     d.innerHTML = "";
+    document.title = S.zu ? "TERBiBLATT" : (S.geaendert ? "● " : "") + (S.handle ? S.handle.name : dateiname("")) + " – TERBiBLATT";
+    if (S.zu) return;
     if (S.handle) {
       d.appendChild(el("span", { class: "datei-name", title: "Diese Datei wird beobachtet: Änderungen auf der Festplatte erscheinen hier automatisch.", html: '<span class="punkt ' + (S.geaendert ? "offen" : "ok") + '"></span>' + M.esc(S.handle.name) }));
+      if (S.auto && !S.darf) d.appendChild(el("button", { class: "erlauben", text: "Auto-Speichern erlauben", title: "Der Browser fragt einmal, ob TERBiBLATT in diese Datei schreiben darf", onclick: function () { erlauben(); } }));
       var cb = el("input", { type: "checkbox", id: "autosp" }); cb.checked = !!S.auto;
-      cb.addEventListener("change", function () { S.auto = cb.checked; merke("autospeichern", S.auto); if (S.auto && S.geaendert) autoSpeichernSpaeter(); });
-      d.appendChild(el("label", { class: "auto", for: "autosp", title: "Jede Änderung nach 1,5 s in die Datei schreiben" }, [cb, "Auto-Speichern"]));
-    } else if (S.letzteDatei) {
-      d.appendChild(el("button", { text: "↻ " + S.letzteDatei.name, title: "Zuletzt geöffnete Datei wieder verbinden und laden", onclick: function () {
-        var h = S.letzteDatei;
-        (h.requestPermission ? h.requestPermission({ mode: "readwrite" }) : Promise.resolve("granted")).then(function (r) {
-          if (r !== "granted") return meldung("Kein Zugriff auf die Datei erlaubt.");
-          if (S.geaendert && !confirm("„" + h.name + "“ laden? Das aktuelle Dokument wird ersetzt (Strg+Z holt es zurück).")) return;
-          return ladeHandle(h);
-        }).catch(function (e) { meldung("Datei nicht erreichbar: " + e.message); S.letzteDatei = null; dateiStatus(); });
-      } }));
-    } else d.appendChild(el("span", { class: "hinweistext", text: "keine Datei verbunden", title: "„Öffnen“ oder „Speichern“ verbindet eine Datei, die dann beobachtet wird" }));
+      cb.addEventListener("change", function () { S.auto = cb.checked; sichern(); dateiStatus(); if (S.auto) { if (!S.darf) erlauben(); else if (S.geaendert) autoSpeichernSpaeter(); } });
+      d.appendChild(el("label", { class: "auto", for: "autosp", title: "Jede Änderung nach 1,5 s in die Datei schreiben (gilt für diese Datei; nach dem Öffnen immer an)" }, [cb, "Auto-Speichern"]));
+    } else d.appendChild(el("span", { class: "hinweistext", html: S.geaendert ? '<span class="punkt offen"></span>noch nicht gespeichert' : "keine Datei verbunden", title: "„Speichern“ verbindet das Blatt mit einer Datei, danach speichert TERBiBLATT automatisch" }));
   }
   // zuletzt geoeffnete Datei im Browser merken (IndexedDB kann Datei-Handles speichern)
   function idb() {
@@ -945,7 +1123,7 @@ var TS = window.TS || (window.TS = {});
   function idbHolen(k) { return idb().then(function (db) { return new Promise(function (ok) { var r = db.transaction("dateien").objectStore("dateien").get(k); r.onsuccess = function () { ok(r.result || null); }; r.onerror = function () { ok(null); }; }); }).catch(function () { return null; }); }
   // ---------------------------------------------------------------- Leiste und Tasten
   var AKTIONEN = {
-    neu: function () { if (!confirm("Neues Dokument anlegen? Das aktuelle wird verworfen (vorher speichern!).")) return; aendern(function () { S.doc = MO.neuesDokument(); S.auswahl = null; }, null, true); handleSetzen(null); nachLaden(); },
+    neu: function () { schliesseEditor(true); neuesBlatt(); }, schliessen: schliessen,
     oeffnen: oeffnen, speichern: function () { speichern(false); }, speichernunter: function () { speichern(true); },
     rueckgaengig: rueckgaengig, wiederholen: wiederholen,
     zurueck: function () { blaettern(-1); }, vor: function () { blaettern(1); },
@@ -957,7 +1135,7 @@ var TS = window.TS || (window.TS = {});
     testneu: function () { TS.export.testen(S.doc); },
     testzu: function () { var d = document.getElementById("testfenster"); d.close(); document.getElementById("testrahmen").srcdoc = ""; },
     docx: function () { schliesseEditor(true); TS.export.docx(S.doc, S.modus === "lsg"); },
-    beispiel: function () { if (!confirm("Beispiel laden? Das aktuelle Dokument wird ersetzt (Rückgängig ist möglich).")) return; aendern(function () { S.doc = TS.beispiel(); S.auswahl = null; }, null, true); handleSetzen(null); nachLaden(); },
+    beispiel: function () { schliesseEditor(true); neuesBlatt(true); },
     hilfe: function () { $("#hilfe").showModal(); },
     handbuch: function () { window.open("handbuch.html", "_blank"); }
   };
@@ -971,8 +1149,10 @@ var TS = window.TS || (window.TS = {});
       if (strg && e.key.toLowerCase() === "p") { e.preventDefault(); $("#testrahmen").contentWindow.print(); }
       return;
     }
-    if (strg && e.key.toLowerCase() === "s") { e.preventDefault(); speichern(e.shiftKey); return; }
+    if ($("dialog[open]")) return;
     if (strg && e.key.toLowerCase() === "o") { e.preventDefault(); oeffnen(); return; }
+    if (S.zu) { if (strg && /^[sp]$/i.test(e.key)) e.preventDefault(); return; }
+    if (strg && e.key.toLowerCase() === "s") { e.preventDefault(); speichern(e.shiftKey); return; }
     if (strg && e.key.toLowerCase() === "p") { e.preventDefault(); AKTIONEN.pdf(); return; }
     if (inFeld) return;
     if (strg && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? wiederholen() : rueckgaengig(); }
@@ -987,22 +1167,49 @@ var TS = window.TS || (window.TS = {});
     else if (e.key === "PageUp") { e.preventDefault(); blaettern(-1); }
   });
   // ---------------------------------------------------------------- Start
+  // Dokument der Fassungen bis 0.8.1 (ein gemeinsamer Speicher im localStorage)
+  function altesDokument() {
+    var d = null;
+    [SPEICHER, SPEICHER_ALT].forEach(function (k) { if (!d) try { d = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { } });
+    return d && (d.format === "tblatt" || d.format === "tski") ? MO.normalisieren(d) : null;
+  }
+  // Was zeigt dieser Tab? Auftrag in der Adresse > eigenes Fach (Neuladen) > genau ein verwaistes Fach > Startseite
+  function ersterInhalt() {
+    var q = new URLSearchParams(location.search), eigenes = null, alt = altesDokument();
+    if (location.search) try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { }
+    if (!S.faecher) return q.has("neu") || !alt ? (q.has("neu") ? blattZeigen({ doc: MO.neuesDokument() }) : startseite()) : blattZeigen({ doc: alt, geaendert: true });
+    try { eigenes = sessionStorage.getItem("terbiblatt-fach"); } catch (e) { }
+    if (q.has("blatt")) return fachHolen(q.get("blatt"), 500).then(function (ok) { if (!ok) return startseite(); });
+    if (q.has("neu")) return blattZeigen({ doc: MO.neuesDokument() });
+    if (q.has("beispiel")) return blattZeigen({ doc: TS.beispiel() });
+    if (q.has("datei")) return startseite("Datei wird geöffnet …");
+    function weiter() {
+      if (alt) return blattZeigen({ doc: alt, geaendert: true }).then(function () { return sicherLauf; }).then(function () { return BL.lesen(S.fach); }).then(function (f) { if (f) try { localStorage.removeItem(SPEICHER); localStorage.removeItem(SPEICHER_ALT); } catch (e) { } });
+      if (eigenes === "-") return startseite();
+      return BL.verwaiste().then(function (l) { return l.length === 1 ? fachHolen(l[0].id, 0) : false; }).then(function (ok) { if (!ok) return startseite(); });
+    }
+    if (!eigenes || eigenes === "-") return weiter();
+    return fachHolen(eigenes, 1000).then(function (ok) {
+      if (ok) return;
+      // Tab wurde im Browser dupliziert: Kopie ohne Dateiverbindung
+      return BL.lesen(eigenes).then(function (f) { return f && f.doc ? blattZeigen({ doc: MO.normalisieren(f.doc), geaendert: true }).then(function () { meldung("Kopie des Blatts – mit keiner Datei verbunden."); }) : weiter(); });
+    });
+  }
   function start() {
-    var gespeichert = null;
-    try { gespeichert = JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch (e) { }
-    if (!gespeichert) try { gespeichert = JSON.parse(localStorage.getItem(SPEICHER_ALT) || "null"); } catch (e) { }
-    S.doc = gespeichert && (gespeichert.format === "tblatt" || gespeichert.format === "tski") ? MO.normalisieren(gespeichert) : MO.neuesDokument();
+    S.doc = MO.neuesDokument(); dateiStatus();
     if (merk("palettezu", false)) $("#arbeitsflaeche").classList.add("palette-zu");
     panelBreite(S.panelBreite, false);
-    palette(); panel(); satz(); dateiStatus();
     if (TS.eastereggs) TS.eastereggs.start();
     $("#testfenster").addEventListener("close", function () { $("#testrahmen").srcdoc = ""; });
-    idbHolen("letzte").then(function (h) { if (h && !S.handle) { S.letzteDatei = h; dateiStatus(); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { satz(); });
-    // .tblatt-/.tski-Dateien direkt mit der installierten App oeffnen (und beobachten)
-    if ("launchQueue" in window) window.launchQueue.setConsumer(function (p) { if (p.files && p.files[0]) ladeHandle(p.files[0]); });
+    BL.antworten(function () { return S.handle; });
+    BL.geht().then(function (ja) { S.faecher = ja; return ersterInhalt(); }).catch(function (e) { console.error(e); return startseite(); }).then(function () {
+      S.bereit = true;
+      // .tblatt-/.tski-Dateien aus dem Explorer (installierte App): je Datei ein eigenes Fenster (manifest.json)
+      if ("launchQueue" in window) window.launchQueue.setConsumer(function (p) { if (p.files && p.files[0]) ladeHandle(p.files[0], false).catch(function (e) { meldung("Datei nicht erreichbar: " + e.message); }).then(function () { if (S.zu) startseite(); }); });
+    });
     if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("sw.js").catch(function () { });
   }
-  TS.editor = { satz: satz, waehle: waehle, aendern: aendern, oeffneEditor: oeffneEditor, S: S, ladeText: ladeText, ladeHandle: ladeHandle, beobachten: beobachten };
+  TS.editor = { satz: satz, waehle: waehle, aendern: aendern, oeffneEditor: oeffneEditor, S: S, ladeText: ladeText, ladeHandle: ladeHandle, beobachten: beobachten, schliessen: schliessen };
   start();
 })();

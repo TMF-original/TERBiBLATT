@@ -16,10 +16,11 @@
 <header id="leiste">
   <div class="marke"><img src="icons/logo.png" alt=""><span><b>TERBi</b>BLATT</span></div>
   <div class="gruppe">
-    <button data-aktion="neu" title="Neues Dokument">Neu</button>
+    <button data-aktion="neu" title="Neues Blatt (ist schon eins offen: in einem neuen Tab)">Neu</button>
     <button data-aktion="oeffnen" title="Datei öffnen (Strg+O)">Öffnen</button>
     <button data-aktion="speichern" title="Speichern (Strg+S)">Speichern</button>
     <button data-aktion="speichernunter" title="Speichern unter …">…</button>
+    <button data-aktion="schliessen" title="Blatt schließen">✕ Schließen</button>
   </div>
   <div class="gruppe">
     <button data-aktion="rueckgaengig" title="Rückgängig (Strg+Z)">↶</button>
@@ -60,6 +61,7 @@
   <div id="panelgriff" title="Breite ziehen – Doppelklick: schmal/breit"></div>
   <aside id="panel"></aside>
 </main>
+<section id="startseite"></section>
 <div id="satzbereich" aria-hidden="true"></div>
 <div id="druck"></div>
 <div id="meldung"></div>
@@ -69,6 +71,7 @@
   <div class="test-kopf"><b>Interaktiv testen</b><span>So sehen die SuS das Blatt im Export „HTML interaktiv“. Eingaben hier ändern das Blatt nicht.</span><button data-aktion="testneu" title="Vorschau mit dem aktuellen Stand neu erstellen">Neu laden</button><button data-aktion="testzu" class="haupt" title="Schließen (Esc)">Schließen</button></div>
   <iframe id="testrahmen" title="Interaktive Vorschau"></iframe>
 </dialog>
+<dialog id="frage"></dialog>
 <dialog id="hilfe">
   <h2><b>TERBi</b>BLATT – Kurzhilfe</h2>
   <ul>
@@ -78,7 +81,8 @@
     <li><b>Breite und Lage:</b> Griffe am ausgewählten Block ziehen (8 Spalten), am Griff ⠿ verschieben.</li>
     <li><b>Seitenpanel:</b> linke Kante ziehen oder oben „schmal/breit“ wählen.</li>
     <li><b>▶ Testen:</b> zeigt das Blatt so, wie die SuS es im Export „HTML interaktiv“ sehen – Suchsel, Lücken und Kästchen ausprobieren, Lösungen ein- und ausblenden. Das Blatt bleibt dabei unverändert.</li>
-    <li><b>Datei:</b> Eine geöffnete oder gespeicherte <code>.tblatt</code>-Datei wird beobachtet. Ändert sie sich auf der Festplatte (z. B. durch Claude), lädt der Editor sie neu. Mit Auto-Speichern steht in der Datei immer der aktuelle Stand.</li>
+    <li><b>Datei:</b> Eine geöffnete oder gespeicherte <code>.tblatt</code>-Datei wird beobachtet. Ändert sie sich auf der Festplatte (z. B. durch Claude), lädt der Editor sie neu. Auto-Speichern ist nach dem Öffnen immer an.</li>
+    <li><b>Mehrere Blätter:</b> Jedes Blatt hat seinen eigenen Tab. „Neu“ und „Öffnen“ ersetzen nie ein offenes Blatt. „✕ Schließen“ warnt, wenn etwas noch nicht gespeichert ist.</li>
     <li><b>Tasten:</b> Strg+S, Strg+O, Strg+P, Strg+Z/Y, Strg+D, Entf, Esc, Bild ↑/↓.</li>
   </ul>
   <form method="dialog" class="dialog-knoepfe"><button type="button" data-aktion="handbuch" onclick="window.open('handbuch.html','_blank')">Ausführliches Handbuch öffnen</button><button>Schließen</button></form>
@@ -98,6 +102,7 @@
 <script src="js/seiten.js"></script>
 <script src="js/beispiel.js"></script>
 <script src="js/export.js"></script>
+<script src="js/blaetter.js"></script>
 <script src="js/eastereggs.js"></script>
 <script src="js/editor.js"></script>
 </body>

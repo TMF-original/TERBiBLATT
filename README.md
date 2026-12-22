@@ -1,4 +1,4 @@
-# TERBiBLATT (Version 0.8.1, Stand 2026-12-22)
+# TERBiBLATT (Version 0.9.0, Stand 2026-12-22)
 
 ### Vorwort · Preface
 
@@ -21,6 +21,7 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 
 ## Was TERBiBLATT kann
 
+- **Mehrere Blätter gleichzeitig (ab 0.9.0):** jedes in einem eigenen Tab, mit Startseite, „Schließen“ samt Warnung und automatischem Speichern geöffneter Dateien.
 - **Übungen mit Aufgaben verknüpfen (ab 0.8.0):** Anzahl der Lücken, Aussagen, Paare … wird zur Punktzahl der Aufgabe, die Lösungen stehen automatisch im Erwartungshorizont.
 - **Bilder (ab 0.7.0):** zuschneiden, Qualitätsstufen niedrig / normal / original für kleinere Dateien, Skizzen mit Maus, Finger oder Stift zeichnen und weiterbearbeiten.
 - **47 Bausteine:** Kopf, Deckblatt, Aufgaben mit Teilaufgaben, Punkten und Niveau, Quellen und Übersetzungstexte mit Zeilennummern und Anmerkungen (auch Dramentext mit Sprechern und Originalverszählung), Lückentext, Kurzantworten (z. B. Formen bestimmen), Auswahl, Wahr/Falsch, Zuordnung, Reihenfolge, Kreuzworträtsel, Suchsel, Code mit Lücken, Graph, Wertetabelle, Rechenaufgaben, Erwartungshorizont, Notenspiegel und mehr.
@@ -45,6 +46,7 @@ Editor für Arbeitsblätter, Tests und Klausuren im Baukastenprinzip. Läuft kom
 | `js/ausdruck.js` | Termrechner für Graph und Wertetabelle |
 | `js/raetsel.js` | Kreuzworträtsel, Suchsel |
 | `js/bloecke.js` | Darstellung aller Bausteine |
+| `js/blaetter.js` | Zwischenspeicher der offenen Blätter, ein Fach je Tab |
 | `js/verknuepfung.js` | Verknüpfung Übung → Aufgabe: Punkte und Lösungen |
 | `js/seiten.js` | Seitenmaschine (Umbruch, Zeilennummern, Kopf/Fuß) |
 | `js/symbole.js` | Symbole der Palette |
@@ -136,7 +138,7 @@ REGELN FÜR GUTE BLÄTTER
 - **Lokal mit Server (empfohlen am eigenen PC):** im Programmordner `python -m http.server 8765` starten, dann `http://localhost:8765` öffnen. Über das Installieren-Symbol in der Adresszeile wird TERBiBLATT zur App.
 - **Auf GitHub Pages:** alle Dateien in ein Repository hochladen, dann Settings → Pages → *Deploy from a branch*, Branch `main`, Ordner `/ (root)`, Save. Nach 1–2 Minuten läuft der Editor unter `https://BENUTZERNAME.github.io/REPONAME/`.
 - **Browser:** Chrome oder Edge. Nur dort gibt es „Speichern in dieselbe Datei“ und das Beobachten von Dateien.
-- **Dateien per Doppelklick:** Ist TERBiBLATT als App installiert, erscheint es bei `.tblatt`-Dateien unter *Rechtsklick → Öffnen mit*.
+- **Dateien per Doppelklick:** Ist TERBiBLATT als App installiert, erscheint es bei `.tblatt`-Dateien unter *Rechtsklick → Öffnen mit*. Jede Datei öffnet ein eigenes Fenster (ab 0.9.0).
 - **Alte Dateien:** `.tski`-Dateien aus der Vorversion (Arbeitstitel „tutorski-Editor“) werden weiter geöffnet und als `.tblatt` gespeichert.
 
 ## Für Entwickler

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.9.0 – 22.12.2026
+- **Schließen:** neuer Knopf „✕ Schließen“. Eine verbundene Datei mit Auto-Speichern wird vorher gespeichert; sonst fragt TERBiBLATT bei offenen Änderungen „Speichern / Nicht speichern / Abbrechen“. Scheitert das Speichern, bleibt das Blatt offen.
+- **Startseite** ohne geöffnetes Blatt: neues Blatt, Datei öffnen, zuletzt benutzte Datei und Blätter, deren Tab ohne „Schließen“ beendet wurde.
+- **Ein Blatt je Tab:** „Neu“, „Öffnen“ und „Beispiel“ ersetzen kein offenes Blatt mehr, sondern öffnen einen neuen Tab. Dateien aus dem Explorer (installierte App) öffnen je ein eigenes Fenster. Eine Datei, die schon in einem anderen Tab offen ist, wird nicht doppelt geöffnet. Der Tab-Titel zeigt den Dateinamen, ● = Änderungen offen.
+- **Auto-Speichern** ist nach jedem Öffnen an; Abschalten gilt nur für diese Datei. Die Schreiberlaubnis des Browsers wird beim Öffnen eingeholt, sonst beim ersten Klick oder über „Auto-Speichern erlauben“. Nach dem Neuladen bleibt die Datei verbunden.
+- Behoben: Offene Änderungen blieben nach einem Neuladen nicht als ungespeichert vermerkt; Rückgängig/Wiederholen wurde nicht mitgespeichert; Änderungen während eines Schreibvorgangs galten als gespeichert.
+- Zwischenspeicher je Tab in der IndexedDB (neue Datei `js/blaetter.js`) statt eines gemeinsamen Speichers; das letzte Blatt aus älteren Fassungen wird übernommen.
+
 ## 0.8.1 – 22.12.2026
 - Verknüpfte Aufgaben zeigen die automatischen Werte jetzt im Seitenpanel: Punkte grau in den leeren Feldern „Punkte“ und „Erwartung: Punkte“, Lösungen grau unter dem Feld „Erwartung“ – auch bei Teilaufgaben und laufend aktuell. Reine Anzeige, in der Datei ändert sich nichts.
 
