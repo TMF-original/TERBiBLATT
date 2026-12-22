@@ -1,4 +1,4 @@
-# TERBiBLATT (Version 0.8.0, Stand 2026-12-22)
+# TERBiBLATT (Version 0.8.1, Stand 2026-12-22)
 
 ### Vorwort · Preface
 

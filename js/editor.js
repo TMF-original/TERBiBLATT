@@ -748,12 +748,29 @@ var TS = window.TS || (window.TS = {});
     }
     if (b.typ === "aufgabe") {
       auto = VK.sammeln(S.doc); ziel(b, "");
-      (b.teile || []).forEach(function (x, k) { ziel(x, String.fromCharCode(97 + k) + ") "); });
+      var boxen = $$("#panel .teil-box"), mitTeilen = (b.teile || []).some(function (x) { return MO.gesetzt(x.punkte) || (x.id && auto[x.id]) || VK.erwartung(x); });
+      autoAnzeige($("#panel"), b, auto[b.id], mitTeilen, MO.aufgabePunkte(Object.assign({}, b, { punkte: "" }), auto));
+      (b.teile || []).forEach(function (x, k) {
+        var a = x.id && auto[x.id]; ziel(x, String.fromCharCode(97 + k) + ") ");
+        if (boxen[k]) autoAnzeige(boxen[k], x, a, false, a ? a.punkte : 0);
+      });
     } else if (b.gehoertzu) {
       var z = VK.ziele(S.doc).filter(function (x) { return x.id === b.gehoertzu; })[0];
       if (z) { t.push(rechnung(VK.auswerten(S.doc, b))); if (MO.gesetzt((z.teil || z.aufgabe).punkte)) t.push("In der Aufgabe stehen " + Z((z.teil || z.aufgabe).punkte) + " P. von Hand, die haben Vorrang. Feld „Punkte“ dort leeren, dann rechnet TERBiBLATT."); }
     }
     i.textContent = t.join("\n");
+  }
+  // automatische Punkte und Loesungen grau in bzw. unter den Feldern der Aufgabe zeigen (nur Anzeige, nichts wird gespeichert)
+  function autoAnzeige(box, o, a, mitTeilen, punkte) {
+    function feld(pfad) { return $$('[data-pfad="' + pfad + '"]', box).filter(function (x) { return x.closest(".teil-box") === (box.id === "panel" ? null : box); })[0]; }
+    function grau(pfad, wert) { var f = feld(pfad); if (f) f.placeholder = wert ? "automatisch: " + wert : ""; }
+    var e = a && VK.erwartung({ punkte: o.punkte }, a, mitTeilen);
+    grau("punkte", a && punkte > 0 ? TS.ausdruck.zahl(punkte) : ""); grau("erwartung.punkte", e && e.punkte ? TS.ausdruck.zahl(e.punkte) : "");
+    var t = feld("erwartung.text"); if (!t) return;
+    var h = $(".auto-loesung", t.parentNode);
+    if (!e || !e.text) { if (h) h.remove(); return; }
+    if (!h) { h = el("div", { class: "auto-loesung" }); t.parentNode.appendChild(h); }
+    h.innerHTML = "<b>automatisch" + (MO.gesetzt(o.erwartung && o.erwartung.text) ? " darunter" : "") + ":</b> " + M.inline(e.text, {});
   }
   function panelTeile(p, b) {
     p.appendChild(el("h4", { text: "Teilaufgaben" }));

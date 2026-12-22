@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.8.1 – 22.12.2026
+- Verknüpfte Aufgaben zeigen die automatischen Werte jetzt im Seitenpanel: Punkte grau in den leeren Feldern „Punkte“ und „Erwartung: Punkte“, Lösungen grau unter dem Feld „Erwartung“ – auch bei Teilaufgaben und laufend aktuell. Reine Anzeige, in der Datei ändert sich nichts.
+
 ## 0.8.0 – 22.12.2026
 - **Übungen mit Aufgaben verknüpfen:** Im Seitenpanel einer Übung „gehört zu“ (alle Aufgaben und Teilaufgaben) oder der Knopf „Mit Aufgabe darüber verknüpfen“. Die Anzahl der Elemente (Lücken, Aussagen, Paare …) mal „Punkte je Element“ ergibt die Punkte der Aufgabe; die Lösungen erscheinen im Erwartungshorizont. Punktefeld und Notenspiegel rechnen mit.
 - Punkte und Lösungen werden laufend berechnet und nicht in die Aufgabe geschrieben. Von Hand gesetzte Punkte haben Vorrang, eigener Erwartungstext bleibt stehen und die Lösungen kommen darunter. Mehrere Übungen an einer Aufgabe werden addiert.
