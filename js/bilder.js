@@ -78,10 +78,24 @@ TS.bilder = (function () {
   }
   // ---------------------------------------------------------------- Zuschnitt
   function gueltig(z) { return z && typeof z === "object" && z.b > 0 && z.h > 0 && (z.x > 0 || z.y > 0 || z.b < 1 || z.h < 1); }
+  // Bilder laden erst nach dem Seitensatz und zaehlten dort mit Hoehe 0 (bis 0.9.0): Seitenverhaeltnis je Bild merken
+  // und vorab setzen; ist es noch unbekannt, nach dem Laden einmal neu setzen (TS.bilder.beiMass).
+  var masse = new Map();
+  function seitenverhaeltnis(img, m) {
+    var v = masse.get(m.daten);
+    if (v) { img.style.aspectRatio = "auto " + v; return; }
+    if (v === "") return;
+    masse.set(m.daten, "");
+    ladeBild(m).then(function (i) {
+      if (!i.naturalWidth || !i.naturalHeight) return;
+      masse.set(m.daten, i.naturalWidth + " / " + i.naturalHeight);
+      if (TS.bilder.beiMass) TS.bilder.beiMass();
+    }).catch(function () { });
+  }
   // Element fuer die Seite: Rahmen mit Seitenverhaeltnis, Bild darin verschoben
   function bildElement(m, z, breiteProzent) {
     var img = document.createElement("img"); img.src = src(m); img.alt = "";
-    if (!gueltig(z) || !z.v) { img.style.width = breiteProzent + "%"; return img; }
+    if (!gueltig(z) || !z.v) { img.style.width = breiteProzent + "%"; seitenverhaeltnis(img, m); return img; }
     var r = document.createElement("div"); r.className = "ts-bild-ausschnitt";
     r.style.width = breiteProzent + "%"; r.style.aspectRatio = String(z.v);
     img.style.width = (100 / z.b) + "%"; img.style.left = (-z.x / z.b * 100) + "%"; img.style.top = (-z.y / z.h * 100) + "%";

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.9.1 – 23.12.2026
+- **Startseite bei jedem Start:** Ein neuer Tab und die neu gestartete App zeigen immer die Startseite. Bisher wurde ein einzelnes nicht geschlossenes Blatt von selbst wieder geöffnet; jetzt steht es dort unter „Noch nicht geschlossen“. Beim Neuladen (F5) bleibt das offene Blatt stehen.
+- Behoben: Inhalte liefen über den unteren Seitenrand, wenn ein Blatt Bilder enthielt. Bilder waren beim ersten Seitensatz noch nicht geladen und zählten mit Höhe 0; das Seitenverhältnis wird jetzt gemerkt und der Satz nach dem Laden einmal wiederholt.
+- Beispiel: Hinweis der Küchenleitung zu den Bratkartoffeln.
+
 ## 0.9.0 – 22.12.2026
 - **Schließen:** neuer Knopf „✕ Schließen“. Eine verbundene Datei mit Auto-Speichern wird vorher gespeichert; sonst fragt TERBiBLATT bei offenen Änderungen „Speichern / Nicht speichern / Abbrechen“. Scheitert das Speichern, bleibt das Blatt offen.
 - **Startseite** ohne geöffnetes Blatt: neues Blatt, Datei öffnen, zuletzt benutzte Datei und Blätter, deren Tab ohne „Schließen“ beendet wurde.

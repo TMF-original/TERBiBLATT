@@ -929,6 +929,7 @@ var TS = window.TS || (window.TS = {});
   function blattZeigen(x) {
     var vor = Promise.resolve();
     if (!S.fach && S.faecher) { var id = x.id || BL.neueId(); vor = (x.id ? Promise.resolve(true) : BL.sperren(id)).then(function () { S.fach = id; merkeFach(id); }); }
+    if (!S.faecher) merkeFach("lokal");
     return vor.then(function () {
       S.doc = x.doc; S.zu = false; S.auswahl = null; S.verlauf = []; S.zukunft = []; S.letzterSchluessel = null; S.seite = 1; S.stand++;
       S.auto = x.auto !== false; S.darf = x.darf !== false; S.geaendert = !!x.geaendert;
@@ -1043,6 +1044,8 @@ var TS = window.TS || (window.TS = {});
       k.appendChild(el("button", { class: "haupt", text: "Neues Blatt", "data-start": "neu", onclick: function () { neuesBlatt(); } }));
       k.appendChild(el("button", { text: "Datei öffnen …", "data-start": "oeffnen", onclick: oeffnen }));
       if (x[0]) k.appendChild(el("button", { text: "Zuletzt: " + x[0].name, "data-start": "letzte", onclick: function () { ladeHandle(x[0], true).catch(function (e) { meldung("Datei nicht erreichbar: " + e.message); }); } }));
+      var lokal = S.faecher ? null : altesDokument();
+      if (lokal) k.appendChild(el("button", { text: "Weiterarbeiten: " + dateiname("", lokal), "data-start": "lokal", onclick: function () { blattZeigen({ doc: lokal, geaendert: true }); } }));
       var l = x[1].filter(function (f) { if (f.geaendert || f.handle) return true; BL.loeschen(f.id); return false; });
       if (l.length) k.appendChild(el("h3", { text: "Noch nicht geschlossen" }));
       l.forEach(function (f) {
@@ -1173,20 +1176,20 @@ var TS = window.TS || (window.TS = {});
     [SPEICHER, SPEICHER_ALT].forEach(function (k) { if (!d) try { d = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { } });
     return d && (d.format === "tblatt" || d.format === "tski") ? MO.normalisieren(d) : null;
   }
-  // Was zeigt dieser Tab? Auftrag in der Adresse > eigenes Fach (Neuladen) > genau ein verwaistes Fach > Startseite
+  // Was zeigt dieser Tab? Auftrag in der Adresse > eigenes Fach (Neuladen) > Startseite (neuer Tab, App neu gestartet)
   function ersterInhalt() {
     var q = new URLSearchParams(location.search), eigenes = null, alt = altesDokument();
     if (location.search) try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { }
-    if (!S.faecher) return q.has("neu") || !alt ? (q.has("neu") ? blattZeigen({ doc: MO.neuesDokument() }) : startseite()) : blattZeigen({ doc: alt, geaendert: true });
     try { eigenes = sessionStorage.getItem("terbiblatt-fach"); } catch (e) { }
+    if (!S.faecher) return q.has("neu") ? blattZeigen({ doc: MO.neuesDokument() }) : alt && eigenes === "lokal" ? blattZeigen({ doc: alt, geaendert: true }) : startseite();
     if (q.has("blatt")) return fachHolen(q.get("blatt"), 500).then(function (ok) { if (!ok) return startseite(); });
     if (q.has("neu")) return blattZeigen({ doc: MO.neuesDokument() });
     if (q.has("beispiel")) return blattZeigen({ doc: TS.beispiel() });
     if (q.has("datei")) return startseite("Datei wird geöffnet …");
     function weiter() {
-      if (alt) return blattZeigen({ doc: alt, geaendert: true }).then(function () { return sicherLauf; }).then(function () { return BL.lesen(S.fach); }).then(function (f) { if (f) try { localStorage.removeItem(SPEICHER); localStorage.removeItem(SPEICHER_ALT); } catch (e) { } });
-      if (eigenes === "-") return startseite();
-      return BL.verwaiste().then(function (l) { return l.length === 1 ? fachHolen(l[0].id, 0) : false; }).then(function (ok) { if (!ok) return startseite(); });
+      // Blatt aus alten Fassungen in ein Fach legen: es steht dann auf der Startseite unter „Noch nicht geschlossen“
+      if (alt) return BL.schreiben(fachInhalt(BL.neueId(), { doc: alt, geaendert: true })).then(function () { try { localStorage.removeItem(SPEICHER); localStorage.removeItem(SPEICHER_ALT); } catch (e) { } return startseite(); });
+      return startseite();
     }
     if (!eigenes || eigenes === "-") return weiter();
     return fachHolen(eigenes, 1000).then(function (ok) {
@@ -1203,6 +1206,7 @@ var TS = window.TS || (window.TS = {});
     $("#testfenster").addEventListener("close", function () { $("#testrahmen").srcdoc = ""; });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { satz(); });
     BL.antworten(function () { return S.handle; });
+    TS.bilder.beiMass = function () { if (ED) setTimeout(TS.bilder.beiMass, 500); else satzSpaeter(30); };
     BL.geht().then(function (ja) { S.faecher = ja; return ersterInhalt(); }).catch(function (e) { console.error(e); return startseite(); }).then(function () {
       S.bereit = true;
       // .tblatt-/.tski-Dateien aus dem Explorer (installierte App): je Datei ein eigenes Fenster (manifest.json)
