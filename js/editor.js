@@ -992,13 +992,18 @@ var TS = window.TS || (window.TS = {});
     if (!S.faecher) return Promise.resolve();
     return BL.verwaiste().then(function (l) { return Promise.all(l.map(function (f) { return !f.geaendert && f.handle ? BL.gleich(f.handle, h).then(function (g) { if (g) return BL.loeschen(f.id); }) : null; })); });
   }
+  // Android kennt die Endung .tblatt nicht und graut solche Dateien bei gesetztem Dateifilter aus (ab 0.9.3: dort kein Filter).
+  // Grosse Tablets melden sich in der Desktop-Ansicht als Linux, daher zusaetzlich Linux mit Touch.
+  function ohneDateifilter() { var u = navigator.userAgent; return /Android/i.test(u) || (/Linux/i.test(u) && navigator.maxTouchPoints > 0); }
   function oeffnen() {
+    var frei = ohneDateifilter();
     if (window.showOpenFilePicker) {
-      return window.showOpenFilePicker({ types: [{ description: "TERBiBLATT-Dokument", accept: { "application/json": [".tblatt", ".tski", ".json"] } }] })
+      return window.showOpenFilePicker(frei ? {} : { types: [{ description: "TERBiBLATT-Dokument", accept: { "application/json": [".tblatt", ".tski", ".json"] } }] })
         .then(function (hs) { return ladeHandle(hs[0], true); })
         .catch(function (e) { if (e.name !== "AbortError") meldung(e.message); });
     }
     var w = $("#dateiwahl"); w.value = "";
+    if (frei) w.removeAttribute("accept");
     w.onchange = function () { var f = w.files[0]; if (f) f.text().then(function (t) { ladeText(t, null); }); };
     w.click();
   }

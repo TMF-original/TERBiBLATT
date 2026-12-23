@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.9.3 – 23.12.2026
+- Behoben: Unter Android waren `.tblatt`-Dateien im Öffnen-Dialog ausgegraut. Dort entfällt jetzt der Dateifilter; ob es ein TERBiBLATT-Dokument ist, wird weiterhin beim Öffnen geprüft.
+
 ## 0.9.2 – 23.12.2026
 - Neue Dokumente haben keine Schule mehr voreingetragen; sie wird in den Dokument-Einstellungen angegeben (leer = kein Schulkopf). Vorhandene Dateien behalten ihre Schule. Das Beispiel nennt eine Musterschule.
 
