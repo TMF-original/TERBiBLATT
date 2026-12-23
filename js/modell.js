@@ -1,7 +1,7 @@
 /* TERBiBLATT · Copyright (C) 2026 DocTERBi (TERBi Teaching) · SPDX-License-Identifier: GPL-3.0-only · siehe LICENSE */
 /* TERBiBLATT – Datenmodell, Bausteinkatalog, Helfer */
 var TS = window.TS || (window.TS = {});
-TS.VERSION = "0.9.1";
+TS.VERSION = "0.9.2";
 TS.modell = (function () {
   var zaehler = Date.now() % 100000;
   function neueId(p) { zaehler++; return (p || "b") + zaehler.toString(36) + Math.floor(Math.random() * 1296).toString(36); }
@@ -159,7 +159,7 @@ TS.modell = (function () {
   function neuesDokument() {
     return {
       format: "tblatt", version: 1,
-      einstellungen: { seitenformat: "a4hoch", anrede: "du", schrift: "standard", farbe: "gruen", seed: 1, loesung: false, lochhilfe: false, schule: "Musterschule", kurs: "", schuljahr: "", kopfrechts: "", bildqualitaet: "normal" },
+      einstellungen: { seitenformat: "a4hoch", anrede: "du", schrift: "standard", farbe: "gruen", seed: 1, loesung: false, lochhilfe: false, schule: "", kurs: "", schuljahr: "", kopfrechts: "", bildqualitaet: "normal" },
       zeilen: [neueZeile([neuerBlock("kopf")]), neueZeile([neuerBlock("aufgabe")])],
       medien: {}
     };

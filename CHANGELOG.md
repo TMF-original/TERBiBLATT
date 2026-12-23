@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.9.2 – 23.12.2026
+- Neue Dokumente haben keine Schule mehr voreingetragen; sie wird in den Dokument-Einstellungen angegeben (leer = kein Schulkopf). Vorhandene Dateien behalten ihre Schule. Das Beispiel nennt eine Musterschule.
+
 ## 0.9.1 – 23.12.2026
 - **Startseite bei jedem Start:** Ein neuer Tab und die neu gestartete App zeigen immer die Startseite. Bisher wurde ein einzelnes nicht geschlossenes Blatt von selbst wieder geöffnet; jetzt steht es dort unter „Noch nicht geschlossen“. Beim Neuladen (F5) bleibt das offene Blatt stehen.
 - Behoben: Inhalte liefen über den unteren Seitenrand, wenn ein Blatt Bilder enthielt. Bilder waren beim ersten Seitensatz noch nicht geladen und zählten mit Höhe 0; das Seitenverhältnis wird jetzt gemerkt und der Satz nach dem Laden einmal wiederholt.
@@ -69,7 +72,7 @@
 - README mit Vorwort, ausführliches Handbuch (`handbuch.html`), LICENSE und THIRD-PARTY-LICENSES.
 
 ## 0.1.1 – 19.12.2026
-- Neue Dokumente haben als Schule „Musterschule“ voreingetragen.
+- Neue Dokumente haben eine Schule voreingetragen.
 - Code-Feld: Enter übernimmt die Einrückung der Zeile (nach `{` oder `:` eine Stufe mehr), Umschalt+Tab rückt aus.
 - Doppelklick auf einen Code-Block springt ins Code-Feld im Seitenpanel statt in den Titel.
 
